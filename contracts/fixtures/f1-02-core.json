@@ -1,0 +1,698 @@
+{
+  "fixture_id": "f1-02-core",
+  "fixture_version": "1.0.0",
+  "description": "Deterministic synthetic API-contract fixtures. All amounts are integer Rupiah. No credentials or real personal data are included.",
+  "currency": "IDR",
+  "users": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "profile_id": "10000000-0000-4000-8000-000000000001",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "display_name": "Ayu Example",
+        "education_level": "university",
+        "age_group": "18-20",
+        "created_at": "2026-11-01T08:00:00Z"
+      },
+      "consent_records": [
+        {
+          "id": "11000000-0000-4000-8000-000000000001",
+          "consent_type": "privacy_notice",
+          "status": "accepted",
+          "policy_version": "1.0",
+          "recorded_at": "2026-11-01T08:01:00Z"
+        }
+      ],
+      "app_metadata": { "role": "user" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "profile_id": "10000000-0000-4000-8000-000000000002",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "display_name": "Bima Example",
+        "education_level": "school",
+        "age_group": "17-18",
+        "created_at": "2026-11-01T08:02:00Z"
+      },
+      "consent_records": [],
+      "app_metadata": { "role": "user" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "profile_id": "10000000-0000-4000-8000-000000000003",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "display_name": "Admin Example",
+        "education_level": null,
+        "age_group": null,
+        "created_at": "2026-11-01T08:03:00Z"
+      },
+      "consent_records": [],
+      "app_metadata": { "role": "admin" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "profile_id": "10000000-0000-4000-8000-000000000004",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "display_name": "Citra Example",
+        "education_level": "university",
+        "age_group": "18-20",
+        "created_at": "2026-11-01T08:04:00Z"
+      },
+      "consent_records": [],
+      "app_metadata": { "role": "user" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "profile_id": "10000000-0000-4000-8000-000000000005",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "display_name": "Dewi Example",
+        "education_level": "school",
+        "age_group": "17-18",
+        "created_at": "2026-11-01T08:05:00Z"
+      },
+      "consent_records": [],
+      "app_metadata": { "role": "user" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "profile_id": "10000000-0000-4000-8000-000000000006",
+      "profile": {
+        "id": "10000000-0000-4000-8000-000000000006",
+        "display_name": "Eka Example",
+        "education_level": "university",
+        "age_group": "18-20",
+        "created_at": "2026-11-01T08:06:00Z"
+      },
+      "consent_records": [],
+      "app_metadata": { "role": "user" }
+    }
+  ],
+  "categories": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "owner_id": null,
+      "name": "Food",
+      "transaction_type": "EXPENSE",
+      "is_active": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "owner_id": null,
+      "name": "Transport",
+      "transaction_type": "EXPENSE",
+      "is_active": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "owner_id": null,
+      "name": "Allowance",
+      "transaction_type": "INCOME",
+      "is_active": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "name": "School supplies",
+      "transaction_type": "EXPENSE",
+      "is_active": true
+    }
+  ],
+  "periods": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "name": "Allowance cycle",
+      "start_date": "2026-10-28",
+      "end_date": "2026-11-30",
+      "opening_balance": 500000,
+      "status": "ACTIVE"
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "owner_id": "10000000-0000-4000-8000-000000000002",
+      "name": "Allowance cycle",
+      "start_date": "2026-10-28",
+      "end_date": "2026-11-30",
+      "opening_balance": 250000,
+      "status": "ACTIVE"
+    }
+  ],
+  "income_transactions": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000003",
+      "amount": 1000000,
+      "transaction_date": "2026-11-01",
+      "note": "Monthly allowance",
+      "created_at": "2026-11-01T09:00:00Z"
+    }
+  ],
+  "expense_transactions": [
+    {
+      "id": "50000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 10000,
+      "transaction_date": "2026-10-28",
+      "note": "Meal",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-10-28T12:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000002",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000002",
+      "amount": 5000,
+      "transaction_date": "2026-10-30",
+      "note": "Bus",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-10-30T12:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000003",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 15000,
+      "transaction_date": "2026-11-02",
+      "note": "Lunch",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-02T12:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000004",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 12000,
+      "transaction_date": "2026-11-04",
+      "note": "Breakfast",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-04T08:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000005",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 18000,
+      "transaction_date": "2026-11-05",
+      "note": "Lunch",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-05T12:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000006",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000002",
+      "amount": 7000,
+      "transaction_date": "2026-11-08",
+      "note": "Transit",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-08T07:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000007",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 16000,
+      "transaction_date": "2026-11-09",
+      "note": "Dinner",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-09T18:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000008",
+      "owner_id": "10000000-0000-4000-8000-000000000002",
+      "period_id": "30000000-0000-4000-8000-000000000002",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "amount": 8000,
+      "transaction_date": "2026-11-04",
+      "note": "Synthetic other-user record",
+      "entry_mode": "QUICK_ADD",
+      "created_at": "2026-11-04T09:00:00Z"
+    }
+  ],
+  "budgets": [
+    {
+      "id": "60000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "budget_amount": 200000
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000002",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": null,
+      "budget_amount": 500000
+    }
+  ],
+  "budget_status_examples": [
+    {
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000001",
+      "configured": true,
+      "budget_amount": 200000,
+      "actual_expense": 71000,
+      "utilization": 0.355
+    },
+    {
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "category_id": "20000000-0000-4000-8000-000000000002",
+      "configured": false,
+      "budget_amount": null,
+      "actual_expense": 12000,
+      "utilization": null
+    }
+  ],
+  "daily_tracking": [
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-10-28",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-10-28T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000001"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-10-29",
+      "status": "NO_SPENDING",
+      "confirmed_at": "2026-10-29T23:00:00Z",
+      "detail_transaction_ids": []
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-10-30",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-10-30T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000002"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-10-31",
+      "status": "DAILY_SUMMARY",
+      "confirmed_at": "2026-10-31T23:00:00Z",
+      "summary_id": "70000000-0000-4000-8000-000000000001"
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-01",
+      "status": "INCOMPLETE",
+      "confirmed_at": null,
+      "detail_transaction_ids": []
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-02",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-02T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000003"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-03",
+      "status": "UNKNOWN",
+      "confirmed_at": null,
+      "detail_transaction_ids": []
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-04",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-04T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000004"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-05",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-05T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000005"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-06",
+      "status": "NO_SPENDING",
+      "confirmed_at": "2026-11-06T23:00:00Z",
+      "detail_transaction_ids": []
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-07",
+      "status": "DAILY_SUMMARY",
+      "confirmed_at": "2026-11-07T23:00:00Z",
+      "summary_id": "70000000-0000-4000-8000-000000000002"
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-08",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-08T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000006"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-09",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-09T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000007"]
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-10",
+      "status": "INCOMPLETE",
+      "confirmed_at": null,
+      "detail_transaction_ids": []
+    },
+    {
+      "owner_id": "10000000-0000-4000-8000-000000000002",
+      "period_id": "30000000-0000-4000-8000-000000000002",
+      "tracking_date": "2026-11-04",
+      "status": "COMPLETE",
+      "confirmed_at": "2026-11-04T23:00:00Z",
+      "detail_transaction_ids": ["50000000-0000-4000-8000-000000000008"]
+    }
+  ],
+  "daily_summaries": [
+    {
+      "id": "70000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-10-31",
+      "total_amount": 22000,
+      "note": "Synthetic daily total"
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000002",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "tracking_date": "2026-11-07",
+      "total_amount": 30000,
+      "note": "Synthetic daily total"
+    }
+  ],
+  "forecasts": [
+    {
+      "id": "80000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "as_of_date": "2026-11-11",
+      "algorithm_version": "SMA7_TREND_V1",
+      "data_quality": "MEDIUM",
+      "confirmed_days_current_window": 6,
+      "confirmed_days_previous_window": 5,
+      "trend_status": null,
+      "current_ma7": 13833,
+      "previous_ma7": 10400,
+      "trend_change_percent": 33.0128205128,
+      "actual_expenses_to_date": 135000,
+      "remaining_days": 19,
+      "projected_period_expenses": 397833,
+      "budget_total": 500000,
+      "projected_budget_variance": -102167,
+      "current_available_balance": 1365000,
+      "projected_ending_balance": 1102167,
+      "cash_runway_days": 98.6746987952,
+      "assumptions": [
+        "No future income is included unless recorded.",
+        "Projection assumes recent average spending continues."
+      ],
+      "calculated_at": "2026-11-11T00:05:00Z"
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000002",
+      "owner_id": "10000000-0000-4000-8000-000000000002",
+      "period_id": "30000000-0000-4000-8000-000000000002",
+      "as_of_date": "2026-11-11",
+      "algorithm_version": "SMA7_TREND_V1",
+      "data_quality": "INSUFFICIENT",
+      "confirmed_days_current_window": 1,
+      "confirmed_days_previous_window": 0,
+      "trend_status": "INSUFFICIENT",
+      "current_ma7": null,
+      "previous_ma7": null,
+      "trend_change_percent": null,
+      "actual_expenses_to_date": 8000,
+      "remaining_days": 19,
+      "projected_period_expenses": null,
+      "budget_total": null,
+      "projected_budget_variance": null,
+      "current_available_balance": 242000,
+      "projected_ending_balance": null,
+      "cash_runway_days": null,
+      "assumptions": [
+        "Insufficient confirmed days in the current window; no forecast numbers are available."
+      ],
+      "calculated_at": "2026-11-11T00:06:00Z"
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000003",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "as_of_date": "2026-11-05",
+      "algorithm_version": "SMA7_TREND_V1",
+      "data_quality": "LOW",
+      "confirmed_days_current_window": 5,
+      "confirmed_days_previous_window": 1,
+      "trend_status": "INSUFFICIENT_HISTORY",
+      "current_ma7": 10800,
+      "previous_ma7": null,
+      "trend_change_percent": null,
+      "actual_expenses_to_date": 64000,
+      "remaining_days": 25,
+      "projected_period_expenses": 334000,
+      "budget_total": 500000,
+      "projected_budget_variance": -166000,
+      "current_available_balance": 1436000,
+      "projected_ending_balance": 1166000,
+      "cash_runway_days": 132.962962963,
+      "assumptions": [
+        "No future income is included unless recorded.",
+        "Projection assumes recent average spending continues.",
+        "Previous window has fewer than five confirmed days; trend comparison is unavailable."
+      ],
+      "calculated_at": "2026-11-05T00:07:00Z"
+    }
+  ],
+  "insights": [
+    {
+      "id": "90000000-0000-4000-8000-000000000001",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "rule_id": "b1000000-0000-4000-8000-000000000001",
+      "rule_key": "HIGH_SPENDING_PACE",
+      "severity": "WARNING",
+      "status": "ACTIVE",
+      "metric_snapshot": {
+        "spending_ratio": 0.42,
+        "time_ratio": 0.31,
+        "pace_gap": 0.11,
+        "threshold_gap": 0.1
+      },
+      "rule_version": 1,
+      "recommendation": "Review your recent spending pace against your plan.",
+      "fingerprint": "synthetic-f1-02-pace-001",
+      "generated_at": "2026-11-11T00:07:00Z"
+    }
+  ],
+  "behavior_rules": [
+    {
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "rule_key": "HIGH_SPENDING_PACE",
+      "parameters": {
+        "threshold_gap": 0.1,
+        "minimum_elapsed_ratio": 0.2
+      },
+      "version": 1,
+      "is_active": true
+    }
+  ],
+  "learning": {
+    "modules": [
+      {
+        "id": "a0000000-0000-4000-8000-000000000001",
+        "title": "Planning a weekly allowance",
+        "description": "Synthetic short lesson module.",
+        "is_published": true,
+        "created_at": "2026-11-01T08:00:00Z"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000001",
+        "module_id": "a0000000-0000-4000-8000-000000000001",
+        "title": "Needs and wants",
+        "content": "Synthetic lesson content for contract validation.",
+        "sequence_number": 1,
+        "quiz_questions": [
+          {
+            "id": "a2000000-0000-4000-8000-000000000001",
+            "question": "Which is a planned essential expense?",
+            "options": ["School transport", "An unplanned game", "A second dessert"]
+          },
+          {
+            "id": "a2000000-0000-4000-8000-000000000002",
+            "question": "What should a budget do?",
+            "options": ["Guide spending", "Guarantee income", "Replace tracking"]
+          },
+          {
+            "id": "a2000000-0000-4000-8000-000000000003",
+            "question": "When is a transaction saved?",
+            "options": ["After user confirmation", "When suggested", "When a lesson opens"]
+          }
+        ]
+      }
+    ],
+    "admin_quiz_questions": [
+      {
+        "id": "a2000000-0000-4000-8000-000000000001",
+        "lesson_id": "a1000000-0000-4000-8000-000000000001",
+        "question": "Which is a planned essential expense?",
+        "options": ["School transport", "An unplanned game", "A second dessert"],
+        "correct_option": 0,
+        "explanation": "A planned transport cost can be an essential expense."
+      },
+      {
+        "id": "a2000000-0000-4000-8000-000000000002",
+        "lesson_id": "a1000000-0000-4000-8000-000000000001",
+        "question": "What should a budget do?",
+        "options": ["Guide spending", "Guarantee income", "Replace tracking"],
+        "correct_option": 0,
+        "explanation": "A budget is a guide, not a guarantee."
+      },
+      {
+        "id": "a2000000-0000-4000-8000-000000000003",
+        "lesson_id": "a1000000-0000-4000-8000-000000000001",
+        "question": "When is a transaction saved?",
+        "options": ["After user confirmation", "When suggested", "When a lesson opens"],
+        "correct_option": 0,
+        "explanation": "A user must explicitly confirm every new transaction."
+      }
+    ],
+    "quiz_submission": {
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "lesson_id": "a1000000-0000-4000-8000-000000000001",
+      "answers": [
+        { "question_id": "a2000000-0000-4000-8000-000000000001", "selected_option": 0 },
+        { "question_id": "a2000000-0000-4000-8000-000000000002", "selected_option": 0 },
+        { "question_id": "a2000000-0000-4000-8000-000000000003", "selected_option": 1 }
+      ],
+      "expected_result": {
+        "score": 66.6666666667,
+        "completed_at": "2026-11-11T00:08:00Z",
+        "correct_option_is_returned_after_submission": true
+      }
+    },
+    "progress": [
+      {
+        "owner_id": "10000000-0000-4000-8000-000000000001",
+        "lesson_id": "a1000000-0000-4000-8000-000000000001",
+        "completion_status": "COMPLETED",
+        "completed_at": "2026-11-11T00:08:00Z"
+      }
+    ]
+  },
+  "admin": {
+    "aggregate_examples": [
+      {
+        "metric": "published_learning_modules",
+        "value": 1,
+        "cohort_size": 5
+      }
+    ],
+    "audit_logs": [
+      {
+        "id": "b0000000-0000-4000-8000-000000000001",
+        "admin_id": "10000000-0000-4000-8000-000000000003",
+        "action": "UPDATE",
+        "resource_type": "behavior_rule",
+        "resource_id": "b1000000-0000-4000-8000-000000000001",
+        "created_at": "2026-11-11T00:09:00Z"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "normal-and-multiple-categories",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "period_id": "30000000-0000-4000-8000-000000000001",
+      "income_ids": ["40000000-0000-4000-8000-000000000001"],
+      "expense_ids": [
+        "50000000-0000-4000-8000-000000000004",
+        "50000000-0000-4000-8000-000000000006"
+      ],
+      "category_ids": [
+        "20000000-0000-4000-8000-000000000001",
+        "20000000-0000-4000-8000-000000000002"
+      ]
+    },
+    {
+      "id": "complete-and-incomplete-tracking",
+      "complete_date": "2026-11-04",
+      "incomplete_date": "2026-11-10"
+    },
+    {
+      "id": "mutually-exclusive-summary-and-detail",
+      "detail_date": "2026-11-04",
+      "summary_date": "2026-11-07",
+      "detail_expense_ids": ["50000000-0000-4000-8000-000000000004"],
+      "summary_id": "70000000-0000-4000-8000-000000000002"
+    },
+    {
+      "id": "sufficient-forecast-windows",
+      "forecast_id": "80000000-0000-4000-8000-000000000001",
+      "as_of_date": "2026-11-11",
+      "current_confirmed_days": 6,
+      "previous_confirmed_days": 5
+    },
+    {
+      "id": "insufficient-current-forecast-window",
+      "forecast_id": "80000000-0000-4000-8000-000000000002",
+      "as_of_date": "2026-11-11",
+      "current_confirmed_days": 1,
+      "previous_confirmed_days": 0
+    },
+    {
+      "id": "insufficient-previous-forecast-window",
+      "forecast_id": "80000000-0000-4000-8000-000000000003",
+      "as_of_date": "2026-11-05",
+      "current_confirmed_days": 5,
+      "previous_confirmed_days": 1,
+      "expected_trend_status": "INSUFFICIENT_HISTORY",
+      "forecast_remains_available": true
+    },
+    {
+      "id": "cross-user-ownership",
+      "owner_id": "10000000-0000-4000-8000-000000000001",
+      "other_owner_id": "10000000-0000-4000-8000-000000000002",
+      "other_user_expense_id": "50000000-0000-4000-8000-000000000008",
+      "expected_access": "caller_only_under_rls"
+    }
+  ]
+}

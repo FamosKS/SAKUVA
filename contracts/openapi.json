@@ -1,0 +1,2519 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SAKUVA API",
+    "version": "1.0.0",
+    "description": "F1-02 API contract for the SAKUVA domain API. Domain requests use a verified Supabase access token. The API derives ownership from the verified JWT sub and accesses user-owned data in a way that preserves database RLS."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "SAKUVA API v1"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    { "name": "Identity" },
+    { "name": "Profile and consent" },
+    { "name": "Periods and categories" },
+    { "name": "Transactions" },
+    { "name": "Budgets" },
+    { "name": "Tracking" },
+    { "name": "Dashboard" },
+    { "name": "Insights" },
+    { "name": "Forecasts" },
+    { "name": "Learning" },
+    { "name": "Admin" }
+  ],
+  "paths": {
+    "/me": {
+      "get": {
+        "operationId": "getVerifiedIdentity",
+        "tags": ["Identity"],
+        "summary": "Get verified identity and profile",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Identity" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "tags": ["Profile and consent"],
+        "summary": "Get the caller's application profile",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Profile" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "put": {
+        "operationId": "updateProfile",
+        "tags": ["Profile and consent"],
+        "summary": "Update the caller's application profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProfileUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Profile" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/consents": {
+      "get": {
+        "operationId": "listConsents",
+        "tags": ["Profile and consent"],
+        "summary": "List the caller's consent records",
+        "description": "F1-02 models only the generic consent record documented in TDD §4.2: consent type, status, policy version, and recorded timestamp. It does not define or imply an under-18 guardian-consent workflow.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/ConsentList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createConsent",
+        "tags": ["Profile and consent"],
+        "summary": "Record consent for the caller",
+        "description": "The caller identity is derived from the verified JWT sub; callers cannot set another user's identity.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ConsentCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/ConsentCreated" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/periods": {
+      "get": {
+        "operationId": "listPeriods",
+        "tags": ["Periods and categories"],
+        "summary": "List the caller's financial periods",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/PeriodList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createPeriod",
+        "tags": ["Periods and categories"],
+        "summary": "Create a financial period",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PeriodCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Period" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/periods/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getPeriod",
+        "tags": ["Periods and categories"],
+        "summary": "Get a financial period",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Period" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updatePeriod",
+        "tags": ["Periods and categories"],
+        "summary": "Update a financial period",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PeriodUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Period" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deletePeriod",
+        "tags": ["Periods and categories"],
+        "summary": "Delete a financial period",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "tags": ["Periods and categories"],
+        "summary": "List available system and caller-owned categories",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createCategory",
+        "tags": ["Periods and categories"],
+        "summary": "Create a caller-owned category",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Category" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "updateCategory",
+        "tags": ["Periods and categories"],
+        "summary": "Update a caller-owned category",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Category" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deactivateCategory",
+        "tags": ["Periods and categories"],
+        "summary": "Deactivate a caller-owned category",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/incomes": {
+      "get": {
+        "operationId": "listIncomes",
+        "tags": ["Transactions"],
+        "summary": "List the caller's income transactions",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createIncome",
+        "tags": ["Transactions"],
+        "summary": "Record an income transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransactionCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Transaction" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/incomes/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getIncome",
+        "tags": ["Transactions"],
+        "summary": "Get an income transaction",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Transaction" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updateIncome",
+        "tags": ["Transactions"],
+        "summary": "Update an income transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransactionUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Transaction" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteIncome",
+        "tags": ["Transactions"],
+        "summary": "Delete an income transaction",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/expenses": {
+      "get": {
+        "operationId": "listExpenses",
+        "tags": ["Transactions"],
+        "summary": "List the caller's expense transactions",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TransactionList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createExpense",
+        "tags": ["Transactions"],
+        "summary": "Create an explicitly confirmed expense",
+        "description": "Templates may prefill a form, but an expense is created only after the user confirms the amount and category. The caller identity is derived from the verified JWT sub.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExpenseCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/ExpenseCreated" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/expenses/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getExpense",
+        "tags": ["Transactions"],
+        "summary": "Get an expense transaction",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Transaction" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updateExpense",
+        "tags": ["Transactions"],
+        "summary": "Update an expense transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransactionUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Transaction" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteExpense",
+        "tags": ["Transactions"],
+        "summary": "Delete an expense transaction",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/transaction-templates": {
+      "get": {
+        "operationId": "listTransactionTemplates",
+        "tags": ["Transactions"],
+        "summary": "List the caller's transaction templates",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TemplateList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createTransactionTemplate",
+        "tags": ["Transactions"],
+        "summary": "Create a transaction template",
+        "description": "A template is a suggestion only and never creates an income or expense transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TemplateCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Template" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/transaction-templates/suggestions": {
+      "get": {
+        "operationId": "suggestTransactionTemplates",
+        "tags": ["Transactions"],
+        "summary": "Get recent or frequent transaction suggestions",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TemplateList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/transaction-templates/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "patch": {
+        "operationId": "updateTransactionTemplate",
+        "tags": ["Transactions"],
+        "summary": "Update a transaction template",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TemplateUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Template" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deactivateTransactionTemplate",
+        "tags": ["Transactions"],
+        "summary": "Deactivate a transaction template",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/budgets": {
+      "get": {
+        "operationId": "listBudgets",
+        "tags": ["Budgets"],
+        "summary": "List configured budgets and budget status",
+        "description": "Unconfigured category budgets are represented in read models with configured=false and null budget_amount and utilization. A missing or zero budget never causes a division.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/BudgetList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createBudget",
+        "tags": ["Budgets"],
+        "summary": "Create a total or category budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BudgetCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Budget" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/budgets/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "updateBudget",
+        "tags": ["Budgets"],
+        "summary": "Update a configured budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BudgetUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Budget" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteBudget",
+        "tags": ["Budgets"],
+        "summary": "Delete a configured budget",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/tracking/days/{date}": {
+      "parameters": [{ "$ref": "#/components/parameters/Date" }],
+      "get": {
+        "operationId": "getDailyTracking",
+        "tags": ["Tracking"],
+        "summary": "Get tracking state and summary for a day",
+        "description": "A day uses either detailed transactions or one daily summary, never both. UNKNOWN and INCOMPLETE days are not zero-spending observations.",
+        "responses": {
+          "200": { "$ref": "#/components/responses/DailyTracking" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updateDailyTracking",
+        "tags": ["Tracking"],
+        "summary": "Set the caller's tracking status for a day",
+        "description": "Setting a detail status must replace or deactivate a daily summary atomically before details become active.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DailyTrackingUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/DailyTracking" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/tracking/days/{date}/summary": {
+      "parameters": [{ "$ref": "#/components/parameters/Date" }],
+      "post": {
+        "operationId": "createDailyExpenseSummary",
+        "tags": ["Tracking"],
+        "summary": "Record a daily expense summary",
+        "description": "Reject a summary when active detail transactions exist for the same date unless the documented explicit conversion flow has first replaced them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DailySummaryCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/DailySummary" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/dashboard/summary": {
+      "get": {
+        "operationId": "getDashboardSummary",
+        "tags": ["Dashboard"],
+        "summary": "Get the caller's financial dashboard summary",
+        "parameters": [
+          { "$ref": "#/components/parameters/PeriodIdFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DashboardSummary" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/dashboard/categories": {
+      "get": {
+        "operationId": "getDashboardCategories",
+        "tags": ["Dashboard"],
+        "summary": "Get caller expense totals by category",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/CategoryExpenseList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/dashboard/trends": {
+      "get": {
+        "operationId": "getDashboardTrends",
+        "tags": ["Dashboard"],
+        "summary": "Get caller financial trend data",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/TrendPointList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/intelligence/behavior/analyze": {
+      "post": {
+        "operationId": "analyzeBehavior",
+        "tags": ["Insights"],
+        "summary": "Analyze caller behavior for a period",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BehaviorAnalysisRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/InsightList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/intelligence/behavior/insights": {
+      "get": {
+        "operationId": "listInsights",
+        "tags": ["Insights"],
+        "summary": "List the caller's behavior insights",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/InsightList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/intelligence/behavior/insights/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "patch": {
+        "operationId": "updateInsightStatus",
+        "tags": ["Insights"],
+        "summary": "Resolve or dismiss an insight",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InsightStatusUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Insight" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/forecast/run": {
+      "post": {
+        "operationId": "runForecast",
+        "tags": ["Forecasts"],
+        "summary": "Run a qualified forecast for a period",
+        "description": "Uses two consecutive seven-calendar-day windows completed before as_of_date. A window requires at least five confirmed days. UNKNOWN and INCOMPLETE days are excluded, not treated as zero. If the current window has fewer than five confirmed days, no forecast numbers are emitted. If only the previous window is insufficient, the current forecast may be returned with trend_status=INSUFFICIENT_HISTORY.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ForecastRunRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Forecast" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/forecast/latest": {
+      "get": {
+        "operationId": "getLatestForecast",
+        "tags": ["Forecasts"],
+        "summary": "Get the caller's latest forecast result",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Forecast" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/forecast/history": {
+      "get": {
+        "operationId": "listForecastHistory",
+        "tags": ["Forecasts"],
+        "summary": "List the caller's forecast history",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/ForecastList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/forecast/trends": {
+      "get": {
+        "operationId": "getForecastTrends",
+        "tags": ["Forecasts"],
+        "summary": "Compare the caller's forecast windows",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" },
+          { "$ref": "#/components/parameters/PeriodIdFilter" },
+          { "$ref": "#/components/parameters/StartDateFilter" },
+          { "$ref": "#/components/parameters/EndDateFilter" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/ForecastList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/learning/modules": {
+      "get": {
+        "operationId": "listLearningModules",
+        "tags": ["Learning"],
+        "summary": "List published learning modules",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/LearningModuleList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/learning/lessons/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getLearningLesson",
+        "tags": ["Learning"],
+        "summary": "Get lesson details and quiz questions",
+        "description": "The question list is returned with the lesson. Correct answers and answer explanations are withheld until POST /learning/lessons/{id}/quiz/submit evaluates the user's submission.",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LessonDetail" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/learning/lessons/{id}/complete": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "completeLearningLesson",
+        "tags": ["Learning"],
+        "summary": "Mark a lesson complete",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LearningProgress" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/learning/lessons/{id}/quiz/submit": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "submitLearningQuiz",
+        "tags": ["Learning"],
+        "summary": "Submit quiz answers for evaluation",
+        "description": "The response may include evaluated correct answers and explanations. These are not returned by the lesson-detail operation before submission.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuizSubmission" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/QuizResult" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/learning/progress": {
+      "get": {
+        "operationId": "getLearningProgress",
+        "tags": ["Learning"],
+        "summary": "Get the caller's learning progress",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/LearningProgressList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/admin/dashboard/overview": {
+      "get": {
+        "operationId": "getAdminOverview",
+        "tags": ["Admin"],
+        "summary": "Get privacy-preserving aggregate overview",
+        "description": "Admin authorization must use the verified JWT app_metadata.role claim. This endpoint returns aggregates only and never individual financial records. Suppress cohorts smaller than five users where user-level inference is possible.",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminAggregateList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/admin/dashboard/learning": {
+      "get": {
+        "operationId": "getAdminLearningAnalytics",
+        "tags": ["Admin"],
+        "summary": "Get aggregate learning analytics",
+        "description": "Returns aggregate learning statistics only; suppress cohorts smaller than five users where user-level inference is possible.",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminAggregateList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/admin/learning/modules": {
+      "get": {
+        "operationId": "adminListLearningModules",
+        "tags": ["Admin"],
+        "summary": "List learning modules for administration",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LearningModuleList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "operationId": "adminCreateLearningModule",
+        "tags": ["Admin"],
+        "summary": "Create a learning module",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LearningModuleWrite" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/LearningModule" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/learning/modules/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "adminUpdateLearningModule",
+        "tags": ["Admin"],
+        "summary": "Update a learning module",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LearningModuleWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/LearningModule" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "adminArchiveLearningModule",
+        "tags": ["Admin"],
+        "summary": "Archive a learning module",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/admin/learning/lessons": {
+      "get": {
+        "operationId": "adminListLessons",
+        "tags": ["Admin"],
+        "summary": "List lessons for administration",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/LessonList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "operationId": "adminCreateLesson",
+        "tags": ["Admin"],
+        "summary": "Create a learning lesson",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LessonWrite" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Lesson" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/learning/lessons/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "adminUpdateLesson",
+        "tags": ["Admin"],
+        "summary": "Update a learning lesson",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LessonWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Lesson" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "adminArchiveLesson",
+        "tags": ["Admin"],
+        "summary": "Archive a learning lesson",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/admin/learning/lessons/{id}/quiz/questions": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "adminCreateQuizQuestion",
+        "tags": ["Admin"],
+        "summary": "Add a quiz question to a lesson",
+        "description": "Correct answers are maintained for evaluation but are not returned to users by GET /learning/lessons/{id}.",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuizQuestionWrite" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/AdminQuizQuestion" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/learning/quiz/questions/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "adminUpdateQuizQuestion",
+        "tags": ["Admin"],
+        "summary": "Update a quiz question",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuizQuestionWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminQuizQuestion" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "operationId": "adminDeleteQuizQuestion",
+        "tags": ["Admin"],
+        "summary": "Delete a quiz question",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "204": { "$ref": "#/components/responses/NoContent" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/admin/behavior-rules/{key}": {
+      "parameters": [{ "$ref": "#/components/parameters/RuleKey" }],
+      "get": {
+        "operationId": "adminGetBehaviorRule",
+        "tags": ["Admin"],
+        "summary": "Get a behavior rule",
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/BehaviorRule" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "operationId": "adminUpdateBehaviorRule",
+        "tags": ["Admin"],
+        "summary": "Update allowed parameters for a behavior rule",
+        "description": "Changes must be validated and recorded in the admin audit log.",
+        "x-required-app-metadata-role": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BehaviorRuleUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/BehaviorRule" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/audit-logs": {
+      "get": {
+        "operationId": "adminListAuditLogs",
+        "tags": ["Admin"],
+        "summary": "List administrative audit records",
+        "description": "Returns administrative change metadata. Audit records must not expose personal transaction details or balances.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PageSize" }
+        ],
+        "x-required-app-metadata-role": "admin",
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminAuditLogList" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Supabase access token. The server verifies signature, issuer, audience, expiry, and subject; derives user identity from verified sub; authorizes admin operations only from trusted app_metadata.role. Requests preserve caller identity for database RLS."
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "Date": {
+        "name": "date",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "date" }
+      },
+      "RuleKey": {
+        "name": "key",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" }
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "default": 1 }
+      },
+      "PageSize": {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+      },
+      "PeriodIdFilter": {
+        "name": "period_id",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "StartDateFilter": {
+        "name": "start_date",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "format": "date" }
+      },
+      "EndDateFilter": {
+        "name": "end_date",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "format": "date" }
+      }
+    },
+    "responses": {
+      "Profile": {
+        "description": "Caller profile.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ProfileEnvelope" }
+          }
+        }
+      },
+      "ConsentList": {
+        "description": "Caller consent records.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ConsentListEnvelope" }
+          }
+        }
+      },
+      "ConsentCreated": {
+        "description": "Consent record created.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ConsentEnvelope" }
+          }
+        }
+      },
+      "BudgetList": {
+        "description": "Configured budgets and read-model budget status.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/BudgetListEnvelope" }
+          }
+        }
+      },
+      "DailyTracking": {
+        "description": "Tracking state for the requested day.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/DailyTrackingEnvelope" }
+          }
+        }
+      },
+      "DashboardSummary": {
+        "description": "Caller financial dashboard summary.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/DashboardSummaryEnvelope" }
+          }
+        }
+      },
+      "Forecast": {
+        "description": "Forecast qualified by available data.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ForecastEnvelope" }
+          }
+        }
+      },
+      "LessonDetail": {
+        "description": "Lesson and answer-redacted quiz questions.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LessonDetailEnvelope" }
+          }
+        }
+      },
+      "QuizResult": {
+        "description": "Quiz score and feedback after submission.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/QuizResultEnvelope" }
+          }
+        }
+      },
+      "Identity": {
+        "description": "Verified identity and application profile.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/IdentityEnvelope" }
+          }
+        }
+      },
+      "PeriodList": {
+        "description": "Financial periods.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/PeriodListEnvelope" }
+          }
+        }
+      },
+      "Period": {
+        "description": "A financial period.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/PeriodEnvelope" }
+          }
+        }
+      },
+      "CategoryList": {
+        "description": "System and caller-owned categories.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CategoryListEnvelope" }
+          }
+        }
+      },
+      "Category": {
+        "description": "A category.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CategoryEnvelope" }
+          }
+        }
+      },
+      "TransactionList": {
+        "description": "Income or expense transaction records.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TransactionListEnvelope" }
+          }
+        }
+      },
+      "ExpenseCreated": {
+        "description": "Expense transaction created using the TDD §5.2 response fields.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ExpenseCreatedEnvelope" }
+          }
+        }
+      },
+      "Transaction": {
+        "description": "An income or expense transaction.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TransactionEnvelope" }
+          }
+        }
+      },
+      "TemplateList": {
+        "description": "Transaction template suggestions.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TemplateListEnvelope" }
+          }
+        }
+      },
+      "Template": {
+        "description": "A transaction template.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TemplateEnvelope" }
+          }
+        }
+      },
+      "Budget": {
+        "description": "A configured budget.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/BudgetEnvelope" }
+          }
+        }
+      },
+      "DailySummary": {
+        "description": "A daily expense summary.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/DailySummaryEnvelope" }
+          }
+        }
+      },
+      "CategoryExpenseList": {
+        "description": "Expense totals by category.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CategoryExpenseListEnvelope" }
+          }
+        }
+      },
+      "TrendPointList": {
+        "description": "Daily actual expense trend points.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TrendPointListEnvelope" }
+          }
+        }
+      },
+      "InsightList": {
+        "description": "Behavior insights.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/InsightListEnvelope" }
+          }
+        }
+      },
+      "Insight": {
+        "description": "A behavior insight.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/InsightEnvelope" }
+          }
+        }
+      },
+      "ForecastList": {
+        "description": "Qualified forecast records.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ForecastListEnvelope" }
+          }
+        }
+      },
+      "LearningModuleList": {
+        "description": "Learning modules.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LearningModuleListEnvelope" }
+          }
+        }
+      },
+      "LearningModule": {
+        "description": "A learning module.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LearningModuleEnvelope" }
+          }
+        }
+      },
+      "LearningProgressList": {
+        "description": "Caller learning progress records.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LearningProgressListEnvelope" }
+          }
+        }
+      },
+      "LearningProgress": {
+        "description": "A learning progress record.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LearningProgressEnvelope" }
+          }
+        }
+      },
+      "AdminAggregateList": {
+        "description": "Aggregate admin metrics only.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AdminAggregateListEnvelope" }
+          }
+        }
+      },
+      "LessonList": {
+        "description": "Learning lesson summaries.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LessonListEnvelope" }
+          }
+        }
+      },
+      "Lesson": {
+        "description": "A learning lesson.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LessonEnvelope" }
+          }
+        }
+      },
+      "AdminQuizQuestion": {
+        "description": "A quiz question for authorized content administration.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AdminQuizQuestionEnvelope" }
+          }
+        }
+      },
+      "BehaviorRule": {
+        "description": "A behavior rule.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/BehaviorRuleEnvelope" }
+          }
+        }
+      },
+      "AdminAuditLogList": {
+        "description": "Administrative audit records.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AdminAuditLogListEnvelope" }
+          }
+        }
+      },
+      "NoContent": {
+        "description": "Resource deleted or deactivated."
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid bearer token.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The verified caller lacks the required authorization.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The resource was not found or is not accessible to the caller.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with the current resource state, including mutually exclusive daily tracking modes.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Request validation failed.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SuccessEnvelope": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean", "const": true },
+          "message": { "type": "string" },
+          "data": {}
+        },
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": ["success", "message", "error_code"],
+        "properties": {
+          "success": { "type": "boolean", "const": false },
+          "message": { "type": "string" },
+          "error_code": { "type": "string" }
+        },
+        "additionalProperties": true
+      },
+      "IdentityEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/VerifiedIdentity" } } }
+        ]
+      },
+      "PeriodEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Period" } } }
+        ]
+      },
+      "PeriodListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Period" } } } }
+        ]
+      },
+      "CategoryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Category" } } }
+        ]
+      },
+      "CategoryListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } } } }
+        ]
+      },
+      "TransactionEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Transaction" } } }
+        ]
+      },
+      "TransactionListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Transaction" } } } }
+        ]
+      },
+      "ExpenseCreatedEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/ExpenseCreated" } } }
+        ]
+      },
+      "TemplateEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Template" } } }
+        ]
+      },
+      "TemplateListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Template" } } } }
+        ]
+      },
+      "BudgetEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Budget" } } }
+        ]
+      },
+      "DailySummaryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/DailySummary" } } }
+        ]
+      },
+      "CategoryExpenseListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/CategoryExpenseTotal" } } } }
+        ]
+      },
+      "TrendPointListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/TrendPoint" } } } }
+        ]
+      },
+      "InsightEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Insight" } } }
+        ]
+      },
+      "InsightListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Insight" } } } }
+        ]
+      },
+      "ForecastListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Forecast" } } } }
+        ]
+      },
+      "LearningModuleEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/LearningModule" } } }
+        ]
+      },
+      "LearningModuleListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/LearningModule" } } } }
+        ]
+      },
+      "LearningProgressEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/LearningProgress" } } }
+        ]
+      },
+      "LearningProgressListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/LearningProgress" } } } }
+        ]
+      },
+      "AdminAggregateListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/AdminAggregate" } } } }
+        ]
+      },
+      "LessonEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Lesson" } } }
+        ]
+      },
+      "LessonListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Lesson" } } } }
+        ]
+      },
+      "AdminQuizQuestionEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/AdminQuizQuestion" } } }
+        ]
+      },
+      "BehaviorRuleEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/BehaviorRule" } } }
+        ]
+      },
+      "AdminAuditLogListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/AdminAuditLog" } } } }
+        ]
+      },
+        "ProfileEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/Profile" }
+              }
+            }
+          ]
+        },
+        "ConsentEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/ConsentRecord" }
+              }
+            }
+          ]
+        },
+        "ConsentListEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ConsentRecord" }
+                }
+              }
+            }
+          ]
+        },
+        "BudgetListEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BudgetStatus" }
+                }
+              }
+            }
+          ]
+        },
+        "DailyTrackingEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/DailyTracking" }
+              }
+            }
+          ]
+        },
+        "DashboardSummaryEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/DashboardSummary" }
+              }
+            }
+          ]
+        },
+        "ForecastEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/Forecast" }
+              }
+            }
+          ]
+        },
+        "LessonDetailEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/LessonDetail" }
+              }
+            }
+          ]
+        },
+        "QuizResultEnvelope": {
+          "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            {
+              "type": "object",
+              "properties": {
+                "data": { "$ref": "#/components/schemas/QuizResult" }
+              }
+            }
+          ]
+      },
+      "IntegerRupiah": {
+        "type": "integer",
+        "format": "int64",
+        "description": "Nominal Rupiah represented as an integer; floating-point currency values are not used."
+      },
+      "Profile": {
+        "type": "object",
+        "required": ["id", "created_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "Authenticated identity; equals the verified JWT sub." },
+          "display_name": { "type": ["string", "null"] },
+          "education_level": { "type": ["string", "null"] },
+          "age_group": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "VerifiedIdentity": {
+        "type": "object",
+        "required": ["id", "role", "profile"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "Value from the verified JWT sub claim." },
+          "role": { "type": "string", "description": "Role from trusted claims; admin authorization uses app_metadata.role." },
+          "profile": { "$ref": "#/components/schemas/Profile" }
+        },
+        "additionalProperties": false
+      },
+      "ProfileUpdate": {
+        "type": "object",
+        "properties": {
+          "display_name": { "type": ["string", "null"] },
+          "education_level": { "type": ["string", "null"] },
+          "age_group": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "ConsentRecord": {
+        "type": "object",
+        "required": ["id", "consent_type", "status", "policy_version", "recorded_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "consent_type": { "type": "string" },
+          "status": { "type": "string" },
+          "policy_version": { "type": "string" },
+          "recorded_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "ConsentCreate": {
+        "type": "object",
+        "required": ["consent_type", "status", "policy_version"],
+        "properties": {
+          "consent_type": { "type": "string" },
+          "status": { "type": "string" },
+          "policy_version": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "Period": {
+        "type": "object",
+        "required": ["id", "name", "start_date", "end_date", "opening_balance", "status"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "start_date": { "type": "string", "format": "date" },
+          "end_date": { "type": "string", "format": "date" },
+          "opening_balance": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "status": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "PeriodCreate": {
+        "type": "object",
+        "required": ["name", "start_date", "end_date", "opening_balance"],
+        "properties": {
+          "name": { "type": "string" },
+          "start_date": { "type": "string", "format": "date" },
+          "end_date": { "type": "string", "format": "date" },
+          "opening_balance": { "$ref": "#/components/schemas/IntegerRupiah" }
+        },
+        "additionalProperties": false
+      },
+      "PeriodUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "start_date": { "type": "string", "format": "date" },
+          "end_date": { "type": "string", "format": "date" },
+          "opening_balance": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "status": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "Category": {
+        "type": "object",
+        "required": ["id", "name", "transaction_type", "is_active"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "transaction_type": { "type": "string" },
+          "is_active": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "CategoryExpenseTotal": {
+        "type": "object",
+        "required": ["category_id", "category_name", "total_amount"],
+        "properties": {
+          "category_id": { "type": "string", "format": "uuid" },
+          "category_name": { "type": "string" },
+          "total_amount": { "$ref": "#/components/schemas/IntegerRupiah" }
+        },
+        "additionalProperties": false
+      },
+      "TrendPoint": {
+        "type": "object",
+        "required": ["date", "total_expense"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "total_expense": { "$ref": "#/components/schemas/IntegerRupiah" }
+        },
+        "additionalProperties": false
+      },
+      "CategoryCreate": {
+        "type": "object",
+        "required": ["name", "transaction_type"],
+        "properties": {
+          "name": { "type": "string" },
+          "transaction_type": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "CategoryUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "transaction_type": { "type": "string" },
+          "is_active": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "Transaction": {
+        "type": "object",
+        "required": ["id", "period_id", "category_id", "amount", "transaction_date", "created_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "amount": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "transaction_date": { "type": "string", "format": "date" },
+          "note": { "type": ["string", "null"] },
+          "entry_mode": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "ExpenseCreated": {
+        "type": "object",
+        "required": ["transaction_id", "amount", "category", "transaction_date", "entry_mode", "created_at"],
+        "properties": {
+          "transaction_id": { "type": "string", "format": "uuid" },
+          "amount": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "category": {},
+          "transaction_date": { "type": "string", "format": "date" },
+          "entry_mode": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "TransactionCreate": {
+        "type": "object",
+        "required": ["period_id", "category_id", "amount", "transaction_date"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "transaction_date": { "type": "string", "format": "date" },
+          "note": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "TransactionUpdate": {
+        "type": "object",
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "transaction_date": { "type": "string", "format": "date" },
+          "note": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "ExpenseCreate": {
+        "type": "object",
+        "required": ["period_id", "category_id", "amount", "transaction_date"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "transaction_date": { "type": "string", "format": "date" },
+          "description": {
+            "type": ["string", "null"],
+            "description": "API description field mapped to expense_transactions.note.",
+            "x-database-column": "expense_transactions.note"
+          },
+          "entry_mode": { "type": "string", "description": "Entry mode, such as QUICK_ADD." },
+          "template_id": { "type": ["string", "null"], "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
+      "Template": {
+        "type": "object",
+        "required": ["id", "name", "category_id", "suggested_amount", "use_count"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "suggested_amount": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "last_used_at": { "type": ["string", "null"], "format": "date-time" },
+          "use_count": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "TemplateCreate": {
+        "type": "object",
+        "required": ["name", "category_id"],
+        "properties": {
+          "name": { "type": "string" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "suggested_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] }
+        },
+        "additionalProperties": false
+      },
+      "TemplateUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "category_id": { "type": "string", "format": "uuid" },
+          "suggested_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] }
+        },
+        "additionalProperties": false
+      },
+      "Budget": {
+        "type": "object",
+        "required": ["id", "period_id", "budget_amount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": ["string", "null"], "format": "uuid", "description": "Null identifies a total-period budget." },
+          "budget_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] }
+        },
+        "additionalProperties": false
+      },
+      "BudgetStatus": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ConfiguredBudgetStatus" },
+          { "$ref": "#/components/schemas/UnconfiguredBudgetStatus" }
+        ],
+        "description": "Configured and unconfigured read-model variants."
+      },
+      "ConfiguredBudgetStatus": {
+        "type": "object",
+        "required": ["period_id", "category_id", "configured", "budget_amount", "actual_expense", "utilization"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": ["string", "null"], "format": "uuid" },
+          "configured": { "type": "boolean", "const": true },
+          "budget_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "actual_expense": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "utilization": { "type": "number", "minimum": 0, "description": "A ratio, not a currency amount." }
+        },
+        "additionalProperties": false
+      },
+      "UnconfiguredBudgetStatus": {
+        "type": "object",
+        "description": "An unconfigured budget is not a persisted zero-value budget.",
+        "required": ["period_id", "category_id", "configured", "budget_amount", "actual_expense", "utilization"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": ["string", "null"], "format": "uuid" },
+          "configured": { "type": "boolean", "const": false },
+          "budget_amount": { "type": "null" },
+          "actual_expense": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "utilization": { "type": "null" }
+        },
+        "additionalProperties": false
+      },
+      "BudgetCreate": {
+        "type": "object",
+        "required": ["period_id", "budget_amount"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": ["string", "null"], "format": "uuid" },
+          "budget_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] }
+        },
+        "additionalProperties": false
+      },
+      "BudgetUpdate": {
+        "type": "object",
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "category_id": { "type": ["string", "null"], "format": "uuid" },
+          "budget_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] }
+        },
+        "additionalProperties": false
+      },
+      "TrackingStatus": {
+        "type": "string",
+        "enum": ["COMPLETE", "NO_SPENDING", "DAILY_SUMMARY", "INCOMPLETE", "UNKNOWN"]
+      },
+      "DailyTracking": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/DailyDetailTracking" },
+          { "$ref": "#/components/schemas/DailySummaryTracking" },
+          { "$ref": "#/components/schemas/DailyUnconfirmedTracking" }
+        ],
+        "description": "Mutually exclusive DETAIL, SUMMARY, or unconfirmed day representations."
+      },
+      "DailyDetailTracking": {
+        "type": "object",
+        "required": ["tracking_date", "status", "confirmed_at", "detail_transaction_ids"],
+        "properties": {
+          "tracking_date": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["COMPLETE", "NO_SPENDING"] },
+          "confirmed_at": { "type": "string", "format": "date-time" },
+          "detail_transaction_ids": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" },
+            "description": "Present for DETAIL mode only."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DailySummaryTracking": {
+        "type": "object",
+        "required": ["tracking_date", "status", "confirmed_at", "summary"],
+        "properties": {
+          "tracking_date": { "type": "string", "format": "date" },
+          "status": { "type": "string", "const": "DAILY_SUMMARY" },
+          "confirmed_at": { "type": "string", "format": "date-time" },
+          "summary": { "$ref": "#/components/schemas/DailySummary" }
+        },
+        "additionalProperties": false
+      },
+      "DailyUnconfirmedTracking": {
+        "type": "object",
+        "required": ["tracking_date", "status", "confirmed_at"],
+        "properties": {
+          "tracking_date": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["INCOMPLETE", "UNKNOWN"] },
+          "confirmed_at": { "type": "null" }
+        },
+        "additionalProperties": false
+      },
+      "DailyTrackingUpdate": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "$ref": "#/components/schemas/TrackingStatus" }
+        },
+        "additionalProperties": false
+      },
+      "DailySummary": {
+        "type": "object",
+        "required": ["id", "period_id", "tracking_date", "total_amount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "period_id": { "type": "string", "format": "uuid" },
+          "tracking_date": { "type": "string", "format": "date" },
+          "total_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "note": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "DailySummaryCreate": {
+        "type": "object",
+        "required": ["period_id", "total_amount"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "total_amount": { "allOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "minimum": 1 }] },
+          "note": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "DashboardSummary": {
+        "type": "object",
+        "required": ["available_balance", "total_income", "total_expense", "budget_status", "tracking_status"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "opening_balance": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "total_income": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "total_expense": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "available_balance": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "budget_status": { "type": "array", "items": { "$ref": "#/components/schemas/BudgetStatus" } },
+          "tracking_status": { "$ref": "#/components/schemas/TrackingStatus" }
+        },
+        "additionalProperties": false
+      },
+      "Insight": {
+        "type": "object",
+        "required": ["id", "period_id", "severity", "status", "metric_snapshot", "generated_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rule_id": { "type": ["string", "null"], "format": "uuid" },
+          "rule_key": { "type": "string" },
+          "period_id": { "type": "string", "format": "uuid" },
+          "severity": { "type": "string" },
+          "status": { "type": "string" },
+          "metric_snapshot": { "type": "object", "additionalProperties": true },
+          "rule_version": { "type": ["integer", "null"], "minimum": 1 },
+          "recommendation": { "type": ["string", "null"] },
+          "fingerprint": { "type": ["string", "null"] },
+          "generated_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "BehaviorAnalysisRequest": {
+        "type": "object",
+        "required": ["period_id"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
+      "InsightStatusUpdate": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["RESOLVED", "DISMISSED"] }
+        },
+        "additionalProperties": false
+      },
+      "Forecast": {
+        "type": "object",
+        "required": [
+          "period_id", "as_of_date", "algorithm_version", "data_quality",
+          "confirmed_days_current_window", "confirmed_days_previous_window",
+          "trend_status", "current_ma7", "previous_ma7", "trend_change_percent",
+          "actual_expenses_to_date", "remaining_days", "projected_period_expenses",
+          "budget_total", "projected_budget_variance", "current_available_balance",
+          "projected_ending_balance", "cash_runway_days", "assumptions", "calculated_at"
+        ],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "as_of_date": { "type": "string", "format": "date" },
+          "algorithm_version": { "type": "string" },
+          "data_quality": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW", "INSUFFICIENT"] },
+          "confirmed_days_current_window": { "type": "integer", "minimum": 0, "maximum": 7 },
+          "confirmed_days_previous_window": { "type": ["integer", "null"], "minimum": 0, "maximum": 7 },
+          "trend_status": { "type": ["string", "null"], "enum": ["INSUFFICIENT_HISTORY", "NEW_BASELINE", "INSUFFICIENT", null] },
+          "current_ma7": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "previous_ma7": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "trend_change_percent": { "type": ["number", "null"] },
+          "actual_expenses_to_date": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "remaining_days": { "type": "integer", "minimum": 0 },
+          "projected_period_expenses": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "budget_total": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "projected_budget_variance": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "current_available_balance": { "$ref": "#/components/schemas/IntegerRupiah" },
+          "projected_ending_balance": { "anyOf": [{ "$ref": "#/components/schemas/IntegerRupiah" }, { "type": "null" }] },
+          "cash_runway_days": { "type": ["number", "null"], "minimum": 0 },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "calculated_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "ForecastRunRequest": {
+        "type": "object",
+        "required": ["period_id", "as_of_date"],
+        "properties": {
+          "period_id": { "type": "string", "format": "uuid" },
+          "as_of_date": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": false
+      },
+      "LearningModule": {
+        "type": "object",
+        "required": ["id", "title", "is_published"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "is_published": { "type": "boolean" },
+          "created_at": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "LearningModuleWrite": {
+        "type": "object",
+        "required": ["title", "is_published"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "is_published": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "QuizQuestionPublic": {
+        "type": "object",
+        "required": ["id", "question", "options"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LessonDetail": {
+        "type": "object",
+        "required": ["id", "module_id", "title", "content", "sequence_number", "quiz_questions"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "module_id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "sequence_number": { "type": "integer", "minimum": 1 },
+          "quiz_questions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QuizQuestionPublic" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LessonWrite": {
+        "type": "object",
+        "required": ["module_id", "title", "content", "sequence_number"],
+        "properties": {
+          "module_id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "sequence_number": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "Lesson": {
+        "type": "object",
+        "required": ["id", "module_id", "title", "content", "sequence_number"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "module_id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "sequence_number": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "QuizQuestionWrite": {
+        "type": "object",
+        "required": ["question", "options", "correct_option", "explanation"],
+        "properties": {
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string" }
+          },
+          "correct_option": { "type": "integer", "minimum": 0 },
+          "explanation": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "AdminQuizQuestion": {
+        "type": "object",
+        "required": ["id", "lesson_id", "question", "options", "correct_option", "explanation"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "lesson_id": { "type": "string", "format": "uuid" },
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string" }
+          },
+          "correct_option": { "type": "integer", "minimum": 0 },
+          "explanation": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "QuizAnswer": {
+        "type": "object",
+        "required": ["question_id", "selected_option"],
+        "properties": {
+          "question_id": { "type": "string", "format": "uuid" },
+          "selected_option": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "QuizSubmission": {
+        "type": "object",
+        "required": ["answers"],
+        "properties": {
+          "answers": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": { "$ref": "#/components/schemas/QuizAnswer" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuizEvaluation": {
+        "type": "object",
+        "required": ["question_id", "is_correct", "correct_option", "explanation"],
+        "properties": {
+          "question_id": { "type": "string", "format": "uuid" },
+          "is_correct": { "type": "boolean" },
+          "correct_option": { "type": "integer", "minimum": 0 },
+          "explanation": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "QuizResult": {
+        "type": "object",
+        "required": ["lesson_id", "score", "completed_at", "evaluations"],
+        "properties": {
+          "lesson_id": { "type": "string", "format": "uuid" },
+          "score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "completed_at": { "type": "string", "format": "date-time" },
+          "evaluations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QuizEvaluation" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LearningProgress": {
+        "type": "object",
+        "required": ["lesson_id", "completion_status"],
+        "properties": {
+          "lesson_id": { "type": "string", "format": "uuid" },
+          "completion_status": { "type": "string" },
+          "completed_at": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "AdminAggregate": {
+        "type": "object",
+        "description": "Aggregate metrics only. Do not include individual financial records, balances, descriptions, or identifiable user-level data.",
+        "properties": {
+          "metric": { "type": "string" },
+          "value": { "type": "number" },
+          "cohort_size": { "type": "integer", "minimum": 5 }
+        },
+        "additionalProperties": false
+      },
+      "BehaviorRule": {
+        "type": "object",
+        "required": ["rule_key", "parameters", "version", "is_active"],
+        "properties": {
+          "rule_key": { "type": "string" },
+          "parameters": { "type": "object", "additionalProperties": true },
+          "version": { "type": "integer", "minimum": 1 },
+          "is_active": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "BehaviorRuleUpdate": {
+        "type": "object",
+        "properties": {
+          "parameters": { "type": "object", "additionalProperties": true },
+          "is_active": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "AdminAuditLog": {
+        "type": "object",
+        "required": ["id", "admin_id", "action", "resource_type", "created_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "admin_id": { "type": "string", "format": "uuid", "description": "Verified admin subject." },
+          "action": { "type": "string" },
+          "resource_type": { "type": "string" },
+          "resource_id": { "type": ["string", "null"], "format": "uuid" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
