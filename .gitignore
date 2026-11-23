@@ -46,3 +46,20 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Supabase local runtime and secret state
+supabase/.temp/
+supabase/.branches/
+
+# Local environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

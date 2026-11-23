@@ -1,0 +1,54 @@
+:root {
+  --deep-forest: #143D35;
+  --fresh-mint: #64D8A3;
+  --warm-amber: #F2B95E;
+  --dark-neutral: #172B27;
+  --surface: #F7F9F7;
+  --surface-elevated: #FFFFFF;
+  --text: #172B27;
+  --focus: #143D35;
+  --error: #B3261E;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button,
+a {
+  min-height: 44px;
+}
+
+.app-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--deep-forest);
+  color: var(--surface-elevated);
+}
+
+.app-shell-main,
+.auth-shell-main {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 24px;
+  background: var(--surface-elevated);
+  border-radius: 12px;
+}
+
+.alert-error {
+  color: var(--error);
+}
