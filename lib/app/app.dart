@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/auth_state.dart';
 import '../features/auth/session_controller.dart';
+import '../features/financial/data/sakuva_financial_api.dart';
+import '../features/profile/consent_gate.dart';
 import 'router.dart';
 import 'theme/sakuva_theme.dart';
 
 class SakuvaApp extends StatefulWidget {
-  const SakuvaApp({super.key, this.sessionController, this.router});
+  const SakuvaApp({
+    super.key,
+    this.sessionController,
+    this.router,
+    this.financialApi,
+    this.consentController,
+  });
 
   final SessionController? sessionController;
   final GoRouter? router;
+  final SakuvaFinancialApi? financialApi;
+  final ConsentGateController? consentController;
 
   @override
   State<SakuvaApp> createState() => _SakuvaAppState();
@@ -23,26 +34,75 @@ class _SakuvaAppState extends State<SakuvaApp> {
   @override
   void initState() {
     super.initState();
+    _attachSessionListener(widget.sessionController);
     if (widget.router == null && widget.sessionController != null) {
-      _ownedRouter = createAppRouter(widget.sessionController!);
+      _ownedRouter = createAppRouter(
+        widget.sessionController!,
+        financialApi: widget.financialApi,
+        consentController: widget.consentController,
+      );
     }
+    _syncConsentForSession();
   }
 
   @override
   void didUpdateWidget(covariant SakuvaApp oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.sessionController != widget.sessionController) {
+      _detachSessionListener(oldWidget.sessionController);
+      _attachSessionListener(widget.sessionController);
+    }
+
     if (widget.router != null) {
       _disposeOwnedRouter();
+      _syncConsentForSession();
       return;
     }
 
     final bool controllerChanged =
         oldWidget.sessionController != widget.sessionController;
+    final bool apiChanged =
+        oldWidget.financialApi != widget.financialApi ||
+        oldWidget.consentController != widget.consentController;
     final bool externalRouterRemoved = oldWidget.router != null;
-    if (controllerChanged || externalRouterRemoved) {
+
+    if (controllerChanged || apiChanged || externalRouterRemoved) {
       _disposeOwnedRouter();
       if (widget.sessionController != null) {
-        _ownedRouter = createAppRouter(widget.sessionController!);
+        _ownedRouter = createAppRouter(
+          widget.sessionController!,
+          financialApi: widget.financialApi,
+          consentController: widget.consentController,
+        );
+      }
+    }
+    _syncConsentForSession();
+  }
+
+  void _attachSessionListener(SessionController? controller) {
+    controller?.addListener(_syncConsentForSession);
+  }
+
+  void _detachSessionListener(SessionController? controller) {
+    controller?.removeListener(_syncConsentForSession);
+  }
+
+  void _syncConsentForSession() {
+    final session = widget.sessionController;
+    final consent = widget.consentController;
+    if (session == null || consent == null) {
+      return;
+    }
+
+    if (session.state.status == AuthStatus.signedIn) {
+      if (consent.phase == ConsentLoadPhase.idle) {
+        consent.refresh();
+      }
+    } else if (session.state.status == AuthStatus.signedOut ||
+        session.state.status == AuthStatus.failure) {
+      if (consent.phase != ConsentLoadPhase.idle) {
+        consent.reset();
       }
     }
   }
@@ -54,6 +114,7 @@ class _SakuvaAppState extends State<SakuvaApp> {
 
   @override
   void dispose() {
+    _detachSessionListener(widget.sessionController);
     _disposeOwnedRouter();
     super.dispose();
   }

@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/auth_state.dart';
-import '../features/auth/session_controller.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
+import '../features/auth/session_controller.dart';
+import '../features/budgets/budgets_page.dart';
+import '../features/dashboard/dashboard_page.dart';
+import '../features/financial/data/sakuva_financial_api.dart';
+import '../features/profile/consent_gate.dart';
+import '../features/profile/onboarding_page.dart';
+import '../features/profile/settings_page.dart';
+import '../features/tracking/tracking_page.dart';
+import '../features/transactions/quick_add_page.dart';
+import '../features/transactions/transactions_page.dart';
 
 String? authRedirect(AuthStatus status, String location) {
   final bool isAuthRoute = location == '/login' || location == '/register';
@@ -39,13 +48,232 @@ String? authRedirect(AuthStatus status, String location) {
   return null;
 }
 
-GoRouter createAppRouter(SessionController session) {
+/// Fail-closed consent redirect for authenticated `/app/*` routes.
+///
+/// `/app/onboarding` is always reachable by signed-in users (no redirect loops
+/// and supports under-18 guardian acknowledgement recovery from Settings).
+String? consentRedirect({
+  required ConsentLoadPhase phase,
+  required ConsentGateStatus gate,
+  required String location,
+}) {
+  if (!location.startsWith('/app') || location == '/app/onboarding') {
+    return null;
+  }
+  if (phase != ConsentLoadPhase.loaded) {
+    return null;
+  }
+  if (gate.isSatisfied) {
+    return null;
+  }
+  if (gate.failureReason == ConsentGateFailureReason.apiError) {
+    return null;
+  }
+  return '/app/onboarding';
+}
+
+const List<({String path, String label, IconData icon})>
+_shellDestinations = <({String path, String label, IconData icon})>[
+  (path: '/app', label: 'Dashboard', icon: Icons.dashboard_outlined),
+  (
+    path: '/app/transactions',
+    label: 'Transaksi',
+    icon: Icons.receipt_long_outlined,
+  ),
+  (
+    path: '/app/budgets',
+    label: 'Anggaran',
+    icon: Icons.account_balance_wallet_outlined,
+  ),
+  (path: '/app/tracking', label: 'Tracking', icon: Icons.fact_check_outlined),
+  (path: '/app/settings', label: 'Pengaturan', icon: Icons.settings_outlined),
+];
+
+int _selectedDestinationIndex(String location) {
+  if (location.startsWith('/app/transactions') ||
+      location.startsWith('/app/quick-add')) {
+    return 1;
+  }
+  if (location.startsWith('/app/budgets')) {
+    return 2;
+  }
+  if (location.startsWith('/app/tracking')) {
+    return 3;
+  }
+  if (location.startsWith('/app/settings')) {
+    return 4;
+  }
+  return 0;
+}
+
+class _AppShellScaffold extends StatelessWidget {
+  const _AppShellScaffold({
+    required this.location,
+    required this.session,
+    required this.consentController,
+    required this.child,
+  });
+
+  final String location;
+  final SessionController session;
+  final ConsentGateController? consentController;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ConsentGateController? consent = consentController;
+    if (consent == null) {
+      return _buildScaffold(context);
+    }
+    return ListenableBuilder(
+      listenable: consent,
+      builder: (context, _) => _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
+    final ConsentGateController? consent = consentController;
+    final bool isOnboarding = location == '/app/onboarding';
+    final bool showNavBar =
+        !isOnboarding && (consent == null || consent.isSatisfied);
+
+    Widget body = child;
+    if (consent != null && !isOnboarding && !consent.isSatisfied) {
+      if (consent.phase != ConsentLoadPhase.loaded) {
+        body = const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text('Memverifikasi profil dan persetujuan...'),
+              ],
+            ),
+          ),
+        );
+      } else if (consent.gate.failureReason ==
+          ConsentGateFailureReason.apiError) {
+        body = Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  consent.errorMessage ??
+                      'Status persetujuan belum dapat diverifikasi saat ini.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(140, 48),
+                  ),
+                  onPressed: () {
+                    consent.refresh();
+                  },
+                  child: const Text('Coba Lagi'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SAKUVA'),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(88, 44)),
+              onPressed: () {
+                session.signOut();
+              },
+              child: const Text('Keluar'),
+            ),
+          ),
+        ],
+      ),
+      body: body,
+      bottomNavigationBar: showNavBar
+          ? NavigationBar(
+              selectedIndex: _selectedDestinationIndex(location),
+              onDestinationSelected: (int index) {
+                context.go(_shellDestinations[index].path);
+              },
+              destinations: _shellDestinations
+                  .map(
+                    (dest) => NavigationDestination(
+                      icon: Icon(dest.icon),
+                      label: dest.label,
+                    ),
+                  )
+                  .toList(),
+            )
+          : null,
+    );
+  }
+}
+
+class _StageOneRouteSlot extends StatelessWidget {
+  const _StageOneRouteSlot({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(subtitle, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+GoRouter createAppRouter(
+  SessionController session, {
+  SakuvaFinancialApi? financialApi,
+  ConsentGateController? consentController,
+}) {
+  final Listenable refreshListenable = consentController != null
+      ? Listenable.merge(<Listenable>[session, consentController])
+      : session;
+
   return GoRouter(
     initialLocation: '/app',
-    refreshListenable: session,
-    redirect: (context, state) =>
-        authRedirect(session.state.status, state.uri.path),
-    routes: [
+    refreshListenable: refreshListenable,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      final authTarget = authRedirect(session.state.status, path);
+      if (authTarget != null) {
+        return authTarget;
+      }
+
+      if (session.state.status == AuthStatus.signedIn &&
+          consentController != null) {
+        return consentRedirect(
+          phase: consentController.phase,
+          gate: consentController.gate,
+          location: path,
+        );
+      }
+      return null;
+    },
+    routes: <RouteBase>[
       GoRoute(
         path: '/auth/loading',
         builder: (context, state) =>
@@ -70,29 +298,87 @@ GoRouter createAppRouter(SessionController session) {
           onNavigateToLogin: () => context.go('/login'),
         ),
       ),
-      GoRoute(
-        path: '/app',
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(title: const Text('SAKUVA')),
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('SAKUVA'),
-                const SizedBox(height: 16),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(120, 48),
-                  ),
-                  onPressed: () {
-                    session.signOut();
-                  },
-                  child: const Text('Keluar'),
-                ),
-              ],
-            ),
-          ),
+      ShellRoute(
+        builder: (context, state, child) => _AppShellScaffold(
+          location: state.uri.path,
+          session: session,
+          consentController: consentController,
+          child: child,
         ),
+        routes: <RouteBase>[
+          GoRoute(
+            path: '/app',
+            builder: (context, state) => financialApi != null
+                ? DashboardPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Dashboard SAKUVA',
+                    subtitle: 'SAKUVA — Uangmu, Lebih Terarah.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/onboarding',
+            builder: (context, state) =>
+                financialApi != null && consentController != null
+                ? OnboardingPage(
+                    api: financialApi,
+                    consentController: consentController,
+                  )
+                : const _StageOneRouteSlot(
+                    title: 'Onboarding & Persetujuan',
+                    subtitle: 'Lengkapi profil dan persetujuan privasi SAKUVA.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/transactions',
+            builder: (context, state) => financialApi != null
+                ? TransactionsPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Transaksi',
+                    subtitle: 'Pencatatan pemasukan dan pengeluaran.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/quick-add',
+            builder: (context, state) => financialApi != null
+                ? QuickAddPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Catat Cepat',
+                    subtitle:
+                        'Input cepat pengeluaran dengan nominal dan kategori.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/budgets',
+            builder: (context, state) => financialApi != null
+                ? BudgetsPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Anggaran',
+                    subtitle: 'Pengelolaan anggaran periode dan kategori.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/tracking',
+            builder: (context, state) => financialApi != null
+                ? TrackingPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Tracking Harian',
+                    subtitle: 'Check-in harian dan ringkasan pengeluaran.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/settings',
+            builder: (context, state) =>
+                financialApi != null && consentController != null
+                ? SettingsPage(
+                    api: financialApi,
+                    consentController: consentController,
+                  )
+                : const _StageOneRouteSlot(
+                    title: 'Pengaturan',
+                    subtitle: 'Profil, periode keuangan, dan kategori.',
+                  ),
+          ),
+        ],
       ),
     ],
   );

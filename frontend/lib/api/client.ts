@@ -1,4 +1,21 @@
-type TokenAuthClient = {
+import {
+  isApiErrorEnvelope,
+  isIdentityEnvelope,
+  isRecord,
+  type IdentityEnvelope,
+  type Profile,
+} from "../../schemas/financial";
+
+export type { IdentityEnvelope, Profile };
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type QueryParams = Record<
+  string,
+  string | number | boolean | null | undefined
+>;
+
+export type TokenAuthClient = {
   auth: {
     getUser?(): Promise<{
       data: { user: { id: string } | null };
@@ -14,32 +31,20 @@ type TokenAuthClient = {
   };
 };
 
-type Fetcher = (
-  input: string,
-  init: {
-    method: "GET";
-    headers: { Authorization: string };
-    cache: "no-store";
-  },
-) => Promise<Response>;
-
-export type Profile = {
-  id: string;
-  display_name: string | null;
-  education_level: string | null;
-  age_group: string | null;
-  created_at: string;
-};
-
-export type IdentityEnvelope = {
-  success: true;
-  message: string;
-  data: {
-    id: string;
-    role: string;
-    profile: Profile;
+export type FastApiFetchInit = {
+  method: HttpMethod;
+  headers: {
+    Authorization: string;
+    "Content-Type"?: string;
   };
+  body?: string;
+  cache: "no-store";
 };
+
+export type Fetcher = (
+  input: string,
+  init: FastApiFetchInit,
+) => Promise<Response>;
 
 export type VerifiedCaller = {
   accessToken: string;
@@ -47,15 +52,34 @@ export type VerifiedCaller = {
   role: "user" | "admin";
 };
 
-export class ProfileNotFoundApiError extends Error {
-  constructor() {
-    super("Profile not found");
-    this.name = "ProfileNotFoundApiError";
+export type FastApiRequestOptions<T> = {
+  method?: HttpMethod;
+  path: string;
+  query?: QueryParams;
+  body?: unknown;
+  validate?: (value: unknown) => value is T;
+  expectNoContent?: boolean;
+};
+
+export class FastApiError extends Error {
+  readonly status: number;
+  readonly errorCode: string;
+  readonly userMessage: string;
+
+  constructor(status: number, errorCode: string, userMessage: string) {
+    super(userMessage);
+    this.name = "FastApiError";
+    this.status = status;
+    this.errorCode = errorCode;
+    this.userMessage = userMessage;
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+export class ProfileNotFoundApiError extends FastApiError {
+  constructor() {
+    super(404, "PROFILE_NOT_FOUND", "Profile not found");
+    this.name = "ProfileNotFoundApiError";
+  }
 }
 
 function isProfileNotFoundEnvelope(value: unknown): boolean {
@@ -64,6 +88,49 @@ function isProfileNotFoundEnvelope(value: unknown): boolean {
     value.success === false &&
     value.error_code === "PROFILE_NOT_FOUND"
   );
+}
+
+export function getFastApiBaseUrl(
+  environment: { FASTAPI_BASE_URL?: string } | NodeJS.ProcessEnv = process.env,
+): string {
+  const raw = (environment.FASTAPI_BASE_URL ?? "http://localhost:8000").trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error("FASTAPI_BASE_URL must be a valid http or https URL.");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("FASTAPI_BASE_URL must use http or https protocol.");
+  }
+  return raw.replace(/\/+$/, "");
+}
+
+function buildApiUrl(
+  apiBaseUrl: string,
+  path: string,
+  query?: QueryParams,
+): string {
+  if (!path.startsWith("/api/v1/")) {
+    throw new Error("FastAPI request path must start with /api/v1/.");
+  }
+  if (path.split("/").includes("..")) {
+    throw new Error("FastAPI request path cannot contain path traversal.");
+  }
+
+  const base = apiBaseUrl.replace(/\/+$/, "");
+  if (!query) {
+    return `${base}${path}`;
+  }
+
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== null && value !== undefined) {
+      searchParams.set(key, String(value));
+    }
+  }
+  const serialized = searchParams.toString();
+  return serialized ? `${base}${path}?${serialized}` : `${base}${path}`;
 }
 
 export async function verifyAccessTokenSnapshot(
@@ -95,35 +162,9 @@ export async function verifyAccessTokenSnapshot(
   };
 }
 
-export async function getMeForVerifiedSession(
+async function snapshotCurrentAccessToken(
   authClient: TokenAuthClient,
-  accessTokenSnapshot: string,
-  apiBaseUrl: string,
-  fetcher: Fetcher = fetch,
-): Promise<IdentityEnvelope> {
-  const caller = await verifyAccessTokenSnapshot(authClient, accessTokenSnapshot);
-  const response = await fetcher(`${apiBaseUrl.replace(/\/$/, "")}/api/v1/me`, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${caller.accessToken}` },
-    cache: "no-store",
-  });
-
-  const body: unknown = await response.json();
-  if (response.status === 404 && isProfileNotFoundEnvelope(body)) {
-    throw new ProfileNotFoundApiError();
-  }
-  if (!response.ok || !isIdentityEnvelope(body)) {
-    throw new Error("FastAPI identity request failed.");
-  }
-
-  return body;
-}
-
-export async function getMeForCurrentSession(
-  authClient: TokenAuthClient,
-  apiBaseUrl: string,
-  fetcher: Fetcher = fetch,
-): Promise<IdentityEnvelope> {
+): Promise<string> {
   if (!authClient.auth.getUser || !authClient.auth.getSession) {
     throw new Error("Unable to read the current session.");
   }
@@ -139,33 +180,236 @@ export async function getMeForCurrentSession(
     throw new Error("Unable to read the current session.");
   }
 
-  return getMeForVerifiedSession(
+  return accessTokenSnapshot;
+}
+
+export async function requestFastApiForVerifiedSession<T>(
+  authClient: TokenAuthClient,
+  accessTokenSnapshot: string,
+  apiBaseUrl: string,
+  options: FastApiRequestOptions<T>,
+  fetcher: Fetcher = fetch,
+): Promise<T> {
+  const url = buildApiUrl(apiBaseUrl, options.path, options.query);
+  const caller = await verifyAccessTokenSnapshot(authClient, accessTokenSnapshot);
+  const method: HttpMethod = options.method ?? "GET";
+
+  const headers: FastApiFetchInit["headers"] = {
+    Authorization: `Bearer ${caller.accessToken}`,
+  };
+  let serializedBody: string | undefined;
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    serializedBody = JSON.stringify(options.body);
+  }
+
+  const response = await fetcher(url, {
+    method,
+    headers,
+    ...(serializedBody !== undefined ? { body: serializedBody } : {}),
+    cache: "no-store",
+  });
+
+  if (response.status === 204 && options.expectNoContent) {
+    return undefined as T;
+  }
+
+  let parsedBody: unknown;
+  try {
+    parsedBody = await response.json();
+  } catch {
+    throw new FastApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      "Respons server tidak dapat diproses.",
+    );
+  }
+
+  if (response.status === 404 && isProfileNotFoundEnvelope(parsedBody)) {
+    throw new ProfileNotFoundApiError();
+  }
+
+  if (!response.ok) {
+    if (isApiErrorEnvelope(parsedBody)) {
+      throw new FastApiError(
+        response.status,
+        parsedBody.error_code,
+        parsedBody.message,
+      );
+    }
+    throw new FastApiError(
+      response.status,
+      "API_ERROR",
+      "Permintaan ke server gagal.",
+    );
+  }
+
+  if (options.validate && !options.validate(parsedBody)) {
+    throw new FastApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      "Format respons server tidak sesuai.",
+    );
+  }
+
+  return parsedBody as T;
+}
+
+export async function requestFastApiForCurrentSession<T>(
+  authClient: TokenAuthClient,
+  apiBaseUrl: string,
+  options: FastApiRequestOptions<T>,
+  fetcher: Fetcher = fetch,
+): Promise<T> {
+  const accessTokenSnapshot = await snapshotCurrentAccessToken(authClient);
+  return requestFastApiForVerifiedSession(
     authClient,
     accessTokenSnapshot,
     apiBaseUrl,
+    options,
     fetcher,
   );
 }
 
-function isIdentityEnvelope(value: unknown): value is IdentityEnvelope {
-  if (!isRecord(value)) {
-    return false;
-  }
+export function createServerFastApiClient(
+  authClient: TokenAuthClient,
+  apiBaseUrl: string = getFastApiBaseUrl(),
+  fetcher: Fetcher = fetch,
+) {
+  return {
+    get<T>(
+      path: string,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiForCurrentSession(
+        authClient,
+        apiBaseUrl,
+        {
+          method: "GET",
+          path,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    post<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiForCurrentSession(
+        authClient,
+        apiBaseUrl,
+        {
+          method: "POST",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    put<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiForCurrentSession(
+        authClient,
+        apiBaseUrl,
+        {
+          method: "PUT",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    patch<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiForCurrentSession(
+        authClient,
+        apiBaseUrl,
+        {
+          method: "PATCH",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    delete(
+      path: string,
+      options?: { query?: QueryParams },
+    ): Promise<void> {
+      return requestFastApiForCurrentSession<void>(
+        authClient,
+        apiBaseUrl,
+        {
+          method: "DELETE",
+          path,
+          query: options?.query,
+          expectNoContent: true,
+        },
+        fetcher,
+      );
+    },
+  };
+}
 
-  return (
-    value.success === true &&
-    typeof value.message === "string" &&
-    isRecord(value.data) &&
-    typeof value.data.id === "string" &&
-    typeof value.data.role === "string" &&
-    isRecord(value.data.profile) &&
-    typeof value.data.profile.id === "string" &&
-    (typeof value.data.profile.display_name === "string" ||
-      value.data.profile.display_name === null) &&
-    (typeof value.data.profile.education_level === "string" ||
-      value.data.profile.education_level === null) &&
-    (typeof value.data.profile.age_group === "string" ||
-      value.data.profile.age_group === null) &&
-    typeof value.data.profile.created_at === "string"
+export async function getMeForVerifiedSession(
+  authClient: TokenAuthClient,
+  accessTokenSnapshot: string,
+  apiBaseUrl: string,
+  fetcher: Fetcher = fetch,
+): Promise<IdentityEnvelope> {
+  return requestFastApiForVerifiedSession(
+    authClient,
+    accessTokenSnapshot,
+    apiBaseUrl,
+    {
+      method: "GET",
+      path: "/api/v1/me",
+      validate: isIdentityEnvelope,
+    },
+    fetcher,
+  );
+}
+
+export async function getMeForCurrentSession(
+  authClient: TokenAuthClient,
+  apiBaseUrl: string,
+  fetcher: Fetcher = fetch,
+): Promise<IdentityEnvelope> {
+  return requestFastApiForCurrentSession(
+    authClient,
+    apiBaseUrl,
+    {
+      method: "GET",
+      path: "/api/v1/me",
+      validate: isIdentityEnvelope,
+    },
+    fetcher,
   );
 }

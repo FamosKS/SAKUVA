@@ -1,0 +1,466 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/format/rupiah_formatter.dart';
+import '../financial/data/sakuva_financial_api.dart';
+import '../financial/models/financial_models.dart';
+import 'transactions_controller.dart';
+
+class QuickAddPage extends StatefulWidget {
+  const QuickAddPage({
+    super.key,
+    required this.api,
+    this.controller,
+    this.now,
+    this.onNavigateToOnboarding,
+    this.onExpenseSaved,
+  });
+
+  final SakuvaFinancialApi api;
+  final TransactionsController? controller;
+  final DateTime Function()? now;
+  final VoidCallback? onNavigateToOnboarding;
+  final VoidCallback? onExpenseSaved;
+
+  @override
+  State<QuickAddPage> createState() => _QuickAddPageState();
+}
+
+class _QuickAddPageState extends State<QuickAddPage> {
+  TransactionsController? _ownedController;
+  late TransactionsController _activeController;
+
+  late final TextEditingController _amountController;
+  late final TextEditingController _descriptionController;
+  late final TextEditingController _dateController;
+
+  String? _selectedPeriodId;
+  String? _selectedCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _initController();
+    _amountController = TextEditingController();
+    _descriptionController = TextEditingController();
+    _dateController = TextEditingController(
+      text: _activeController.todayJakartaDate(),
+    );
+    _attachListener(_activeController);
+    _syncDefaultSelections();
+    _ensureInitialized();
+  }
+
+  void _initController() {
+    if (widget.controller != null) {
+      _ownedController = null;
+      _activeController = widget.controller!;
+    } else {
+      _ownedController = TransactionsController(
+        api: widget.api,
+        now: widget.now,
+      );
+      _activeController = _ownedController!;
+    }
+  }
+
+  void _attachListener(TransactionsController controller) {
+    controller.addListener(_syncDefaultSelections);
+  }
+
+  void _detachListener(TransactionsController controller) {
+    controller.removeListener(_syncDefaultSelections);
+  }
+
+  void _ensureInitialized() {
+    if (!_activeController.hasInitialized) {
+      _activeController.loadQuickAddData();
+    }
+  }
+
+  void _syncDefaultSelections() {
+    if (!mounted) {
+      return;
+    }
+    var changed = false;
+    final periods = _activeController.periods;
+    if (_selectedPeriodId == null ||
+        !periods.any((p) => p.id == _selectedPeriodId)) {
+      final defaultPeriod = _activeController.resolveDefaultPeriod(
+        forDate: _dateController.text,
+      );
+      if (defaultPeriod != null && defaultPeriod.id != _selectedPeriodId) {
+        _selectedPeriodId = defaultPeriod.id;
+        changed = true;
+      }
+    }
+
+    final categories = _activeController.activeExpenseCategories;
+    if (_selectedCategoryId == null ||
+        !categories.any((c) => c.id == _selectedCategoryId)) {
+      if (categories.isNotEmpty && categories.first.id != _selectedCategoryId) {
+        _selectedCategoryId = categories.first.id;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant QuickAddPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final controllerSwapped = widget.controller != oldWidget.controller;
+    final ownedApiChanged =
+        widget.controller == null && widget.api != oldWidget.api;
+
+    if (controllerSwapped || ownedApiChanged) {
+      _detachListener(_activeController);
+      _ownedController?.dispose();
+      _ownedController = null;
+      _initController();
+      _attachListener(_activeController);
+      _syncDefaultSelections();
+      _ensureInitialized();
+    }
+  }
+
+  @override
+  void dispose() {
+    _detachListener(_activeController);
+    _amountController.dispose();
+    _descriptionController.dispose();
+    _dateController.dispose();
+    _ownedController?.dispose();
+    _ownedController = null;
+    super.dispose();
+  }
+
+  void _handleTemplateChipTap(TransactionTemplate template) {
+    // Prefill form inputs only; never auto-save on chip tap.
+    final prefill = _activeController.selectTemplateSuggestion(template);
+    setState(() {
+      if (_activeController.activeExpenseCategories.any(
+        (c) => c.id == prefill.categoryId,
+      )) {
+        _selectedCategoryId = prefill.categoryId;
+      }
+      if (prefill.suggestedAmount != null) {
+        _amountController.text = prefill.suggestedAmount.toString();
+      }
+      if (_descriptionController.text.trim().isEmpty) {
+        _descriptionController.text = prefill.templateName;
+      }
+    });
+  }
+
+  Future<void> _handleSubmit() async {
+    final saved = await _activeController.submitQuickExpense(
+      periodId: _selectedPeriodId ?? '',
+      categoryId: _selectedCategoryId ?? '',
+      amountInput: _amountController.text,
+      transactionDate: _dateController.text,
+      description: _descriptionController.text,
+      templateId: _activeController.selectedTemplateId,
+    );
+    if (saved && mounted) {
+      _amountController.clear();
+      _descriptionController.clear();
+      widget.onExpenseSaved?.call();
+    }
+  }
+
+  void _goToOnboarding() {
+    if (widget.onNavigateToOnboarding != null) {
+      widget.onNavigateToOnboarding!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/onboarding');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ListenableBuilder(
+      listenable: _activeController,
+      builder: (context, _) {
+        final periods = _activeController.periods;
+        final expenseCategories = _activeController.activeExpenseCategories;
+        final suggestions = _activeController.templateSuggestions;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('Catat Cepat', style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 6),
+              Text(
+                'Masukkan nominal dan kategori pengeluaran, lalu konfirmasi '
+                'untuk menyimpan.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              if (_activeController.referenceErrorMessage != null) ...<Widget>[
+                _QuickAddNotice(
+                  message: _activeController.referenceErrorMessage!,
+                  backgroundColor: colorScheme.errorContainer,
+                  foregroundColor: colorScheme.onErrorContainer,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_activeController.mutationErrorMessage != null) ...<Widget>[
+                _QuickAddNotice(
+                  message: _activeController.mutationErrorMessage!,
+                  backgroundColor: colorScheme.errorContainer,
+                  foregroundColor: colorScheme.onErrorContainer,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_activeController.mutationSuccessMessage != null) ...<Widget>[
+                _QuickAddNotice(
+                  message: _activeController.mutationSuccessMessage!,
+                  backgroundColor: colorScheme.secondaryContainer,
+                  foregroundColor: colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (!_activeController.isLoadingReferences &&
+                  periods.isEmpty) ...<Widget>[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(
+                          'Belum ada periode keuangan aktif.',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Buat periode keuangan terlebih dahulu agar '
+                          'pengeluaran tercatat pada periode yang tepat.',
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 48),
+                          ),
+                          onPressed: _goToOnboarding,
+                          child: const Text('Buat Periode Awal'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (suggestions.isNotEmpty) ...<Widget>[
+                Text(
+                  'Saran Cepat (isi otomatis, konfirmasi sebelum simpan)',
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: suggestions.map((template) {
+                    final selected =
+                        _activeController.selectedTemplateId == template.id;
+                    final label = template.suggestedAmount != null
+                        ? '${template.name} (${RupiahFormatter.format(template.suggestedAmount!)})'
+                        : template.name;
+                    return ChoiceChip(
+                      key: Key('quick_add_template_${template.id}'),
+                      label: Text(label),
+                      selected: selected,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onSelected: _activeController.isSubmitting
+                          ? null
+                          : (_) => _handleTemplateChipTap(template),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+              ],
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      TextField(
+                        key: const Key('quick_add_amount'),
+                        controller: _amountController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Nominal Pengeluaran (Rupiah)',
+                          hintText: 'Contoh: 25000 atau 25.000',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        key: const Key('quick_add_category'),
+                        initialValue:
+                            expenseCategories.any(
+                              (c) => c.id == _selectedCategoryId,
+                            )
+                            ? _selectedCategoryId
+                            : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Kategori Pengeluaran',
+                          border: OutlineInputBorder(),
+                        ),
+                        selectedItemBuilder: (context) => expenseCategories
+                            .map(
+                              (category) => Text(
+                                category.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                            .toList(),
+                        items: expenseCategories
+                            .map(
+                              (category) => DropdownMenuItem<String>(
+                                value: category.id,
+                                child: Text(category.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: _activeController.isSubmitting
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _selectedCategoryId = value;
+                                });
+                                _activeController.handleQuickAddCategoryChanged(
+                                  value,
+                                );
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        key: const Key('quick_add_period'),
+                        initialValue:
+                            periods.any((p) => p.id == _selectedPeriodId)
+                            ? _selectedPeriodId
+                            : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Periode Keuangan',
+                          border: OutlineInputBorder(),
+                        ),
+                        selectedItemBuilder: (context) => periods
+                            .map(
+                              (period) => Text(
+                                period.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                            .toList(),
+                        items: periods
+                            .map(
+                              (period) => DropdownMenuItem<String>(
+                                value: period.id,
+                                child: Text(period.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: _activeController.isSubmitting
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _selectedPeriodId = value;
+                                });
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        key: const Key('quick_add_date'),
+                        controller: _dateController,
+                        decoration: const InputDecoration(
+                          labelText: 'Tanggal Transaksi (YYYY-MM-DD)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        key: const Key('quick_add_description'),
+                        controller: _descriptionController,
+                        decoration: const InputDecoration(
+                          labelText: 'Catatan (Opsional)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        key: const Key('quick_add_submit'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 48),
+                        ),
+                        onPressed:
+                            _activeController.isSubmitting ||
+                                periods.isEmpty ||
+                                expenseCategories.isEmpty
+                            ? null
+                            : _handleSubmit,
+                        child: _activeController.isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Simpan Pengeluaran'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _QuickAddNotice extends StatelessWidget {
+  const _QuickAddNotice({
+    required this.message,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final String message;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        message,
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: foregroundColor),
+      ),
+    );
+  }
+}

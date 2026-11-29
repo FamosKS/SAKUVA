@@ -1,0 +1,693 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/format/rupiah_formatter.dart';
+import '../financial/data/sakuva_financial_api.dart';
+import '../financial/models/financial_models.dart';
+import 'dashboard_controller.dart';
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({
+    super.key,
+    required this.api,
+    this.controller,
+    this.onNavigateToQuickAdd,
+    this.onNavigateToOnboarding,
+  });
+
+  final SakuvaFinancialApi api;
+  final DashboardController? controller;
+  final VoidCallback? onNavigateToQuickAdd;
+  final VoidCallback? onNavigateToOnboarding;
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  DashboardController? _ownedController;
+  late DashboardController _activeController;
+
+  @override
+  void initState() {
+    super.initState();
+    _initController();
+    _ensureInitialized();
+  }
+
+  void _initController() {
+    if (widget.controller != null) {
+      _ownedController = null;
+      _activeController = widget.controller!;
+    } else {
+      _ownedController = DashboardController(api: widget.api);
+      _activeController = _ownedController!;
+    }
+  }
+
+  void _ensureInitialized() {
+    if (!_activeController.hasInitialized) {
+      _activeController.load();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DashboardPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final controllerSwapped = widget.controller != oldWidget.controller;
+    final ownedApiChanged =
+        widget.controller == null && widget.api != oldWidget.api;
+
+    if (controllerSwapped || ownedApiChanged) {
+      _ownedController?.dispose();
+      _ownedController = null;
+      _initController();
+      _ensureInitialized();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedController?.dispose();
+    _ownedController = null;
+    super.dispose();
+  }
+
+  void _goToQuickAdd() {
+    if (widget.onNavigateToQuickAdd != null) {
+      widget.onNavigateToQuickAdd!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/quick-add');
+    }
+  }
+
+  void _goToOnboarding() {
+    if (widget.onNavigateToOnboarding != null) {
+      widget.onNavigateToOnboarding!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/onboarding');
+    }
+  }
+
+  String _trackingStatusLabel(TrackingStatus status) {
+    return switch (status) {
+      TrackingStatus.complete => 'Lengkap',
+      TrackingStatus.noSpending => 'Tidak Ada Pengeluaran',
+      TrackingStatus.dailySummary => 'Ringkasan Harian',
+      TrackingStatus.incomplete => 'Belum Lengkap (bukan Rp0)',
+      TrackingStatus.unknown => 'Belum Dicatat (bukan Rp0)',
+    };
+  }
+
+  String _periodSelectorLabel(FinancialPeriod period) =>
+      '${period.name} (${period.startDate} – ${period.endDate})';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ListenableBuilder(
+      listenable: _activeController,
+      builder: (context, _) {
+        final summary = _activeController.summary;
+        final periods = _activeController.periods;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Dashboard SAKUVA',
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.fact_check_outlined,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Data aktual',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Muat ulang dashboard',
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    onPressed: _activeController.isLoading
+                        ? null
+                        : _activeController.refresh,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('dashboard_quick_add_cta'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                onPressed: _goToQuickAdd,
+                icon: const Icon(Icons.flash_on_outlined),
+                label: const Text('Catat Cepat Pengeluaran'),
+              ),
+              const SizedBox(height: 16),
+              if (periods.isNotEmpty) ...<Widget>[
+                DropdownButtonFormField<String>(
+                  key: const Key('dashboard_period_selector'),
+                  initialValue:
+                      periods.any(
+                        (p) => p.id == _activeController.selectedPeriodId,
+                      )
+                      ? _activeController.selectedPeriodId
+                      : periods.first.id,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Periode Keuangan',
+                    border: OutlineInputBorder(),
+                  ),
+                  selectedItemBuilder: (context) => periods
+                      .map(
+                        (period) => Text(
+                          _periodSelectorLabel(period),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      )
+                      .toList(),
+                  items: periods
+                      .map(
+                        (period) => DropdownMenuItem<String>(
+                          value: period.id,
+                          child: Text(_periodSelectorLabel(period)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _activeController.isLoading
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            _activeController.selectPeriod(value);
+                          }
+                        },
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (_activeController.errorMessage != null) ...<Widget>[
+                Card(
+                  color: colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(
+                          _activeController.errorMessage!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onErrorContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(120, 44),
+                          ),
+                          onPressed: _activeController.refresh,
+                          child: const Text('Coba Lagi'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (_activeController.isLoading && summary == null)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (_activeController.hasNoPeriod)
+                _buildEmptyPeriodState(context)
+              else if (summary != null) ...<Widget>[
+                _buildKpiSection(context, summary),
+                const SizedBox(height: 12),
+                _buildSafeToSpendCard(context),
+                const SizedBox(height: 12),
+                _buildTrackingStatusCard(context, summary.trackingStatus),
+                const SizedBox(height: 12),
+                _buildBudgetSection(context, summary.budgetStatus),
+                const SizedBox(height: 12),
+                _buildCategoryTotalsSection(
+                  context,
+                  _activeController.categoryTotals,
+                ),
+                const SizedBox(height: 12),
+                _buildTrendsSection(context, _activeController.trends),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyPeriodState(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('dashboard_empty_period'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Belum Ada Periode Keuangan',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Buat periode keuangan pertama Anda untuk melihat ringkasan '
+              'saldo aktual, anggaran, dan tren pengeluaran harian.',
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('dashboard_create_period_cta'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+              onPressed: _goToOnboarding,
+              child: const Text('Buat Periode Awal'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKpiSection(BuildContext context, DashboardSummary summary) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final openingLabel = summary.openingBalance != null
+        ? RupiahFormatter.format(summary.openingBalance!)
+        : '-';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Ringkasan Keuangan (Data aktual)',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            _KpiRow(
+              label: 'Saldo Tersedia',
+              value: RupiahFormatter.format(summary.availableBalance),
+              emphasize: true,
+              valueColor: summary.availableBalance < 0
+                  ? colorScheme.error
+                  : colorScheme.primary,
+            ),
+            const Divider(height: 20),
+            _KpiRow(label: 'Saldo Awal Periode', value: openingLabel),
+            const SizedBox(height: 8),
+            _KpiRow(
+              label: 'Total Pemasukan',
+              value: RupiahFormatter.format(
+                summary.totalIncome,
+                showPlus: summary.totalIncome > 0,
+              ),
+              valueColor: colorScheme.primary,
+            ),
+            const SizedBox(height: 8),
+            _KpiRow(
+              label: 'Total Pengeluaran',
+              value: RupiahFormatter.format(summary.totalExpense),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSafeToSpendCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      key: const Key('dashboard_safe_to_spend_card'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  Icons.shield_outlined,
+                  color: colorScheme.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Batas Aman Harian (Safe-to-Spend)',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              kSafeToSpendUnavailableMessage,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrackingStatusCard(BuildContext context, TrackingStatus status) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.fact_check_outlined, color: colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Status Pencatatan Hari Ini',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _trackingStatusLabel(status),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBudgetSection(
+    BuildContext context,
+    List<BudgetStatus> budgetStatuses,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Status Anggaran (Data aktual)',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            if (budgetStatuses.isEmpty)
+              const Text(
+                'Belum ada anggaran atau pengeluaran pada periode ini.',
+              )
+            else
+              ...budgetStatuses.map((status) {
+                final label = _activeController.budgetLabelFor(status);
+                if (!status.configured) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                            Text(
+                              RupiahFormatter.format(status.actualExpense),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Anggaran belum diatur',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final utilization = status.utilization ?? 0.0;
+                final percentage = (utilization * 100).round();
+                final exceeded = utilization > 1.0;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
+                          Text(
+                            '$percentage%',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: exceeded
+                                  ? colorScheme.error
+                                  : colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: utilization.clamp(0.0, 1.0),
+                        color: exceeded
+                            ? colorScheme.error
+                            : colorScheme.primary,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${RupiahFormatter.format(status.actualExpense)} '
+                        'dari ${RupiahFormatter.format(status.budgetAmount!)}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryTotalsSection(
+    BuildContext context,
+    List<CategoryExpenseTotal> totals,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    var maxAmount = 0;
+    for (final item in totals) {
+      if (item.totalAmount > maxAmount) {
+        maxAmount = item.totalAmount;
+      }
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Pengeluaran per Kategori (Data aktual)',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            if (totals.isEmpty)
+              const Text('Belum ada pengeluaran berkategori pada periode ini.')
+            else
+              ...totals.map((item) {
+                final ratio = maxAmount > 0
+                    ? item.totalAmount / maxAmount
+                    : 0.0;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Expanded(child: Text(item.categoryName)),
+                          Text(RupiahFormatter.format(item.totalAmount)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: ratio.clamp(0.0, 1.0),
+                        color: colorScheme.secondary,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrendsSection(BuildContext context, List<TrendPoint> trends) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    var maxAmount = 0;
+    for (final point in trends) {
+      if (point.totalExpense > maxAmount) {
+        maxAmount = point.totalExpense;
+      }
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Tren Pengeluaran Harian Terkonfirmasi (Data aktual)',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Hanya menampilkan hari terkonfirmasi; hari yang belum dicatat '
+              'tidak dihitung sebagai Rp0.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            if (trends.isEmpty)
+              const Text('Belum ada hari terkonfirmasi pada periode ini.')
+            else
+              ...trends.map((point) {
+                final ratio = maxAmount > 0
+                    ? point.totalExpense / maxAmount
+                    : 0.0;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Expanded(child: Text(point.date)),
+                          const SizedBox(width: 8),
+                          Text(RupiahFormatter.format(point.totalExpense)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: ratio.clamp(0.0, 1.0),
+                        color: colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KpiRow extends StatelessWidget {
+  const _KpiRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasize;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final valueStyle = emphasize
+        ? theme.textTheme.titleLarge?.copyWith(color: valueColor)
+        : theme.textTheme.titleMedium?.copyWith(color: valueColor);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+        Text(value, style: valueStyle),
+      ],
+    );
+  }
+}

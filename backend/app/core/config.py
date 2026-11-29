@@ -6,6 +6,43 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"
 
 
+def parse_cors_origins(value: str | list[str] | tuple[str, ...] | None) -> tuple[str, ...]:
+    """Validate an explicit, non-wildcard CORS origin allowlist."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            return ()
+        raw_items = [item.strip() for item in stripped.split(",")]
+    elif isinstance(value, (list, tuple)):
+        raw_items = [str(item).strip() for item in value]
+    else:
+        raise ValueError("CORS_ALLOWED_ORIGINS must be a comma-separated string or list")
+
+    validated: list[str] = []
+    for origin in raw_items:
+        if not origin:
+            raise ValueError("CORS_ALLOWED_ORIGINS cannot contain blank entries")
+        if origin == "*" or "*" in origin:
+            raise ValueError("Wildcard CORS origins are not permitted")
+        parsed = urlsplit(origin)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+            or parsed.path not in {"", "/"}
+        ):
+            raise ValueError(f"Invalid CORS origin: {origin}")
+        normalized = f"{parsed.scheme}://{parsed.netloc}"
+        if normalized not in validated:
+            validated.append(normalized)
+    return tuple(validated)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -19,7 +56,17 @@ class Settings(BaseSettings):
     postgrest_url: str | None = Field(
         default=None, validation_alias="POSTGREST_URL"
     )
-    allowed_jwt_algorithms: tuple[str, ...] = ("RS256",)
+    cors_allowed_origins: tuple[str, ...] = Field(
+        default=(), validation_alias="CORS_ALLOWED_ORIGINS"
+    )
+    allowed_jwt_algorithms: tuple[str, ...] = ("ES256", "RS256")
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def validate_cors_allowed_origins(
+        cls, value: str | list[str] | tuple[str, ...] | None
+    ) -> tuple[str, ...]:
+        return parse_cors_origins(value)
 
     @field_validator(
         "supabase_url",
