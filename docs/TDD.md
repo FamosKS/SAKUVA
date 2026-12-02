@@ -10,10 +10,10 @@ Arsitektur perangkat lunak, data, API, algoritma intelligence, keamanan, testing
 
 rencana implementasi. 
 
-|**Versi dokumen**|TDD v1.2|
+|**Versi dokumen**|TDD v1.3|
 |---|---|
-|**Tanggal**|10 November 2026|
-|**Status**|Technical baseline v1.2 — Supabase Database + Supabase Auth|
+|**Tanggal**|1 Desember 2026|
+|**Status**|Technical baseline v1.3 — Supabase Auth, PostgreSQL & Sinkronisasi PH-05 Wave 0 (Plan 014 Rev 1)|
 |**Durasi proyek**|6 minggu|
 |**Platform**|Android, web responsif, dashboard admin|
 |**Target pengguna**|Remaja dan mahasiswa awal usia 17–20 tahun|
@@ -125,7 +125,7 @@ _Gambar 1. Arsitektur tingkat tinggi SAKUVA._
 |Layer<br>Client|Komponen<br>Flutter Android + supabase_flutter|Tanggung jawab<br>Autentikasi Supabase, pencatatan,<br>dashboard harian, insight, forecast,<br>materi edukasi.|
 |---|---|---|
 |Client|Next.js user portal + @supabase/ssr|Auth browser/server, akses keuangan dan<br>edukasi melalui FastAPI.|
-|Client|Next.js admin dashboard|Pengelolaan konten, kuis, konfigurasi rule,<br>statistik agregat.|
+|Client|Next.js admin dashboard|Pengelolaan panduan kontekstual, pemetaan konteks, konfigurasi rule tervalidasi, audit log immutable, statistik agregat terlindungi privasi (tanpa kuis).|
 |Identity|Supabase Auth|Credential management, session,<br>access/refresh token, user identity.|
 |API|FastAPI routers + JWT verifier|Validasi request, verifikasi token<br>Supabase, authorization dan response<br>DTO.|
 |Domain services|Financial / Behavior / Forecast / Education|Business rules dan perhitungan domain.|
@@ -147,8 +147,8 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 4
 |transaction_memory|Template transaksi, recent/frequent<br>suggestion.|Expense transactions|
 |behavior|Load rule, calculate metrics, evaluate<br>conditions, persist insights.|Financial data, behavior rules|
 |forecast|Build daily series, quality gate, SMA, trend,<br>projections.|Financial data, daily tracking|
-|education|Modules, lessons, quiz, progress, mapping<br>rule to content.|Learning tables, rule keys|
-|admin_analytics|Aggregate counts, learning stats, rule history,<br>audit.|Aggregate queries, audit logs|
+|education|Contextual financial guidance: modules, lessons/guides, contextual mapping (`rule_key` & forecast `data_quality` via `GET /api/v1/learning/contextual`), allowlisted `action_target`, progres `read`/`completed` (tanpa kuis).|Learning tables (`P5-D03` Option A), `guidance_context_mappings` (`P5-D04` Option A), rule keys, forecast runs|
+|admin_analytics|Privacy-hardened aggregate counts (`n >= 5` + `C-02` anti-differencing + `P5-D05` Hybrid), guidance engagement stats (tanpa metrik kuis), rule history, immutable audit logs.|Aggregate `SECURITY DEFINER` RPCs, audit logs|
 
 
 
@@ -253,15 +253,16 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 7
 |daily_tracking_status|id, user_id → auth.users(id), tracking_date,<br>status, confirmed_at|Status kelengkapan pencatatan.|
 |transaction_templates|id, user_id → auth.users(id), name,<br>category_id, suggested_amount,<br>last_used_at, use_count|Shortcut transaksi; bukan transaksi aktual.|
 |budgets|id, user_id → auth.users(id), period_id,<br>category_id nullable, budget_amount|Anggaran total atau kategori.|
-|behavior_rules|id, rule_key unique, parameters JSONB,<br>version, is_active|Konfigurasi rule engine.|
+|behavior_rules|id, rule_key unique, parameters JSONB, version (`TEXT not null`, direkonsiliasi atomik dengan increment integer), is_active|Konfigurasi rule engine dengan optimistic concurrency `expected_version` (`HTTP 409`, `C-03`; `P5-D06` batas numerik min/max `NOT FINAL`).|
 |behavior_insights|id, user_id → auth.users(id), rule_id,<br>period_id, severity, status,<br>metric_snapshot JSONB, fingerprint,<br>generated_at|Hasil analisis yang dapat ditelusuri.|
 |forecast_runs|id, user_id → auth.users(id), period_id,<br>as_of_date, result JSONB, data_quality,<br>algorithm_version, calculated_at|Snapshot hasil forecast.|
-|learning_modules|id, title, description, is_published, created_at|Modul edukasi.|
-|lessons|id, module_id, title, content,<br>sequence_number|Konten pembelajaran.|
-|quiz_questions|id, lesson_id, question, options JSONB,<br>correct_option, explanation|Soal dan feedback.|
-|quiz_attempts|id, user_id → auth.users(id), lesson_id,<br>score, completed_at|Hasil kuis.|
-|learning_progress|id, user_id → auth.users(id), lesson_id,<br>completion_status, completed_at|Progres belajar.|
-|admin_audit_logs|id, admin_id, action, resource_type,<br>resource_id, created_at|Riwayat perubahan admin.|
+|learning_modules|id, title, description, is_published, created_at|Modul panduan kontekstual (nama tabel dipertahankan per `P5-D03` Option A).|
+|lessons|id, module_id, title, content, sequence_number, action_target (`CHECK` allowlist: `BUDGETS`, `TRACKING`, `TRANSACTIONS`, `FORECAST`, `INSIGHTS`, `NONE`)|Konten panduan singkat (“Belajar dari Pola”) + tautan aksi internal (`P5-D04` Option A).|
+|guidance_context_mappings|id, lesson_id FK → lessons(id), context_type (`BEHAVIOR_RULE` / `FORECAST_QUALITY`), context_key|Pemetaan many-to-many insight & kualitas forecast ke panduan terpublikasi (`P5-D04` Option A; admin RLS + `write_admin_audit_from_trigger()`).|
+|quiz_questions *(DEPRECATED — `P5-D01` Option B)*|id, lesson_id, question, options JSONB, correct_option, explanation|**Staged retirement (`P5-D01` Option B / `C-01` Hard Gate):** `Remote Deployment Status = REPORTED_DEPLOYED` (`F1-03` `202611190001`–`0006`), `Remote Verification Status = UNVERIFIED` (`NOT INSPECTED`). Jangan edit migrasi historis. `M-06` non-destruktif mencabut hak akses/freeze sambil mempertahankan tabel dan trigger `quiz_questions_admin_audit`; `M-07` menghapus destruktif (`quiz_questions_admin_audit` pertama → `quiz_questions_public` → `submit_quiz_lesson(uuid, jsonb)` → `quiz_attempts` → `quiz_questions`, mempertahankan `admin_audit_logs` & fungsi/trigger audit bersama non-kuis) **hanya setelah** verifikasi remote read-only `C-01` menghasilkan `VERIFIED_PASS` dan otorisasi terpisah diberikan.|
+|quiz_attempts *(DEPRECATED — `P5-D01` Option B)*|id, user_id → auth.users(id), lesson_id, score, completed_at|**Staged retirement (`P5-D01` Option B / `C-01` Hard Gate):** dibekukan pada `M-06`; dihapus pada `M-07` hanya setelah `C-01` `VERIFIED_PASS` dan otorisasi terpisah.|
+|learning_progress|id, user_id → auth.users(id), lesson_id, completion_status (`CHECK IN ('read','completed')`), completed_at|Progres belajar mandiri ketat `read` / `completed` (`C-05`; klaim `"applied"` dilarang dan dipisahkan dari hasil perilaku finansial).|
+|admin_audit_logs|id, admin_id, action, resource_type, resource_id, created_at|Riwayat perubahan tulis admin bersifat immutable (`prevent_admin_audit_mutation`; trigger bersama `write_admin_audit_from_trigger()` mencakup `learning_modules`, `lessons`, `behavior_rules`, dan nantinya `guidance_context_mappings`).|
 
 
 
@@ -315,11 +316,11 @@ USING ((SELECT auth.uid()) = user_id)
 
 WITH CHECK ((SELECT auth.uid()) = user_id); 
 
-Pola di atas harus diterapkan dan disesuaikan pada setiap tabel user-owned: income_transactions, financial_periods, budgets, daily_tracking_status, daily_expense_summaries, transaction_templates, behavior_insights, forecast_runs, learning_progress, quiz_attempts, dan consent_records. `profiles` menggunakan policy pada kolom id. Tambahkan index pada user_id untuk mendukung filter RLS dan query. 
+Pola di atas harus diterapkan dan disesuaikan pada setiap tabel user-owned: income_transactions, financial_periods, budgets, daily_tracking_status, daily_expense_summaries, transaction_templates, behavior_insights, forecast_runs, learning_progress, dan consent_records (`quiz_attempts` berstatus staged deprecation sesuai `P5-D01` Option B). `profiles` menggunakan policy pada kolom id. Tambahkan index pada user_id untuk mendukung filter RLS dan query.
 
-Kategori sistem boleh dibaca pengguna terautentikasi, tetapi kategori khusus hanya dapat dibaca/diubah pemiliknya. Learning modules/lessons yang published dapat dibaca authenticated; operasi tulis hanya admin. Behavior rules aktif boleh dibaca service melalui request pengguna; mutasi rule hanya admin dan setiap perubahan ditulis ke audit log. 
+Kategori sistem boleh dibaca pengguna terautentikasi, tetapi kategori khusus hanya dapat dibaca/diubah pemiliknya. Learning modules, lessons, dan `guidance_context_mappings` yang published dapat dibaca authenticated; operasi tulis hanya admin (`app_metadata.role = 'admin'`) dengan audit trigger `write_admin_audit_from_trigger()`. Behavior rules aktif boleh dibaca service melalui request pengguna; mutasi rule hanya admin melalui fungsi atomik concurrency-safe (`expected_version`) dan setiap perubahan ditulis ke `admin_audit_logs`.
 
-Jangan menambahkan policy SELECT admin pada tabel transaksi untuk kebutuhan dashboard. Sediakan fungsi agregat khusus dengan SECURITY DEFINER hanya bila benar-benar diperlukan; gunakan fixed search_path, role check berbasis app_metadata, grant EXECUTE terbatas, output agregat saja, dan suppression untuk grup dengan jumlah pengguna di bawah 5. Fungsi tersebut harus diuji sebagai admin, user biasa, dan anon. 
+Jangan menambahkan policy SELECT admin pada tabel transaksi atau finansial personal untuk kebutuhan dashboard. Sediakan fungsi agregat khusus dengan `SECURITY DEFINER`, `SET search_path = pg_catalog, public`, role check `public.is_trusted_admin()`, `REVOKE ALL FROM PUBLIC, anon` (`GRANT EXECUTE TO authenticated`), `HAVING COUNT(DISTINCT user_id) >= 5`, serta kontrol anti-differencing `C-02`: (1) *complementary suppression* terhadap rekonstruksi sel `< 5` melalui pengurangan total dikurangi bucket terlihat; (2) query *single-dimension* terdefinisi saja (dilarang cross-tab multi-dimensi sembarang); (3) *coarse fixed time windows* (`ALL_TIME`, `LAST_7_DAYS`, `LAST_30_DAYS` `Asia/Jakarta`); dan (4) representasi Hybrid `P5-D05` (fixed KPI card menggunakan `value: null, cohort_size: null, suppressed: true, suppression_reason: "COHORT_BELOW_THRESHOLD"`; dynamic top-N menghilangkan bucket `< 5` dengan `has_suppressed_buckets`). Fungsi tersebut harus diuji sebagai admin, user biasa, dan anon (`n = 0, 1..4, >= 5`, termasuk kasus complementary suppression). Dua governance gate terpisah (**Analytics Rate Limiting** & **Analytics Access Auditing**) tetap **`DEFERRED`** (terpisah dari `P5-D09`, `C-06`) menunggu keputusan Project Owner sebelum implementasi/penerimaan Stage 1B/2B.
 
 ### **4.7 Supabase client keys dan environment** 
 
@@ -389,21 +390,20 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 10
 |Forecast|GET|/forecast/latest|Hasil terbaru.|
 |Forecast|GET|/forecast/history|Riwayat forecast.|
 |Forecast|GET|/forecast/trends|Perbandingan tren.|
-|Learning|GET|/learning/modules|Daftar modul.|
-|Learning|GET|/learning/lessons/{id}|Detail lesson.|
-|Learning|POST|/learning/lessons/{id}/complete|Tandai selesai.|
-|Learning|POST|/learning/lessons/{id}/quiz/submit|Submit kuis.|
-|Learning|GET|/learning/progress|Progres belajar.|
-|Admin|GET|/admin/dashboard/overview|Statistik agregat.|
-|Admin|GET|/admin/dashboard/learning|Analitik pembelajaran.|
-|Admin|GET/POST|/admin/learning/modules|Daftar/buat modul.|
-|Admin|PUT/DELETE|/admin/learning/modules/{id}|Ubah/arsip modul.|
-|Admin|GET/POST|/admin/learning/lessons|Daftar/buat lesson.|
-|Admin|PUT/DELETE|/admin/learning/lessons/{id}|Ubah/arsip lesson.|
-|Admin|POST|/admin/learning/lessons/{id}/quiz/<br>questions|Tambah soal kuis.|
-|Admin|PUT/DELETE|/admin/learning/quiz/questions/{id}|Ubah/hapus soal kuis.|
-|Admin|GET/PATCH|/admin/behavior-rules/{key}|Lihat/perbarui rule.|
-|Admin|GET|/admin/audit-logs|Riwayat tindakan admin.|
+|Learning|GET|/learning/modules|Daftar modul panduan terpublikasi.|
+|Learning|GET|/learning/contextual|Endpoint kanonis tunggal panduan kontekstual berdasarkan insight aktif & kualitas forecast caller (`C-04`, `P5-D02`/`P5-D03`).|
+|Learning|GET|/learning/lessons/{id}|Detail panduan (termasuk `action_target` & pemetaan konteks; tanpa `quiz_questions`).|
+|Learning|POST|/learning/lessons/{id}/complete|Catat progres mandiri secara idempoten dengan status ketat `read` atau `completed` (`C-05`).|
+|Learning|GET|/learning/progress|Progres belajar caller (`read`/`completed` saja; `C-05`).|
+|Admin|GET|/admin/dashboard/overview|Statistik agregat overview (`n >= 5` + `C-02` anti-differencing + `P5-D05` Hybrid; dua gate analitik `DEFERRED`).|
+|Admin|GET|/admin/dashboard/learning|Analitik agregat kapabilitas & keterlibatan panduan (`read`/`completed`, tanpa metrik kuis; `C-02`/`P5-D05`; dua gate analitik `DEFERRED`).|
+|Admin|GET/POST|/admin/learning/modules|Daftar/buat modul panduan.|
+|Admin|PUT/DELETE|/admin/learning/modules/{id}|Ubah/arsip modul panduan.|
+|Admin|GET/POST|/admin/learning/lessons|Daftar/buat panduan (termasuk `action_target` & pemetaan konteks).|
+|Admin|PUT/DELETE|/admin/learning/lessons/{id}|Ubah/arsip panduan (tanpa endpoint kuis).|
+|Admin|GET|/admin/behavior-rules|Daftar seluruh `behavior_rules` untuk admin (`P5-D02`/`P5-D06`).|
+|Admin|GET/PATCH|/admin/behavior-rules/{key}|Lihat/perbarui rule dengan `expected_version` (`409` conflict, `422` validation, `C-03`; batas operasional resmi `P5-D06` `APPROVED`).|
+|Admin|GET|/admin/audit-logs|Riwayat tindakan tulis admin bersifat immutable.|
 
 
 
@@ -475,7 +475,20 @@ Category spending spike membandingkan rata-rata harian kategori pada jendela ter
 
 "version": 1 }, "BUDGET_EXCEEDED": { "threshold": 1.0, "severity": "CRITICAL", "version": 1 } } 
 
-- "BUDGET_EXCEEDED": { 
+- "BUDGET_EXCEEDED": {
+
+**Tata kelola pembaruan aturan & concurrency control (`C-03` / `P5-D06` — `APPROVED` `2026-12-01`):**
+- **Field & invariant struktural immutable (tidak dapat diubah melalui admin API maupun RPC; gagal tertutup `HTTP 422 VALIDATION_ERROR`):** `id`, `rule_key`, `version` (dinaikkan atomik oleh server saja), `severity` (`BUDGET_EXCEEDED = "CRITICAL"`, `HIGH_SPENDING_PACE = "WARNING"`, `CATEGORY_SPENDING_SPIKE = "WARNING"`), `CATEGORY_SPENDING_SPIKE.window_days = 7`, dan `CATEGORY_SPENDING_SPIKE.min_confirmed_days = 5`; kunci JSON tidak dikenal, boolean tersamar angka, `NaN`/`Infinity`, atau nilai Rupiah non-integer wajib ditolak dengan `HTTP 422`.
+- **Kebijakan aktivasi (`is_active`):** `BUDGET_EXCEEDED.is_active` wajib selalu `true` (ditegakkan di PostgreSQL CHECK constraint, RPC `admin_update_behavior_rule`, dan FastAPI; percobaan `is_active = false` ditolak `HTTP 422`). `HIGH_SPENDING_PACE.is_active` dan `CATEGORY_SPENDING_SPIKE.is_active` boleh diaktifkan/dinonaktifkan oleh admin terpercaya.
+- **Batas numerik operasional resmi `P5-D06` (`APPROVED`, ditegakkan baik di PostgreSQL RPC maupun FastAPI Pydantic):**
+  - `BUDGET_EXCEEDED.threshold`: finite float dalam **`[1.00, 1.25]`** (default `1.00`).
+  - `HIGH_SPENDING_PACE.threshold_gap`: finite float dalam **`[0.10, 0.45]`** (default `0.20`).
+  - `HIGH_SPENDING_PACE.minimum_elapsed_ratio`: finite float dalam **`[0.15, 0.45]`** (default `0.20`).
+  - **Invariant lintas-parameter `HIGH_SPENDING_PACE`:** **`threshold_gap + minimum_elapsed_ratio <= 0.90`** (menggunakan aritmetika eksak `numeric`/`Decimal`).
+  - `CATEGORY_SPENDING_SPIKE.increase_threshold`: finite float dalam **`[0.15, 1.50]`** (default `0.30`).
+  - `CATEGORY_SPENDING_SPIKE.min_previous_daily_average`: integer Rupiah ketat dalam **`[5000, 100000]`** (default `10000`).
+  - `CATEGORY_SPENDING_SPIKE.min_current_spending_days`: integer ketat dalam **`[2, 5]`** (default `2`; menjaga lantai single-outlier `>= 2` dan keterjangkauan pada minimum `min_confirmed_days = 5`).
+- **Concurrency-safe version governance:** `PATCH /api/v1/admin/behavior-rules/{key}` wajib menyertakan `expected_version` (`integer >= 1`) dan dieksekusi atomik di PostgreSQL melalui `public.admin_update_behavior_rule` (`SELECT ... FOR UPDATE` + conditional `UPDATE ... WHERE id = ... AND version = expected_version::text`, menaikkan `version` secara aman antara penyimpanan `TEXT` dan representasi `integer` tepat sekali per mutasi aktual); ketidakcocokan versi wajib mengembalikan `HTTP 409 Conflict` tanpa menimpa pembaruan lain, dan setiap pembaruan sukses tercatat otomatis di `admin_audit_logs`.
 
 ### **6.3 Insight lifecycle** 
 
@@ -623,16 +636,16 @@ Reminder bersifat opsional, waktu dapat dipilih pengguna, dan dapat dimatikan. S
 |Daily Check-in|Confirm detail complete, no spending, daily summary, atau<br>incomplete.|
 |Behavior Insights|Insight aktif, alasan, metrik, threshold, rekomendasi.|
 |Forecast|MA7, trend current vs previous, projected spending/balance, data<br>quality, assumptions.|
-|Learning|Daftar microlearning, detail materi, kuis, progres.|
+|Learning (“Belajar dari Pola”)|Daftar panduan kontekstual (`/app/guidance` melalui CTA Dashboard serta kartu kontekstual pada Insight & Forecast; mempertahankan tepat `5` bottom navigation tabs sesuai `P5-D07` Option A), detail panduan, tautan aksi `action_target` allowlist, progres `read`/`completed` (tanpa kuis).|
 |Settings|Periode, reminder, profil, privacy controls.|
 
 
 
 ### **9.2 Web user portal dan admin** 
 
-- User portal: overview, income/expenses, budgets, behavior insights, forecasts, learning center. 
+- User portal: overview, income/expenses, budgets, behavior insights, forecasts, panduan kontekstual (`/guidance`, tanpa kuis).
 
-- Admin: overview agregat, content management, quiz management, rule configuration, audit logs. 
+- Admin: overview & analitik agregat terlindungi privasi (`C-02`/`P5-D05`; dua governance gate analitik tetap `DEFERRED`), guidance content & context-mapping CMS (tanpa kuis), rule configuration concurrency-safe (`C-03`; `P5-D06` batas numerik `NOT FINAL`), immutable audit logs.
 
 - Admin routes dilindungi pada frontend dan backend; pemeriksaan role wajib di backend. 
 
@@ -670,7 +683,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 16
 
 - Log tidak boleh berisi password, token, atau deskripsi transaksi personal yang tidak diperlukan. 
 
-- Admin dashboard hanya menyajikan data agregat; tidak menyediakan endpoint untuk detail transaksi individual. 
+- Admin dashboard hanya menyajikan data agregat (`n >= 5` + kontrol anti-differencing `C-02` + representasi Hybrid `P5-D05`); tidak menyediakan endpoint untuk detail transaksi individual. Dua governance gate analitik tetap **`DEFERRED`** (terpisah dari `P5-D09`, `C-06`) menunggu keputusan Project Owner sebelum implementasi/penerimaan Stage 1B/2B: (1) **Analytics Rate Limiting Gate** untuk `/api/v1/admin/dashboard/*` (parameter request limits, time windows, dan scope admin menunggu persetujuan tanpa batas numerik yang diasumsikan), dan (2) **Analytics Access Auditing Gate** untuk event akses baca `/api/v1/admin/dashboard/*` (atribut desain: actor identity, action/endpoint, timestamp, outcome tanpa data finansial personal, bersifat immutable; terpisah dari trigger `admin_audit_logs` eksisting yang saat ini hanya mencatat mutasi tulis).
 
 - Gunakan data sintetis untuk demonstrasi event dan dokumentasi screenshot. 
 
@@ -779,7 +792,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 18
 |2|Integrasi Supabase Auth<br>token verification,<br>profiles/consent,<br>periods, categories,<br>income, expenses,<br>budgets, tracking API<br>melalui PostgREST<br>dengan caller JWT.|Auth, quick input,<br>transaction list, budget<br>UI.|Auth, forms, financial<br>tables, admin shell.|API tests, ownership<br>tests, validate database<br>constraints.|
 |3|Transaction templates,<br>daily summary, Behavior<br>Engine, rules, insights.|Smart suggestions, daily<br>check-in, behavior<br>insights.|Behavior dashboard, rule<br>configuration, insight<br>view.|Unit test rules, test<br>duplicate/double-count<br>prevention.|
 |4|MA7, quality gate, trend,<br>budget forecast, cashflow<br>projection.|Forecast screen, data<br>quality, actual/forecast<br>charts.|Forecast dashboard and<br>trends.|Backtesting fixtures,<br>compare manual<br>calculations, edge cases.|
-|5|Integrate<br>dashboard/education/ad<br>min aggregate APIs;<br>optimize.|Integrate all flows and<br>learning module.|Complete user portal,<br>CMS, quiz and aggregate<br>admin analytics.|Integration tests, role<br>tests, responsive and<br>sync tests.|
+|5|Integrate<br>dashboard/education/ad<br>min aggregate APIs;<br>optimize.|Integrate all flows and<br>contextual guidance<br>(`/app/guidance`, 5 tabs).|Complete user portal,<br>Guidance CMS (tanpa kuis),<br>rule governance, dan<br>privacy-hardened aggregate<br>admin analytics.|Integration tests, role<br>tests, privacy/suppression,<br>responsive and sync tests.|
 |6|Bug fixes, security<br>review RLS/JWT,<br>migration release<br>melalui Supabase CLI,<br>backup/restore plan,<br>production config.|Regression, device<br>testing, release APK.|Responsive testing,<br>deploy web, admin<br>verification.|UAT, test report, demo<br>scenario, documentation<br>and rehearsal.|
 
 
@@ -944,7 +957,9 @@ Codex dan GitHub Copilot dapat digunakan bergantian. Keduanya wajib mengacu pada
 
 - Jangan mengubah rumus Behavior Engine, Forecast Engine, ownership, atau aturan privasi tanpa test dan pembaruan TDD. 
 
-Catatan revisi v1.2: mengganti database/Auth mandiri dengan Supabase PostgreSQL dan Supabase Auth; menetapkan PostgREST per-request JWT, RLS, Supabase CLI migrations, dan aturan agent terkait secrets serta schema changes. 
+Catatan revisi v1.2: mengganti database/Auth mandiri dengan Supabase PostgreSQL dan Supabase Auth; menetapkan PostgREST per-request JWT, RLS, Supabase CLI migrations, dan aturan agent terkait secrets serta schema changes.
+
+Catatan revisi v1.3 (1 Desember 2026 — Plan 014 Rev 1 Wave 0 & Plan 015 Rev 1 Stage 3 / WS-5): menyelaraskan desain teknis PH-05 menjadi Financial Capability & Decision Support (`P5-D01` Option B staged `M-06`/`M-07` + `C-01` remote verification hard gate; `P5-D02`–`P5-D05`; **`P5-D06` `APPROVED` `2026-12-01`** dengan 6 batas numerik operasional, cross-parameter `threshold_gap + minimum_elapsed_ratio <= 0.90`, `BUDGET_EXCEEDED.is_active = true` permanen, toggle `is_active` untuk `HIGH_SPENDING_PACE` & `CATEGORY_SPENDING_SPIKE`, dan field immutable terkunci di PostgreSQL RPC + FastAPI; `P5-D07`–`P5-D09`; `C-01`–`C-06`), menghapus endpoint/layar/fitur kuis dari spesifikasi aktif, menambahkan `GET /api/v1/learning/contextual` & `GET /api/v1/admin/behavior-rules` (`65` total operasi OpenAPI), dan menegaskan dua governance gate analitik (`Rate Limiting` & `Access Auditing`) tetap `DEFERRED`. Bagian §7 (PH-04 Predictive Cashflow & Budget Forecasting) tidak diubah.
 
 SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 22 
 

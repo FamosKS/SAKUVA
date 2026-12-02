@@ -13,12 +13,18 @@ class DashboardPage extends StatefulWidget {
     this.controller,
     this.onNavigateToQuickAdd,
     this.onNavigateToOnboarding,
+    this.onNavigateToInsights,
+    this.onNavigateToForecast,
+    this.onNavigateToGuidance,
   });
 
   final SakuvaFinancialApi api;
   final DashboardController? controller;
   final VoidCallback? onNavigateToQuickAdd;
   final VoidCallback? onNavigateToOnboarding;
+  final VoidCallback? onNavigateToInsights;
+  final VoidCallback? onNavigateToForecast;
+  final VoidCallback? onNavigateToGuidance;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -90,6 +96,36 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     if (mounted) {
       context.go('/app/onboarding');
+    }
+  }
+
+  void _goToInsights() {
+    if (widget.onNavigateToInsights != null) {
+      widget.onNavigateToInsights!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/insights');
+    }
+  }
+
+  void _goToForecast() {
+    if (widget.onNavigateToForecast != null) {
+      widget.onNavigateToForecast!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/forecast');
+    }
+  }
+
+  void _goToGuidance() {
+    if (widget.onNavigateToGuidance != null) {
+      widget.onNavigateToGuidance!();
+      return;
+    }
+    if (mounted) {
+      context.go('/app/guidance');
     }
   }
 
@@ -177,6 +213,36 @@ class _DashboardPageState extends State<DashboardPage> {
                 onPressed: _goToQuickAdd,
                 icon: const Icon(Icons.flash_on_outlined),
                 label: const Text('Catat Cepat Pengeluaran'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('dashboard_insights_cta'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                onPressed: _goToInsights,
+                icon: const Icon(Icons.insights_outlined),
+                label: const Text('Lihat Ritme Saku (Wawasan)'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('dashboard_forecast_cta'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                onPressed: _goToForecast,
+                icon: const Icon(Icons.trending_up_outlined),
+                label: const Text('Prediksi Saku'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('dashboard_guidance_cta'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                onPressed: _goToGuidance,
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const Text('Panduan Saku'),
               ),
               const SizedBox(height: 16),
               if (periods.isNotEmpty) ...<Widget>[

@@ -8,10 +8,10 @@
 
 Spesifikasi perilaku produk, kebutuhan pengguna, fitur MVP, acceptance criteria, dan metrik. 
 
-|**Versi dokumen**|PRD v1.2|
+|**Versi dokumen**|PRD v1.3|
 |---|---|
-|**Tanggal**|10 November 2026|
-|**Status**|Baseline v1.2 — Supabase Auth dan Supabase PostgreSQL|
+|**Tanggal**|1 Desember 2026|
+|**Status**|Baseline v1.3 — Supabase Auth, PostgreSQL & Sinkronisasi PH-05 Wave 0 (Plan 014 Rev 1)|
 |**Durasi proyek**|6 minggu|
 |**Platform**|Android, web responsif, dashboard admin|
 |**Target pengguna**|Remaja dan mahasiswa awal usia 17–20 tahun|
@@ -204,12 +204,12 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 4
 |FR-15|Forecast Engine|Menghitung SMA 7 hari, trend<br>current vs previous window,<br>proyeksi pengeluaran, proyeksi<br>saldo, dan cash runway bila<br>valid.|P0|
 |FR-16|Data Quality|Menampilkan<br>HIGH/MEDIUM/LOW/INSUFFICIE<br>NT berdasarkan kelengkapan hari<br>terkonfirmasi.|P0|
 |FR-17|Safe-to-Spend|Menampilkan rata-rata batas<br>pengeluaran harian dari anggaran<br>fleksibel yang ditetapkan<br>pengguna dan sisa hari.|P0 sederhana|
-|FR-18|Microlearning|Admin dapat mengelola<br>artikel/materi singkat; pengguna<br>dapat membaca konten dasar.|P0|
-|FR-19|Quiz|Pengguna dapat menjawab 3–5<br>soal per materi dan melihat hasil<br>setelah submit.|P0 sederhana|
-|FR-20|Contextual learning|Insight dapat memetakan<br>rule_key ke materi yang relevan<br>menggunakan pemetaan aturan.|P0 sederhana|
-|FR-21|Admin content|Admin dapat membuat,<br>mengubah, mempublikasikan,<br>dan mengarsipkan materi serta<br>kuis.|P0|
-|FR-22|Admin rules|Admin berwenang dapat<br>melihat/mengubah parameter<br>rule yang diperbolehkan; setiap<br>perubahan diaudit dan divalidasi.|P0|
-|FR-23|Admin analytics|Admin melihat agregat pengguna,<br>aktivitas pembelajaran,<br>penggunaan fitur, dan kualitas<br>data secara agregat.|P0|
+|FR-18|Microlearning & Panduan Kontekstual|Admin dapat mengelola modul dan panduan singkat (“Belajar dari Pola”); pengguna dapat membaca panduan, mengakses tautan aksi internal (`action_target` allowlist: `BUDGETS`, `TRACKING`, `TRANSACTIONS`, `FORECAST`, `INSIGHTS`, `NONE`), dan mencatat progres mandiri dengan status ketat `read` atau `completed` saja (`C-05`; klaim `"applied"` dilarang dan progres baca dipisahkan dari hasil perilaku finansial).|P0|
+|FR-19|Quiz (`REMOVED`)|`REMOVED` (Plan 014 Rev 1 / Reposisi PH-05): fitur kuis, soal, percobaan, skor, dan rebranding “self-check” dihapus menyeluruh dari ruang lingkup PH-05. ID `FR-19` dipertahankan untuk kontinuitas penomoran saja.|REMOVED|
+|FR-20|Contextual Financial Guidance|FastAPI memetakan insight aktif (`behavior_insights.rule_key`) dan status kualitas/proyeksi forecast (`forecast_runs.data_quality`) ke panduan terpublikasi melalui satu endpoint kanonis `GET /api/v1/learning/contextual` (`C-04`, `P5-D03` Option A, `P5-D04` Option A) tanpa duplikasi logika di client.|P0|
+|FR-21|Admin Content & Guidance CMS|Admin berwenang (`app_metadata.role = 'admin'`) dapat membuat, mengubah, mempublikasikan, dan mengarsipkan modul, panduan, pemetaan konteks (`guidance_context_mappings`), serta `action_target` allowlist tanpa pengelolaan kuis.|P0|
+|FR-22|Admin Rules Governance|Admin berwenang dapat melihat daftar (`GET /api/v1/admin/behavior-rules`), melihat detail, dan mengubah parameter `behavior_rules` yang diizinkan (`PATCH /api/v1/admin/behavior-rules/{key}`) dengan optimistic concurrency `expected_version` (`HTTP 409` jika versi usang), audit log immutable otomatis, penguncian field immutable (`id`, `rule_key`, `version`, `severity`, `window_days = 7`, `min_confirmed_days = 5`; `C-03`), serta batas numerik operasional resmi **`P5-D06` (`APPROVED`)**: `BUDGET_EXCEEDED.threshold ∈ [1.00, 1.25]` (`is_active` wajib selalu `true`), `HIGH_SPENDING_PACE.threshold_gap ∈ [0.10, 0.45]`, `HIGH_SPENDING_PACE.minimum_elapsed_ratio ∈ [0.15, 0.45]` dengan `threshold_gap + minimum_elapsed_ratio <= 0.90` (`is_active` dapat diaktifkan/nonaktifkan), `CATEGORY_SPENDING_SPIKE.increase_threshold ∈ [0.15, 1.50]`, integer Rupiah `min_previous_daily_average ∈ [5000, 100000]`, integer `min_current_spending_days ∈ [2, 5]` (`is_active` dapat diaktifkan/nonaktifkan).|P0|
+|FR-23|Admin Aggregate Analytics|Admin melihat statistik agregat kapabilitas, progres baca/selesai panduan (tanpa metrik kuis), distribusi insight, penggunaan fitur, dan kualitas data dengan cohort suppression `n >= 5` serta kontrol anti-differencing `C-02` (complementary suppression, query single-dimension terdefinisi saja, coarse fixed time windows, representasi Hybrid `P5-D05`). Dua governance gate (**Analytics Rate Limiting** & **Analytics Access Auditing**) tetap **`DEFERRED`** (terpisah dari `P5-D09`, `C-06`) menunggu keputusan Project Owner sebelum implementasi/penerimaan Stage 1B/2B.|P0|
 |FR-24|Savings goal|Pengguna membuat target<br>tabungan dan mencatat<br>kontribusi.|P1|
 |FR-25|What-if purchase simulation|Pengguna memasukkan nilai<br>pembelian hipotetis untuk<br>melihat estimasi dampak<br>terhadap proyeksi saldo.|P1|
 |FR-26|Voice/OCR/import|Input suara, scan struk, atau<br>import statement.|P2|
@@ -244,26 +244,26 @@ Edukasi menggunakan pendekatan microlearning dan contextual learning. Konten awa
 
 |**Media**|**Implementasi MVP**|**Contoh**|
 |---|---|---|
-|Microlearning|Artikel singkat, ilustrasi, contoh kasus,<br>estimasi waktu baca 2–3 menit.|Membuat anggaran mingguan; kebutuhan vs<br>keinginan; kebiasaan menabung.|
-|Contextual learning|Pemetaan rule_key ke modul edukasi.|HIGH_SPENDING_PACE -> materi<br>mengendalikan pengeluaran.|
-|Interactive quiz|3–5 soal pilihan ganda per materi; jawaban<br>benar dan penjelasan ditampilkan setelah<br>submit.|Kuis tentang alokasi uang saku.|
-|Action link|Tautan dari materi ke fitur anggaran atau<br>pencatatan.|Setelah belajar budgeting, pengguna<br>diarahkan membuat anggaran.|
+|Microlearning|Artikel/panduan singkat (“Belajar dari Pola”), contoh kasus, refleksi ringkas non-kuis, estimasi waktu baca 2–3 menit.|Membuat anggaran mingguan; kebutuhan vs keinginan; kebiasaan menabung.|
+|Contextual guidance|Pemetaan server-side `BEHAVIOR_RULE` (`rule_key`) & `FORECAST_QUALITY` (`INSUFFICIENT`, `LOW`, `OVER_BUDGET_PROJECTION`) via `GET /api/v1/learning/contextual` (`C-04`, `P5-D04`).|`HIGH_SPENDING_PACE` -> panduan mengendalikan pengeluaran; `INSUFFICIENT` -> panduan melengkapi daily check-in.|
+|Self-paced progress (Non-Quiz)|Status progres mandiri ketat `read` dan `completed` saja (`C-05`); fitur kuis/skor/self-check dihapus menyeluruh (`FR-19 REMOVED`), dan klaim `"applied"` dilarang.|Menandai panduan telah dibaca (`read`) atau selesai dipelajari (`completed`), terpisah dari hasil perilaku finansial.|
+|Action link (`action_target`)|Tautan aksi internal allowlist (`BUDGETS`, `TRACKING`, `TRANSACTIONS`, `FORECAST`, `INSIGHTS`, `NONE`) tanpa URL eksternal sembarang.|Setelah membaca panduan budgeting, pengguna diarahkan langsung ke `/budgets` atau `/app/budgets`.|
 
 
 
 Katalog materi awal dapat mencakup: mengenali pemasukan/pengeluaran, membuat anggaran uang saku, kebutuhan vs keinginan, mengendalikan pengeluaran, menabung secara terencana, serta memahami perbedaan saldo dan proyeksi. 
 
-## **8. Dashboard admin** 
+## **8. Dashboard admin**
 
-- Overview: jumlah akun, pengguna aktif, penggunaan fitur, dan progres belajar secara agregat. 
+- Overview: jumlah akun, pengguna aktif, penggunaan fitur, dan progres baca/selesai panduan (`read`/`completed`, tanpa metrik kuis) secara agregat dengan cohort suppression `n >= 5` dan kontrol anti-differencing `C-02` (`P5-D05` Hybrid: fixed KPI menampilkan status supresi eksplisit; dynamic top-N menghilangkan bucket `< 5`).
 
-- Content management: modul, pelajaran, kuis, status publikasi. 
+- Content management (Guidance CMS): modul, panduan, pemetaan konteks (`guidance_context_mappings`), `action_target` allowlist, dan status publikasi (**tanpa pengelolaan kuis**).
 
-- Rule configuration: threshold, status aktif/nonaktif, versi, dan riwayat perubahan. 
+- Rule configuration: daftar (`GET /api/v1/admin/behavior-rules`), detail, pembaruan parameter tervalidasi (`PATCH /api/v1/admin/behavior-rules/{key}`) dengan optimistic concurrency `expected_version` (`HTTP 409` jika versi usang), batas numerik resmi **`P5-D06` (`APPROVED`)** (`BUDGET_EXCEEDED.threshold` `[1.00, 1.25]` dengan `is_active` wajib `true`; `HIGH_SPENDING_PACE.threshold_gap` `[0.10, 0.45]` dan `minimum_elapsed_ratio` `[0.15, 0.45]` dengan jumlah `<= 0.90`; `CATEGORY_SPENDING_SPIKE.increase_threshold` `[0.15, 1.50]`, integer `min_previous_daily_average` `[5000, 100000]`, integer `min_current_spending_days` `[2, 5]`), toggle `is_active` hanya untuk `HIGH_SPENDING_PACE` dan `CATEGORY_SPENDING_SPIKE`, versi atomik, dan penguncian field immutable (`severity`, `window_days = 7`, `min_confirmed_days = 5`; `C-03`).
 
-- Aggregate analytics: kategori insight yang paling sering muncul dan status kualitas data secara agregat; hindari tampilan yang memungkinkan identifikasi pengguna. 
+- Aggregate analytics: distribusi insight, kualitas data tracking/forecast, dan keterlibatan panduan secara agregat single-dimension dengan coarse fixed time windows (`ALL_TIME`, `LAST_7_DAYS`, `LAST_30_DAYS` `Asia/Jakarta`), complementary suppression terhadap serangan pengurangan, dan larangan cross-tab multi-dimensi (`C-02`). Dua governance gate terpisah — **Analytics Rate Limiting Gate** dan **Analytics Access Auditing Gate** — tetap **`DEFERRED`** menunggu keputusan Project Owner sebelum implementasi/penerimaan Stage 1B/2B (terpisah dari `P5-D09`, `C-06`).
 
-- Audit log: mencatat perubahan admin terhadap konten dan parameter. 
+- Audit log: mencatat mutasi tulis admin secara immutable terhadap konten, pemetaan konteks, dan parameter rule pada `admin_audit_logs` (catatan: trigger eksisting hanya mencatat mutasi tulis; audit akses baca analitik berada pada **Analytics Access Auditing Gate** yang masih `DEFERRED`).
 
 SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 6 
 
@@ -297,7 +297,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 6
 
 
 
-Target tersebut adalah sasaran pengujian yang diusulkan, bukan hasil yang sudah dicapai. Metrik perubahan perilaku finansial membutuhkan pilot yang cukup panjang dan tidak dapat disimpulkan hanya dari jumlah transaksi atau nilai kuis. 
+Target tersebut adalah sasaran pengujian yang diusulkan, bukan hasil yang sudah dicapai. Metrik perubahan perilaku finansial membutuhkan pilot yang cukup panjang dan tidak dapat disimpulkan hanya dari jumlah transaksi atau status baca/selesai panduan (`read`/`completed` hanya mengukur keterlibatan konten sesuai `C-05`, bukan klaim `"applied"` atau hasil perilaku finansial).
 
 SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 7 
 
@@ -319,7 +319,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 7
 
 - Android dan web menampilkan data yang konsisten dari backend yang sama. 
 
-- Admin dapat mengelola konten, kuis, parameter yang diizinkan, dan statistik agregat. 
+- Admin dapat mengelola panduan kontekstual, pemetaan konteks, parameter rule yang diizinkan (tervalidasi sesuai batas resmi `P5-D06`, concurrency-safe, teraudit, dengan `BUDGET_EXCEEDED` selalu aktif), dan statistik agregat terlindungi privasi (`n >= 5` + anti-differencing `C-02`; dua governance gate analitik tetap `DEFERRED`) tanpa fitur kuis.
 
 - Tidak ada akses admin terhadap detail transaksi pribadi. 
 
@@ -335,7 +335,7 @@ Role admin harus berasal dari app_metadata yang ditetapkan melalui proses teperc
 
 |**Release**|**Konten**|
 |---|---|
-|MVP enam minggu|Core financial tracking, transaction memory, daily check-in/summary,<br>behavior engine, moving average & trend forecast, dashboard user,<br>microlearning/quiz sederhana, admin dashboard, security dan<br>testing.|
+|MVP enam minggu|Core financial tracking, transaction memory, daily check-in/summary,<br>behavior engine, moving average & trend forecast, dashboard user,<br>panduan finansial kontekstual & dukungan keputusan (“Belajar dari Pola”, tanpa kuis),<br>admin dashboard non-kuis dengan analitik agregat `C-02`, security dan testing.|
 |Pasca-MVP|Savings goal yang lebih lengkap, what-if simulation yang lebih kaya,<br>export laporan, import file yang divalidasi, voice input, OCR, integrasi<br>resmi penyedia keuangan, analisis lanjutan setelah data mencukupi.|
 
 
@@ -392,7 +392,9 @@ Arah visual: modern minimalism, geometris, ramah Gen Z, tetapi tetap tepercaya d
 
 - Jangan membuat pengguna merasa bersalah ketika lupa mencatat. Daily check-in bersifat opsional dan menyediakan rekap harian. 
 
-Catatan revisi v1.2: menetapkan Supabase Auth sebagai identity provider dan Supabase PostgreSQL sebagai database terkelola; memperbarui persyaratan autentikasi, RLS, dan migration workflow. Scope bisnis, pengguna, dan fitur inti tidak berubah. 
+Catatan revisi v1.2: menetapkan Supabase Auth sebagai identity provider dan Supabase PostgreSQL sebagai database terkelola; memperbarui persyaratan autentikasi, RLS, dan migration workflow. Scope bisnis, pengguna, dan fitur inti tidak berubah.
+
+Catatan revisi v1.3 (1 Desember 2026 — Plan 014 Rev 1 Wave 0 & Plan 015 Rev 1 Stage 3 / WS-5): menyelaraskan PH-05 menjadi Financial Capability & Decision Support, menandai `FR-19` `REMOVED`, menetapkan endpoint kanonis `GET /api/v1/learning/contextual` (`C-04`), progres ketat `read`/`completed` tanpa `"applied"` (`C-05`), kontrol privasi agregat `C-02`/`P5-D05`, serta menyelaraskan keputusan resmi Project Owner untuk **`P5-D06` (`APPROVED` — Plan 015 Rev 1 Stage 3 / WS-5)** mencakup 6 batas numerik operasional (`BUDGET_EXCEEDED.threshold ∈ [1.00, 1.25]` dengan `is_active = true` wajib; `HIGH_SPENDING_PACE.threshold_gap ∈ [0.10, 0.45]`, `minimum_elapsed_ratio ∈ [0.15, 0.45]`, dan `threshold_gap + minimum_elapsed_ratio <= 0.90`; `CATEGORY_SPENDING_SPIKE.increase_threshold ∈ [0.15, 1.50]`, integer `min_previous_daily_average ∈ [5000, 100000]`, integer `min_current_spending_days ∈ [2, 5]`), penguncian field immutable (`severity`, `window_days = 7`, `min_confirmed_days = 5`), dan mempertahankan kedua governance gate analitik (**Analytics Rate Limiting** & **Analytics Access Auditing**) berstatus **`DEFERRED`**.
 
 SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 10 
 

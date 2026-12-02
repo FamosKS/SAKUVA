@@ -355,6 +355,31 @@ export default async function UserDashboardPage({
             categories={categoryTotals}
             trends={trendPoints}
           />
+
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <CardTitle>Prediksi Saku (Estimasi)</CardTitle>
+                  <CardDescription>
+                    Pantau estimasi pengeluaran akhir periode, proyeksi saldo,
+                    dan daya tahan kas berdasarkan dua jendela 7 hari
+                    terkonfirmasi.
+                  </CardDescription>
+                </div>
+                <Link
+                  href={
+                    activePeriod
+                      ? `/forecast?period_id=${encodeURIComponent(activePeriod.id)}`
+                      : "/forecast"
+                  }
+                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground no-underline hover:bg-sakuva-dark"
+                >
+                  Buka Prediksi Saku
+                </Link>
+              </div>
+            </CardHeader>
+          </Card>
         </>
       ) : null}
     </main>

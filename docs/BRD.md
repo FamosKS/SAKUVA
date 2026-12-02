@@ -11,7 +11,7 @@ Dasar kebutuhan bisnis, sasaran pengguna, manfaat, batasan, dan keberhasilan pro
 
 
 <!-- Start of picture text -->
-Versi dokumen BRD v1.1<br>Tanggal 7 November 2026<br>Status Baseline v1.1 untuk kickoff implementasi<br>Durasi proyek 6 minggu<br>Platform Android, web responsif, dashboard admin<br>Target pengguna Remaja dan mahasiswa awal usia 17–20 tahun<br>Nama aplikasi SAKUVA<br>Tagline Uangmu, Lebih Terarah.<br><!-- End of picture text -->
+Versi dokumen BRD v1.2<br>Tanggal 1 Desember 2026<br>Status Baseline v1.2 — Sinkronisasi PH-05 Wave 0 (Plan 014 Rev 1)<br>Durasi proyek 6 minggu<br>Platform Android, web responsif, dashboard admin<br>Target pengguna Remaja dan mahasiswa awal usia 17–20 tahun<br>Nama aplikasi SAKUVA<br>Tagline Uangmu, Lebih Terarah.<br><!-- End of picture text -->
 
 _Brand: SAKUVA  |  Tagline: “Uangmu, Lebih Terarah.”_ 
 
@@ -100,7 +100,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 2
 |**Stakeholder**|**Kepentingan / tanggung jawab**|
 |---|---|
 |Pengguna|Mencatat pemasukan/pengeluaran, mengatur anggaran, membaca<br>insight dan materi edukasi.|
-|Administrator konten|Mengelola materi, kuis, dan publikasi konten edukasi.|
+|Administrator konten|Mengelola panduan kontekstual, pemetaan konteks aturan/forecast,<br>tautan aksi internal, dan publikasi konten edukasi (tanpa kuis).|
 |Administrator sistem|Mengelola akun admin, parameter rule yang diizinkan, dan statistik<br>agregat.|
 |Tim pengembang|Membangun Android, web, backend, database, pengujian, dan<br>deployment.|
 |Pembimbing / penyelenggara event|Menilai relevansi masalah, implementasi teknologi, manfaat, dan<br>kualitas demonstrasi.|
@@ -115,7 +115,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 2
 |BO-01|Membantu pengguna mencatat keuangan<br>dengan usaha minimal.|Pengguna dapat menyelesaikan quick input<br>dalam uji kegunaan; target awal median ≤10<br>detik untuk transaksi sederhana.|
 |BO-02|Meningkatkan pemahaman terhadap laju<br>pengeluaran.|Pengguna mampu menjelaskan arti spending<br>pace dan status anggaran setelah melihat<br>insight.|
 |BO-03|Memberi gambaran prospektif tentang<br>kecukupan uang.|Forecast menampilkan estimasi, kualitas<br>data, dan asumsi secara benar.|
-|BO-04|Menghubungkan analisis dengan<br>pembelajaran finansial.|Pengguna dapat membuka materi yang<br>relevan dengan kondisi yang terdeteksi.|
+|BO-04|Menghubungkan analisis dengan<br>pembelajaran finansial & dukungan keputusan.|Pengguna dapat membuka panduan kontekstual<br>yang relevan dengan kondisi/insight terdeteksi<br>dan menavigasi langsung ke fitur terkait (tanpa kuis).|
 |BO-05|Menyediakan sistem terintegrasi untuk<br>demonstrasi event.|Android, web, backend, database, dan admin<br>dashboard menggunakan sumber data yang<br>sama.|
 
 
@@ -162,11 +162,13 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 3
 
 - Ringkasan anggaran, Safe-to-Spend berbasis alokasi fleksibel, serta insight yang dapat dijelaskan. 
 
-- Materi microlearning singkat, kuis dasar, dan rekomendasi materi kontekstual sederhana. 
+- Materi microlearning singkat dan panduan finansial kontekstual (“Belajar dari Pola”) dengan tautan aksi internal yang divalidasi (tanpa fitur kuis).
 
-- Dashboard admin untuk mengelola konten, parameter aturan, dan statistik agregat. 
+- Dashboard admin untuk mengelola panduan kontekstual, pemetaan konteks, parameter aturan yang diizinkan, audit log immutable, dan statistik agregat terlindungi privasi (`n >= 5` dan kontrol anti-differencing).
 
-### **5.2 Di luar MVP** 
+### **5.2 Di luar MVP**
+
+- Fitur kuis (pertanyaan kuis, percobaan kuis, skor, atau rebranding “self-check”) secara menyeluruh berada di luar ruang lingkup produk PH-05.
 
 - Integrasi otomatis rekening bank atau e-wallet, Open Banking, scraping aplikasi bank, atau pembacaan SMS transaksi. 
 
@@ -195,8 +197,8 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 3
 |BR-07|Sistem menganalisis penggunaan anggaran<br>berdasarkan aturan yang dikonfigurasi.|Must|
 |BR-08|Sistem memproyeksikan pengeluaran dan<br>saldo serta membandingkan tren historis.|Must|
 |BR-09|Sistem menjelaskan hasil analisis dengan<br>metrik dan asumsi yang terlihat.|Must|
-|BR-10|Pengguna dapat mempelajari materi singkat<br>dan menyelesaikan kuis dasar.|Must|
-|BR-11|Admin dapat mengelola materi, kuis,<br>threshold yang diizinkan, dan melihat statistik<br>agregat.|Must|
+|BR-10|Pengguna dapat mempelajari panduan singkat<br>kontekstual (“Belajar dari Pola”), mencatat<br>progres baca/selesai (`read`/`completed`), dan<br>mengakses tautan aksi internal fitur SAKUVA<br>tanpa kuis.|Must|
+|BR-11|Admin dapat mengelola panduan kontekstual,<br>pemetaan konteks, threshold yang diizinkan<br>secara tervalidasi & teraudit, dan melihat<br>statistik agregat terlindungi privasi (`n >= 5`<br>& anti-differencing) tanpa akses transaksi<br>individual.|Must|
 |BR-12|Pengguna dapat membuat target tabungan<br>dan simulasi pembelian lanjutan.|Should / setelah core stabil|
 
 
@@ -283,7 +285,7 @@ SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 5
 
 - Pengguna dapat membedakan transaksi aktual, rekap harian, dan angka proyeksi. 
 
-- Dashboard admin menunjukkan statistik pembelajaran dan penggunaan secara agregat tanpa membuka detail transaksi individual. 
+- Dashboard admin menunjukkan statistik kapabilitas/pembelajaran dan penggunaan secara agregat (`n >= 5` serta kontrol anti-differencing) tanpa ketergantungan kuis dan tanpa membuka detail transaksi individual.
 
 - Tim dapat mendemonstrasikan alur lengkap dari input data sampai analisis dan forecast. 
 
@@ -351,6 +353,8 @@ Warna UI netral seperti putih, off-white, abu lembut, dan border dapat digunakan
 - Hindari klaim bahwa SAKUVA mengetahui seluruh transaksi otomatis, menjamin uang cukup, atau memberikan nasihat keuangan profesional. 
 
 Catatan revisi v1.1: memperbarui nama produk dari nama kerja menjadi SAKUVA serta menambahkan tagline, arah logo, palet warna, dan batas penggunaan brand. 
+
+Catatan revisi v1.2 (1 Desember 2026 — Plan 014 Rev 1 Wave 0): menyelaraskan cakupan bisnis PH-05 menjadi Financial Capability & Decision Support (`P5-D01` Option B, `P5-D02`–`P5-D05`, `P5-D06` `NOT FINAL`, `P5-D07`–`P5-D09`, `C-01`–`C-06`), menghapus fitur kuis secara menyeluruh dari ruang lingkup MVP, menjaga `BR-12` (`FUT-01`/`FUT-02`) di luar MVP inti, serta mempertahankan kedua governance gate analitik (Rate Limiting & Access Auditing) berstatus `DEFERRED`. Sinkronisasi dokumen ini bukan otorisasi implementasi PH-05.
 
 SAKUVA  |  INTERNAL PROJECT DOCUMENT  |  Halaman 8 
 

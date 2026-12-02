@@ -1,5 +1,9 @@
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+import json
+import logging
 import os
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,12 +12,16 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.deps import get_settings
+from app.api.v1.admin import router as admin_router
+from app.api.v1.behavior import router as behavior_router
 from app.api.v1.budgets import router as budgets_router
 from app.api.v1.categories import router as categories_router
 from app.api.v1.consents import router as consents_router
 from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.expenses import router as expenses_router
+from app.api.v1.forecast import router as forecast_router
 from app.api.v1.incomes import router as incomes_router
+from app.api.v1.learning import router as learning_router
 from app.api.v1.me import router as me_router
 from app.api.v1.periods import router as periods_router
 from app.api.v1.profile import router as profile_router
@@ -30,7 +38,52 @@ _HTTP_ERROR_MAP: dict[int, tuple[str, str]] = {
     403: ("FORBIDDEN", "Forbidden"),
     404: ("NOT_FOUND", "Resource not found"),
     409: ("CONFLICT", "Conflict"),
+    429: ("RATE_LIMITED", "Rate limit exceeded. Please wait before retrying."),
 }
+
+_ADMIN_ANALYTICS_SECURITY_LOGGER = logging.getLogger(
+    "sakuva.security.admin_analytics"
+)
+
+
+def _resolve_correlation_id(request: Request) -> str:
+    raw = request.headers.get("X-Correlation-Id", "").strip()
+    if raw:
+        try:
+            return str(UUID(raw))
+        except ValueError:
+            pass
+    return str(uuid4())
+
+
+def _log_admin_analytics_security_denial(
+    request: Request,
+    *,
+    status_code: int,
+    error_code: str,
+) -> None:
+    """Emit structured FastAPI security log for HTTP 401/403 on analytics routes (G2-D2).
+
+    Never logs Authorization headers, tokens, emails, or personal financial information.
+    """
+    if status_code not in (401, 403):
+        return
+    if not request.url.path.startswith("/api/v1/admin/dashboard/"):
+        return
+
+    event = {
+        "event": "admin_analytics_access_denied",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "method": request.method,
+        "path": request.url.path,
+        "http_status": status_code,
+        "error_code": error_code,
+        "outcome": "DENIED",
+        "correlation_id": _resolve_correlation_id(request),
+    }
+    _ADMIN_ANALYTICS_SECURITY_LOGGER.warning(
+        json.dumps(event, sort_keys=True, separators=(",", ":"))
+    )
 
 _CORS_ALLOWED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 _CORS_ALLOWED_HEADERS = ["Authorization", "Content-Type"]
@@ -68,8 +121,13 @@ def create_app(
 
     @application.exception_handler(DomainError)
     async def domain_error_handler(
-        _: Request, exc: DomainError
+        request: Request, exc: DomainError
     ) -> JSONResponse:
+        _log_admin_analytics_security_denial(
+            request,
+            status_code=exc.status_code,
+            error_code=exc.error_code,
+        )
         body = ErrorEnvelope(
             message=exc.message,
             error_code=exc.error_code,
@@ -92,11 +150,16 @@ def create_app(
 
     @application.exception_handler(StarletteHTTPException)
     async def http_exception_handler(
-        _: Request, exc: StarletteHTTPException
+        request: Request, exc: StarletteHTTPException
     ) -> JSONResponse:
         error_code, message = _HTTP_ERROR_MAP.get(
             exc.status_code,
             ("HTTP_ERROR", "Request could not be completed"),
+        )
+        _log_admin_analytics_security_denial(
+            request,
+            status_code=exc.status_code,
+            error_code=error_code,
         )
         body = ErrorEnvelope(
             message=message,
@@ -129,6 +192,10 @@ def create_app(
     application.include_router(budgets_router, prefix="/api/v1")
     application.include_router(dashboard_router, prefix="/api/v1")
     application.include_router(tracking_router, prefix="/api/v1")
+    application.include_router(behavior_router, prefix="/api/v1")
+    application.include_router(forecast_router, prefix="/api/v1")
+    application.include_router(learning_router, prefix="/api/v1")
+    application.include_router(admin_router, prefix="/api/v1")
     return application
 
 

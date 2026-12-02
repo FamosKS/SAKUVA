@@ -4,6 +4,20 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"
+APPROVED_LOCAL_LOOPBACK_HOSTS: frozenset[str] = frozenset(
+    {"127.0.0.1", "localhost", "::1"}
+)
+LOCAL_OVERRIDE_ENVIRONMENTS: frozenset[str] = frozenset({"development", "test"})
+
+
+def _has_forbidden_url_parts(parsed) -> bool:
+    return bool(
+        not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+    )
 
 
 def parse_cors_origins(value: str | list[str] | tuple[str, ...] | None) -> tuple[str, ...]:
@@ -59,6 +73,11 @@ class Settings(BaseSettings):
     cors_allowed_origins: tuple[str, ...] = Field(
         default=(), validation_alias="CORS_ALLOWED_ORIGINS"
     )
+    app_env: str = Field(default="production", validation_alias="APP_ENV")
+    allow_local_supabase_http_override: bool = Field(
+        default=False,
+        validation_alias="ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE",
+    )
     allowed_jwt_algorithms: tuple[str, ...] = ("ES256", "RS256")
 
     @field_validator("cors_allowed_origins", mode="before")
@@ -93,10 +112,71 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_postgrest_target(self) -> "Settings":
+        env = self.app_env.strip().lower()
+        if (
+            self.allow_local_supabase_http_override
+            and env not in LOCAL_OVERRIDE_ENVIRONMENTS
+        ):
+            raise ValueError(
+                "ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE may only be enabled in development or test"
+            )
+
         supabase = urlsplit(self.supabase_url)
         jwks = urlsplit(self.supabase_jwks_url)
         issuer = urlsplit(self.supabase_issuer)
         postgrest = urlsplit(self.resolved_postgrest_url)
+
+        if _has_forbidden_url_parts(supabase):
+            raise ValueError("SUPABASE_URL must be a valid URL without credentials")
+        if _has_forbidden_url_parts(jwks):
+            raise ValueError("SUPABASE_JWKS_URL must be a valid URL without credentials")
+        if _has_forbidden_url_parts(issuer):
+            raise ValueError("SUPABASE_ISSUER must be a valid URL without credentials")
+        if (
+            postgrest.scheme not in {"http", "https"}
+            or _has_forbidden_url_parts(postgrest)
+        ):
+            raise ValueError("POSTGREST_URL must be a valid URL without credentials")
+        if postgrest.path.rstrip("/") != "/rest/v1":
+            raise ValueError("POSTGREST_URL must target the /rest/v1 endpoint")
+
+        override_active = (
+            self.allow_local_supabase_http_override
+            and env in LOCAL_OVERRIDE_ENVIRONMENTS
+        )
+
+        if override_active and supabase.scheme == "http":
+            supa_host = (supabase.hostname or "").lower()
+            if supa_host not in APPROVED_LOCAL_LOOPBACK_HOSTS:
+                raise ValueError(
+                    "Local HTTP override permits approved loopback hosts only"
+                )
+            if (
+                jwks.scheme != "http"
+                or (jwks.hostname or "").lower() != supa_host
+                or jwks.port != supabase.port
+                or not jwks.path.endswith("/.well-known/jwks.json")
+            ):
+                raise ValueError(
+                    "SUPABASE_JWKS_URL must target the local loopback Supabase JWKS"
+                )
+            if (
+                issuer.scheme != "http"
+                or (issuer.hostname or "").lower() != supa_host
+                or issuer.port != supabase.port
+                or issuer.path.rstrip("/") != "/auth/v1"
+            ):
+                raise ValueError(
+                    "SUPABASE_ISSUER must target the local loopback Supabase Auth issuer"
+                )
+            if (
+                postgrest.scheme != "http"
+                or (postgrest.hostname or "").lower() not in APPROVED_LOCAL_LOOPBACK_HOSTS
+            ):
+                raise ValueError(
+                    "POSTGREST_URL must target an approved local loopback endpoint"
+                )
+            return self
 
         if (
             supabase.scheme != "https"
@@ -115,22 +195,11 @@ class Settings(BaseSettings):
             or issuer.path.rstrip("/") != "/auth/v1"
         ):
             raise ValueError("SUPABASE_ISSUER must target the Supabase Auth issuer")
-        if (
-            postgrest.scheme not in {"http", "https"}
-            or not postgrest.hostname
-            or postgrest.username
-            or postgrest.password
-            or postgrest.query
-            or postgrest.fragment
-        ):
-            raise ValueError("POSTGREST_URL must be a valid URL without credentials")
-        if postgrest.path.rstrip("/") != "/rest/v1":
-            raise ValueError("POSTGREST_URL must target the /rest/v1 endpoint")
 
-        is_local = postgrest.hostname.lower() in {"localhost", "127.0.0.1", "::1"}
+        is_local = (postgrest.hostname or "").lower() in APPROVED_LOCAL_LOOPBACK_HOSTS
         if postgrest.scheme != "https" and not is_local:
             raise ValueError("POSTGREST_URL must use HTTPS outside local testing")
-        if not is_local and postgrest.hostname.lower() != supabase.hostname.lower():
+        if not is_local and (postgrest.hostname or "").lower() != (supabase.hostname or "").lower():
             raise ValueError("POSTGREST_URL must target the SUPABASE_URL project")
         return self
 

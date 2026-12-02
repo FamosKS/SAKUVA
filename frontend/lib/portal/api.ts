@@ -12,14 +12,23 @@ import {
   isCategoryListEnvelope,
   isConsentEnvelope,
   isConsentListEnvelope,
+  isContextualGuidanceListEnvelope,
   isDailySummaryEnvelope,
   isDailyTrackingEnvelope,
   isDashboardSummaryEnvelope,
   isExpenseCreatedEnvelope,
   isExpenseEnvelope,
   isExpenseListEnvelope,
+  isForecastEnvelope,
+  isForecastListEnvelope,
   isIncomeEnvelope,
   isIncomeListEnvelope,
+  isInsightEnvelope,
+  isInsightListEnvelope,
+  isLearningModuleListEnvelope,
+  isLearningProgressEnvelope,
+  isLearningProgressListEnvelope,
+  isLessonDetailEnvelope,
   isPeriodEnvelope,
   isPeriodListEnvelope,
   isProfileEnvelope,
@@ -36,6 +45,7 @@ import {
   type CategoryUpdate,
   type ConsentCreate,
   type ConsentRecord,
+  type ContextualGuidanceItem,
   type DailySummary,
   type DailySummaryCreate,
   type DailyTracking,
@@ -44,7 +54,15 @@ import {
   type ExpenseCreate,
   type ExpenseCreated,
   type ExpenseTransaction,
+  type Forecast,
+  type ForecastRunRequest,
   type IncomeTransaction,
+  type Insight,
+  type InsightStatusUpdate,
+  type LearningModule,
+  type LearningProgress,
+  type LearningProgressWrite,
+  type LessonDetail,
   type Period,
   type PeriodCreate,
   type PeriodUpdate,
@@ -81,6 +99,12 @@ export type DashboardRangeFilters = {
   periodId?: string;
   startDate?: string;
   endDate?: string;
+};
+
+export type InsightListFilters = {
+  periodId?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 export function createPortalApi(client: ServerFastApiClient) {
@@ -403,6 +427,143 @@ export function createPortalApi(client: ServerFastApiClient) {
         payload,
         { validate: isDailySummaryEnvelope },
       );
+      return response.data;
+    },
+
+    // Behavior Intelligence Engine (Ritme Saku — F3-02)
+    async analyzeBehavior(periodId: string): Promise<Insight[]> {
+      const response = await client.post(
+        "/api/v1/intelligence/behavior/analyze",
+        { period_id: periodId },
+        { validate: isInsightListEnvelope },
+      );
+      return response.data;
+    },
+
+    async listInsights(filters: InsightListFilters = {}): Promise<Insight[]> {
+      const response = await client.get(
+        "/api/v1/intelligence/behavior/insights",
+        {
+          query: {
+            period_id: filters.periodId,
+            page: filters.page ?? 1,
+            page_size: filters.pageSize ?? 50,
+          },
+          validate: isInsightListEnvelope,
+        },
+      );
+      return response.data;
+    },
+
+    async updateInsightStatus(
+      insightId: string,
+      payload: InsightStatusUpdate,
+    ): Promise<Insight> {
+      const response = await client.patch(
+        `/api/v1/intelligence/behavior/insights/${insightId}`,
+        payload,
+        { validate: isInsightEnvelope },
+      );
+      return response.data;
+    },
+
+    // Predictive Cashflow & Budget Forecasting (Prediksi Saku — F4-01 / F4-02)
+    async runForecast(payload: ForecastRunRequest): Promise<Forecast> {
+      const response = await client.post("/api/v1/forecast/run", payload, {
+        validate: isForecastEnvelope,
+      });
+      return response.data;
+    },
+
+    async getLatestForecast(periodId?: string): Promise<Forecast> {
+      const response = await client.get("/api/v1/forecast/latest", {
+        query: periodId ? { period_id: periodId } : undefined,
+        validate: isForecastEnvelope,
+      });
+      return response.data;
+    },
+
+    async listForecastHistory(
+      filters: TransactionListFilters = {},
+    ): Promise<Forecast[]> {
+      const response = await client.get("/api/v1/forecast/history", {
+        query: {
+          page: filters.page ?? 1,
+          page_size: filters.pageSize ?? 20,
+          period_id: filters.periodId,
+          start_date: filters.startDate,
+          end_date: filters.endDate,
+        },
+        validate: isForecastListEnvelope,
+      });
+      return response.data;
+    },
+
+    async getForecastTrends(
+      filters: TransactionListFilters = {},
+    ): Promise<Forecast[]> {
+      const response = await client.get("/api/v1/forecast/trends", {
+        query: {
+          page: filters.page ?? 1,
+          page_size: filters.pageSize ?? 20,
+          period_id: filters.periodId,
+          start_date: filters.startDate,
+          end_date: filters.endDate,
+        },
+        validate: isForecastListEnvelope,
+      });
+      return response.data;
+    },
+
+    // Contextual Financial Guidance (Panduan Saku — F5-01)
+    async listLearningModules(
+      page = 1,
+      pageSize = 50,
+    ): Promise<LearningModule[]> {
+      const response = await client.get("/api/v1/learning/modules", {
+        query: { page, page_size: pageSize },
+        validate: isLearningModuleListEnvelope,
+      });
+      return response.data;
+    },
+
+    async getContextualGuidance(
+      periodId?: string,
+    ): Promise<ContextualGuidanceItem[]> {
+      const response = await client.get("/api/v1/learning/contextual", {
+        ...(periodId ? { query: { period_id: periodId } } : {}),
+        validate: isContextualGuidanceListEnvelope,
+      });
+      return response.data;
+    },
+
+    async getLearningLesson(lessonId: string): Promise<LessonDetail> {
+      const response = await client.get(`/api/v1/learning/lessons/${lessonId}`, {
+        validate: isLessonDetailEnvelope,
+      });
+      return response.data;
+    },
+
+    async recordLearningProgress(
+      lessonId: string,
+      payload: LearningProgressWrite = { completion_status: "completed" },
+    ): Promise<LearningProgress> {
+      const response = await client.post(
+        `/api/v1/learning/lessons/${lessonId}/complete`,
+        payload,
+        { validate: isLearningProgressEnvelope },
+      );
+      return response.data;
+    },
+
+    async listLearningProgress(
+      page = 1,
+      pageSize = 100,
+    ): Promise<LearningProgress[]> {
+      const response = await client.get("/api/v1/learning/progress", {
+        query: { page, page_size: pageSize },
+        validate: isLearningProgressListEnvelope,
+      });
       return response.data;
     },
   };

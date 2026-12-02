@@ -23,10 +23,11 @@ select is(
   'user A cannot read user B expense'
 );
 
-select is(
-  (select count(*)::integer from public.quiz_questions_public),
-  3,
-  'authenticated user can read answer-redacted quiz view'
+select throws_ok(
+  $$select count(*)::integer from public.quiz_questions_public$$,
+  '42501',
+  null,
+  'authenticated user cannot read quiz view after M-06 non-destructive revoke/freeze'
 );
 
 select throws_ok(
@@ -36,23 +37,21 @@ select throws_ok(
   'authenticated user cannot read quiz answer from base table'
 );
 
-select is(
-  (select (public.submit_quiz_lesson(
-    'a0000000-0000-4000-8000-000000000001',
-    '[{"question_id":"b0000000-0000-4000-8000-000000000001","selected_option":0},{"question_id":"b0000000-0000-4000-8000-000000000002","selected_option":0},{"question_id":"b0000000-0000-4000-8000-000000000003","selected_option":1}]'::jsonb
-  )->'score')::integer),
-  3,
-  'authenticated user can submit a valid quiz'
-);
-
 select throws_ok(
   $$select public.submit_quiz_lesson(
     'a0000000-0000-4000-8000-000000000001',
-    '[{"question_id":"b0000000-0000-4000-8000-000000000001"},{"question_id":"b0000000-0000-4000-8000-000000000002","selected_option":0},{"question_id":"b0000000-0000-4000-8000-000000000003","selected_option":1}]'::jsonb
+    '[{"question_id":"b0000000-0000-4000-8000-000000000001","selected_option":0},{"question_id":"b0000000-0000-4000-8000-000000000002","selected_option":0},{"question_id":"b0000000-0000-4000-8000-000000000003","selected_option":1}]'::jsonb
   )$$,
-  'P0001',
-  'selected_option out of range',
-  'quiz submission rejects a missing answer index'
+  '42501',
+  null,
+  'authenticated user cannot execute submit_quiz_lesson after M-06 revoke/freeze'
+);
+
+select throws_ok(
+  $$select count(*)::integer from public.quiz_attempts$$,
+  '42501',
+  null,
+  'authenticated user cannot access frozen quiz_attempts after M-06 revoke/freeze'
 );
 
 select throws_ok(

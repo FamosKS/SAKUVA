@@ -15,8 +15,14 @@ import {
   type LoadedConsentGate,
   type PortalApi,
 } from "./api";
+import type {
+  Forecast,
+  Insight,
+  LearningProgress,
+} from "../../schemas/financial";
 import { isUnder18AgeGroup } from "./consent";
 import {
+  parseBehaviorAnalyzeForm,
   parseBudgetCreateForm,
   parseBudgetUpdateForm,
   parseCategoryCreateForm,
@@ -25,7 +31,10 @@ import {
   parseDailyTrackingUpdateForm,
   parseEntityId,
   parseExpenseCreateForm,
+  parseForecastRunForm,
   parseIncomeCreateForm,
+  parseInsightStatusUpdateForm,
+  parseLearningProgressForm,
   parseOnboardingForm,
   parsePeriodCreateForm,
   parsePeriodUpdateForm,
@@ -742,6 +751,133 @@ export async function executeCreateDailySummary(
     return {
       ok: true,
       message: "Ringkasan pengeluaran harian berhasil disimpan.",
+    };
+  } catch (error) {
+    return { ok: false, code: "API_ERROR", error: formatPortalError(error) };
+  }
+}
+
+export async function executeAnalyzeBehavior(
+  ctx: ActionContext,
+  formData: FormData,
+): Promise<PortalActionResult<Insight[]>> {
+  const authorized = await requireAuthorizedPortalSession(ctx);
+  if (!authorized.ok) {
+    return authorized.result;
+  }
+
+  const parsed = parseBehaviorAnalyzeForm(formData);
+  if (!parsed.ok) {
+    return { ok: false, code: "VALIDATION_ERROR", error: parsed.error };
+  }
+
+  try {
+    const insights = await authorized.session.api.analyzeBehavior(
+      parsed.data.periodId,
+    );
+    return {
+      ok: true,
+      data: insights,
+      message:
+        insights.length === 0
+          ? "Analisis Ritme Saku selesai. Tidak ada pola pengeluaran yang memerlukan perhatian khusus pada periode ini."
+          : `Analisis Ritme Saku selesai. Ditemukan ${insights.length} insight aktif untuk periode ini.`,
+    };
+  } catch (error) {
+    return { ok: false, code: "API_ERROR", error: formatPortalError(error) };
+  }
+}
+
+export async function executeUpdateInsightStatus(
+  ctx: ActionContext,
+  formData: FormData,
+): Promise<PortalActionResult<Insight>> {
+  const authorized = await requireAuthorizedPortalSession(ctx);
+  if (!authorized.ok) {
+    return authorized.result;
+  }
+
+  const parsed = parseInsightStatusUpdateForm(formData);
+  if (!parsed.ok) {
+    return { ok: false, code: "VALIDATION_ERROR", error: parsed.error };
+  }
+
+  try {
+    const insight = await authorized.session.api.updateInsightStatus(
+      parsed.data.insightId,
+      parsed.data.payload,
+    );
+    return {
+      ok: true,
+      data: insight,
+      message:
+        parsed.data.payload.status === "RESOLVED"
+          ? "Insight berhasil ditandai selesai."
+          : "Insight berhasil diabaikan.",
+    };
+  } catch (error) {
+    return { ok: false, code: "API_ERROR", error: formatPortalError(error) };
+  }
+}
+
+export async function executeRunForecast(
+  ctx: ActionContext,
+  formData: FormData,
+): Promise<PortalActionResult<Forecast>> {
+  const authorized = await requireAuthorizedPortalSession(ctx);
+  if (!authorized.ok) {
+    return authorized.result;
+  }
+
+  const parsed = parseForecastRunForm(formData);
+  if (!parsed.ok) {
+    return { ok: false, code: "VALIDATION_ERROR", error: parsed.error };
+  }
+
+  try {
+    const forecast = await authorized.session.api.runForecast(parsed.data);
+    const hasProjection =
+      forecast.projected_period_expenses !== null &&
+      forecast.projected_ending_balance !== null &&
+      forecast.cash_runway_days !== null;
+    return {
+      ok: true,
+      data: forecast,
+      message: hasProjection
+        ? "Prediksi Saku berhasil dihitung. Tinjau estimasi beserta kualitas data dan asumsinya."
+        : "Perhitungan Prediksi Saku selesai. Proyeksi angka belum dapat ditampilkan karena syarat data terkonfirmasi atau baseline belum terpenuhi.",
+    };
+  } catch (error) {
+    return { ok: false, code: "API_ERROR", error: formatPortalError(error) };
+  }
+}
+
+export async function executeRecordLearningProgress(
+  ctx: ActionContext,
+  formData: FormData,
+): Promise<PortalActionResult<LearningProgress>> {
+  const authorized = await requireAuthorizedPortalSession(ctx);
+  if (!authorized.ok) {
+    return authorized.result;
+  }
+
+  const parsed = parseLearningProgressForm(formData);
+  if (!parsed.ok) {
+    return { ok: false, code: "VALIDATION_ERROR", error: parsed.error };
+  }
+
+  try {
+    const progress = await authorized.session.api.recordLearningProgress(
+      parsed.data.lessonId,
+      parsed.data.payload,
+    );
+    return {
+      ok: true,
+      data: progress,
+      message:
+        progress.completion_status === "completed"
+          ? "Panduan berhasil ditandai selesai dipelajari."
+          : "Panduan berhasil ditandai sudah dibaca.",
     };
   } catch (error) {
     return { ok: false, code: "API_ERROR", error: formatPortalError(error) };

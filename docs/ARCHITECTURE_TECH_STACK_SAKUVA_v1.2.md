@@ -99,7 +99,7 @@ with check ((select auth.uid()) = user_id);
 
 `public.profiles` memakai `id = auth.uid()`. Semua foreign key user-owned mengarah ke `auth.users(id)`. Kategori sistem dapat dibaca pengguna terautentikasi; kategori pribadi hanya oleh pemilik. Konten published dapat dibaca user, sementara mutasi konten/rule dibatasi untuk admin.
 
-**Admin privacy:** jangan berikan policy SELECT admin pada tabel transaksi. Admin hanya mengakses data agregat melalui endpoint/fungsi khusus yang mengembalikan hasil agregasi saja, memeriksa claim admin, memiliki `search_path` tetap bila SECURITY DEFINER, dan menekan grup dengan cohort kurang dari 5 pengguna.
+**Admin privacy (`C-02` & `P5-D05`):** jangan berikan policy SELECT admin pada tabel transaksi atau finansial personal. Admin hanya mengakses data agregat melalui fungsi SQL `SECURITY DEFINER` khusus dengan `SET search_path = pg_catalog, public`, pemeriksaan role berbasis `app_metadata` (`public.is_trusted_admin()`), `REVOKE ALL FROM PUBLIC, anon` (`GRANT EXECUTE TO authenticated`), dan `HAVING COUNT(DISTINCT user_id) >= 5`. Untuk mencegah serangan re-identifikasi di luar ambang `n >= 5` (`C-02`), fungsi agregat wajib menerapkan: (1) *complementary suppression* agar sel `< 5` tidak dapat direkonstruksi lewat pengurangan total dikurangi bucket terlihat; (2) larangan *multi-dimensional cross-tab* sembarang (hanya query agregat *single-dimension* terdefinisi); (3) *coarse fixed time windows* (`ALL_TIME`, `LAST_7_DAYS`, `LAST_30_DAYS` berjangkar `Asia/Jakarta`, bukan filter rentang tanggal geser bebas); serta (4) representasi Hybrid `P5-D05` (fixed named KPI cards menampilkan `suppressed: true`, `value: null`, `cohort_size: null`; dynamic top-N menghilangkan bucket `< 5` dengan flag kasar `has_suppressed_buckets`). Dua governance gate terpisah — **Analytics Rate Limiting Gate** dan **Analytics Access Auditing Gate** untuk `/api/v1/admin/dashboard/*` — tetap **`DEFERRED`** (terpisah dari `P5-D09`, `C-06`) dan wajib diputuskan Project Owner sebelum implementasi/penerimaan Stage 1B/2B; tidak ada lapisan/layanan arsitektur baru yang ditambahkan.
 
 ## 7. Auth role policy
 
@@ -148,6 +148,8 @@ Rules:
 - Semua migration diuji lokal, direview, dan di-commit sebelum remote push.
 - Hanya satu operator yang menjalankan remote push pada satu waktu.
 - Data seed hanya data sintetis.
+- Migration historis yang telah dicatat sebagai terdeploy (`202611190001`–`0006`) tidak boleh diedit; pensiun objek kuis PH-05 mengikuti keputusan `P5-D01` Option B secara *forward-only* (`M-06` non-destruktif revoke/freeze mempertahankan tabel dan trigger `quiz_questions_admin_audit`; `M-07` penghapusan destruktif hanya diizinkan setelah inspeksi remote read-only `C-01` mencapai `VERIFIED_PASS` dan otorisasi terpisah diberikan, sambil melindungi `admin_audit_logs` serta infrastruktur audit bersama non-kuis).
+- Selalu bedakan secara eksplisit status migrasi lokal, `Remote Deployment Status` (`NOT_DEPLOYED` / `REPORTED_DEPLOYED` / `DEPLOYED_WITH_EVIDENCE`), dan `Remote Verification Status` (`UNVERIFIED` / `NOT INSPECTED` / `VERIFIED_PASS` / `VERIFIED_FAIL`).
 
 ## 9. Database ownership conventions
 
@@ -240,3 +242,5 @@ backend/
 ---
 
 **Perubahan v1.2:** Supabase Database + Supabase Auth ditetapkan sebagai baseline. FastAPI tetap menjadi domain API dan intelligence layer. Alembic dan JWT auth buatan sendiri dihapus dari critical path.
+
+**Addendum sinkronisasi Wave 0 (`2026-12-01` — Plan 014 Rev 1):** menambahkan spesifikasi kontrol privasi agregat `C-02`/`P5-D05`, penegasan dua governance gate analitik (`Rate Limiting` & `Access Auditing`) tetap `DEFERRED`, serta batas migrasi *forward-only* `P5-D01` Option B / `C-01` pada §6 dan §8. Arsitektur modular monolith, caller-JWT PostgREST, RLS, dan alur migrasi Supabase CLI tetap tidak berubah; sinkronisasi dokumen ini bukan otorisasi implementasi PH-05.

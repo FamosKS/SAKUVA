@@ -583,4 +583,184 @@ class SakuvaFinancialApi {
       (data) => DailySummary.fromJson(_asMap(data)),
     );
   }
+
+  // Behavior Insights — F3-02 Ritme Saku
+  // Backend orders by generated_at.desc,id.desc with page_size <= 100.
+  Future<List<BehaviorInsight>> listBehaviorInsights({
+    String? periodId,
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/intelligence/behavior/insights',
+      queryParameters: <String, String>{
+        'page': '$page',
+        'page_size': '$pageSize',
+        'period_id': ?periodId,
+      },
+    );
+    return parseListEnvelope(json, BehaviorInsight.fromJson);
+  }
+
+  Future<List<BehaviorInsight>> analyzeBehavior({
+    required String periodId,
+  }) async {
+    final json = await _client.postJson(
+      '/api/v1/intelligence/behavior/analyze',
+      body: <String, Object?>{'period_id': periodId},
+    );
+    return parseListEnvelope(json, BehaviorInsight.fromJson);
+  }
+
+  Future<BehaviorInsight> updateBehaviorInsightStatus({
+    required String insightId,
+    required BehaviorInsightStatusUpdate status,
+  }) async {
+    final json = await _client.patchJson(
+      '/api/v1/intelligence/behavior/insights/$insightId',
+      body: <String, Object?>{
+        'status': serializeBehaviorInsightStatusUpdate(status),
+      },
+    );
+    return parseSuccessEnvelope(
+      json,
+      (data) => BehaviorInsight.fromJson(_asMap(data)),
+    );
+  }
+
+  // Predictive Cashflow & Budget Forecasting — F4-01 / F4-02 Prediksi Saku
+  Future<ForecastResult> runForecast({
+    required String periodId,
+    required String asOfDate,
+  }) async {
+    final json = await _client.postJson(
+      '/api/v1/forecast/run',
+      body: <String, Object?>{'period_id': periodId, 'as_of_date': asOfDate},
+    );
+    return parseSuccessEnvelope(
+      json,
+      (data) => ForecastResult.fromJson(_asMap(data)),
+    );
+  }
+
+  Future<ForecastResult> getLatestForecast({String? periodId}) async {
+    final json = await _client.getJson(
+      '/api/v1/forecast/latest',
+      queryParameters: periodId != null
+          ? <String, String>{'period_id': periodId}
+          : null,
+    );
+    return parseSuccessEnvelope(
+      json,
+      (data) => ForecastResult.fromJson(_asMap(data)),
+    );
+  }
+
+  Future<List<ForecastResult>> listForecastHistory({
+    String? periodId,
+    String? startDate,
+    String? endDate,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/forecast/history',
+      queryParameters: <String, String>{
+        'page': '$page',
+        'page_size': '$pageSize',
+        'period_id': ?periodId,
+        'start_date': ?startDate,
+        'end_date': ?endDate,
+      },
+    );
+    return parseListEnvelope(json, ForecastResult.fromJson);
+  }
+
+  Future<List<ForecastResult>> getForecastTrends({
+    String? periodId,
+    String? startDate,
+    String? endDate,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/forecast/trends',
+      queryParameters: <String, String>{
+        'page': '$page',
+        'page_size': '$pageSize',
+        'period_id': ?periodId,
+        'start_date': ?startDate,
+        'end_date': ?endDate,
+      },
+    );
+    return parseListEnvelope(json, ForecastResult.fromJson);
+  }
+
+  // Contextual Financial Guidance — F5-01 Panduan Saku
+  Future<List<LearningModuleItem>> listLearningModules({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/learning/modules',
+      queryParameters: <String, String>{
+        'page': '$page',
+        'page_size': '$pageSize',
+      },
+    );
+    return parseListEnvelope(json, LearningModuleItem.fromJson);
+  }
+
+  Future<List<ContextualGuidanceItem>> getContextualGuidance({
+    String? periodId,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/learning/contextual',
+      queryParameters: periodId != null
+          ? <String, String>{'period_id': periodId}
+          : null,
+    );
+    return parseListEnvelope(json, ContextualGuidanceItem.fromJson);
+  }
+
+  Future<LessonDetailItem> getLearningLesson(String lessonId) async {
+    final json = await _client.getJson('/api/v1/learning/lessons/$lessonId');
+    return parseSuccessEnvelope(
+      json,
+      (data) => LessonDetailItem.fromJson(_asMap(data)),
+    );
+  }
+
+  Future<LearningProgressItem> recordLearningProgress({
+    required String lessonId,
+    LearningCompletionStatus completionStatus =
+        LearningCompletionStatus.completed,
+  }) async {
+    final json = await _client.postJson(
+      '/api/v1/learning/lessons/$lessonId/complete',
+      body: <String, Object?>{
+        'completion_status': serializeLearningCompletionStatus(
+          completionStatus,
+        ),
+      },
+    );
+    return parseSuccessEnvelope(
+      json,
+      (data) => LearningProgressItem.fromJson(_asMap(data)),
+    );
+  }
+
+  Future<List<LearningProgressItem>> listLearningProgress({
+    int page = 1,
+    int pageSize = 100,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/learning/progress',
+      queryParameters: <String, String>{
+        'page': '$page',
+        'page_size': '$pageSize',
+      },
+    );
+    return parseListEnvelope(json, LearningProgressItem.fromJson);
+  }
 }

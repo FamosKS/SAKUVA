@@ -9,6 +9,11 @@ import type {
   DailySummaryCreate,
   DailyTrackingUpdate,
   ExpenseCreate,
+  ForecastRunRequest,
+  InsightStatusUpdate,
+  InsightStatusUpdateValue,
+  LearningCompletionStatus,
+  LearningProgressWrite,
   PeriodCreate,
   PeriodStatus,
   PeriodUpdate,
@@ -50,6 +55,12 @@ const ALLOWED_EXPENSE_ENTRY_MODES: ReadonlySet<string> = new Set([
   "MANUAL",
   "TEMPLATE_CONFIRMED",
 ]);
+
+const ALLOWED_INSIGHT_STATUS_UPDATES: ReadonlySet<InsightStatusUpdateValue> =
+  new Set(["RESOLVED", "DISMISSED"]);
+
+const ALLOWED_LEARNING_COMPLETION_STATUSES: ReadonlySet<LearningCompletionStatus> =
+  new Set(["read", "completed"]);
 
 function readField(formData: FormData, key: string): string {
   const raw = formData.get(key);
@@ -725,6 +736,105 @@ export function parseDailySummaryCreateForm(
         period_id: periodId.data,
         total_amount: totalAmount,
         note: note.data,
+      },
+    },
+  };
+}
+
+export function parseBehaviorAnalyzeForm(
+  formData: FormData,
+): FormValidationResult<{ periodId: string }> {
+  const periodId = parseEntityId(formData, "period_id", "Periode");
+  if (!periodId.ok) {
+    return periodId;
+  }
+
+  return {
+    ok: true,
+    data: { periodId: periodId.data },
+  };
+}
+
+export function parseInsightStatusUpdateForm(
+  formData: FormData,
+): FormValidationResult<{ insightId: string; payload: InsightStatusUpdate }> {
+  const insightId = parseEntityId(formData, "insight_id", "ID insight");
+  if (!insightId.ok) {
+    return insightId;
+  }
+
+  const status = readField(formData, "status");
+  if (
+    !ALLOWED_INSIGHT_STATUS_UPDATES.has(status as InsightStatusUpdateValue)
+  ) {
+    return {
+      ok: false,
+      error:
+        "Status insight hanya dapat diubah menjadi Selesai (RESOLVED) atau Diabaikan (DISMISSED).",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      insightId: insightId.data,
+      payload: { status: status as InsightStatusUpdateValue },
+    },
+  };
+}
+
+export function parseForecastRunForm(
+  formData: FormData,
+): FormValidationResult<ForecastRunRequest> {
+  const periodId = parseEntityId(formData, "period_id", "Periode");
+  if (!periodId.ok) {
+    return periodId;
+  }
+
+  const asOfDate = readField(formData, "as_of_date");
+  if (!isValidIsoDate(asOfDate)) {
+    return {
+      ok: false,
+      error: "Tanggal acuan prediksi (as_of_date) wajib valid (YYYY-MM-DD).",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      period_id: periodId.data,
+      as_of_date: asOfDate,
+    },
+  };
+}
+
+export function parseLearningProgressForm(
+  formData: FormData,
+): FormValidationResult<{ lessonId: string; payload: LearningProgressWrite }> {
+  const lessonId = parseEntityId(formData, "lesson_id", "ID panduan");
+  if (!lessonId.ok) {
+    return lessonId;
+  }
+
+  const rawStatus = readField(formData, "completion_status").toLowerCase();
+  if (
+    !ALLOWED_LEARNING_COMPLETION_STATUSES.has(
+      rawStatus as LearningCompletionStatus,
+    )
+  ) {
+    return {
+      ok: false,
+      error:
+        "Status progres panduan hanya dapat berupa dibaca (read) atau selesai (completed).",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      lessonId: lessonId.data,
+      payload: {
+        completion_status: rawStatus as LearningCompletionStatus,
       },
     },
   };

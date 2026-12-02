@@ -288,6 +288,143 @@ export type DailyTracking =
 export type DailyTrackingEnvelope = ApiSuccessEnvelope<DailyTracking>;
 export type DailySummaryEnvelope = ApiSuccessEnvelope<DailySummary>;
 
+export type InsightStatus = "ACTIVE" | "RESOLVED" | "DISMISSED";
+export type InsightStatusUpdateValue = "RESOLVED" | "DISMISSED";
+
+export type Insight = {
+  id: string;
+  rule_id?: string | null;
+  rule_key?: string;
+  period_id: string;
+  severity: string;
+  status: InsightStatus;
+  metric_snapshot: Record<string, unknown>;
+  rule_version?: number | null;
+  recommendation?: string | null;
+  fingerprint?: string | null;
+  generated_at: string;
+};
+
+export type BehaviorAnalysisRequest = {
+  period_id: string;
+};
+
+export type InsightStatusUpdate = {
+  status: InsightStatusUpdateValue;
+};
+
+export type InsightEnvelope = ApiSuccessEnvelope<Insight>;
+export type InsightListEnvelope = ApiSuccessEnvelope<Insight[]>;
+
+export type ForecastDataQuality = "HIGH" | "MEDIUM" | "LOW" | "INSUFFICIENT";
+export type ForecastTrendStatus =
+  | "INSUFFICIENT_HISTORY"
+  | "NEW_BASELINE"
+  | "INSUFFICIENT";
+
+export type ForecastRunRequest = {
+  period_id: string;
+  as_of_date: string;
+};
+
+export type Forecast = {
+  period_id: string;
+  as_of_date: string;
+  algorithm_version: string;
+  data_quality: ForecastDataQuality;
+  confirmed_days_current_window: number;
+  confirmed_days_previous_window: number | null;
+  trend_status: ForecastTrendStatus | null;
+  current_ma7: number | null;
+  previous_ma7: number | null;
+  trend_change_percent: number | null;
+  actual_expenses_to_date: number;
+  remaining_days: number;
+  projected_period_expenses: number | null;
+  budget_total: number | null;
+  projected_budget_variance: number | null;
+  current_available_balance: number;
+  projected_ending_balance: number | null;
+  cash_runway_days: number | null;
+  assumptions: string[];
+  calculated_at: string;
+};
+
+export type ForecastEnvelope = ApiSuccessEnvelope<Forecast>;
+export type ForecastListEnvelope = ApiSuccessEnvelope<Forecast[]>;
+
+export type ActionTarget =
+  | "BUDGETS"
+  | "TRACKING"
+  | "TRANSACTIONS"
+  | "FORECAST"
+  | "INSIGHTS"
+  | "NONE";
+
+export type GuidanceContextType = "BEHAVIOR_RULE" | "FORECAST_QUALITY";
+
+export type LearningCompletionStatus = "read" | "completed";
+
+export type LearningModule = {
+  id: string;
+  title: string;
+  description: string | null;
+  is_published: boolean;
+  created_at: string;
+};
+
+export type GuidanceContextMapping = {
+  id?: string;
+  context_type: GuidanceContextType;
+  context_key: string;
+};
+
+export type LessonDetail = {
+  id: string;
+  module_id: string;
+  title: string;
+  content: string;
+  sequence_number: number;
+  action_target: ActionTarget;
+  context_mappings: GuidanceContextMapping[];
+};
+
+export type LearningProgress = {
+  lesson_id: string;
+  completion_status: LearningCompletionStatus;
+  completed_at: string | null;
+};
+
+export type LearningProgressWrite = {
+  completion_status: LearningCompletionStatus;
+};
+
+export type ContextualGuidanceMatch = {
+  context_type: GuidanceContextType;
+  context_key: string;
+  reason: string;
+};
+
+export type ContextualGuidanceItem = {
+  lesson_id: string;
+  module_id: string;
+  title: string;
+  summary: string;
+  matched_context: ContextualGuidanceMatch;
+  action_target: ActionTarget;
+  completion_status: LearningCompletionStatus | null;
+};
+
+export type LearningModuleListEnvelope = ApiSuccessEnvelope<LearningModule[]>;
+export type LessonDetailEnvelope = ApiSuccessEnvelope<LessonDetail>;
+export type LearningProgressEnvelope = ApiSuccessEnvelope<LearningProgress>;
+export type LearningProgressListEnvelope = ApiSuccessEnvelope<
+  LearningProgress[]
+>;
+export type ContextualGuidanceListEnvelope = ApiSuccessEnvelope<
+  ContextualGuidanceItem[]
+>;
+
 export type DashboardSummary = {
   period_id: string | null;
   opening_balance: number | null;
@@ -702,4 +839,272 @@ export function isTrendPointListEnvelope(
   value: unknown,
 ): value is TrendPointListEnvelope {
   return isListEnvelope(value, isTrendPoint);
+}
+
+export function isInsight(value: unknown): value is Insight {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    (value.rule_id === undefined || isNullableString(value.rule_id)) &&
+    (value.rule_key === undefined || typeof value.rule_key === "string") &&
+    typeof value.period_id === "string" &&
+    typeof value.severity === "string" &&
+    (value.status === "ACTIVE" ||
+      value.status === "RESOLVED" ||
+      value.status === "DISMISSED") &&
+    isRecord(value.metric_snapshot) &&
+    (value.rule_version === undefined ||
+      value.rule_version === null ||
+      isPositiveSafeInteger(value.rule_version)) &&
+    (value.recommendation === undefined ||
+      isNullableString(value.recommendation)) &&
+    (value.fingerprint === undefined || isNullableString(value.fingerprint)) &&
+    typeof value.generated_at === "string"
+  );
+}
+
+export function isInsightEnvelope(value: unknown): value is InsightEnvelope {
+  return isSuccessEnvelope(value, isInsight);
+}
+
+export function isInsightListEnvelope(
+  value: unknown,
+): value is InsightListEnvelope {
+  return isListEnvelope(value, isInsight);
+}
+
+function isWindowDayCount(value: unknown): value is number {
+  return isNonNegativeSafeInteger(value) && value <= 7;
+}
+
+function isNullableSafeInteger(value: unknown): value is number | null {
+  return value === null || isSafeInteger(value);
+}
+
+function isNullableNonNegativeSafeInteger(
+  value: unknown,
+): value is number | null {
+  return value === null || isNonNegativeSafeInteger(value);
+}
+
+function isNullableFiniteNumber(value: unknown): value is number | null {
+  return (
+    value === null || (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+export function isForecastDataQuality(
+  value: unknown,
+): value is ForecastDataQuality {
+  return (
+    value === "HIGH" ||
+    value === "MEDIUM" ||
+    value === "LOW" ||
+    value === "INSUFFICIENT"
+  );
+}
+
+export function isForecastTrendStatus(
+  value: unknown,
+): value is ForecastTrendStatus {
+  return (
+    value === "INSUFFICIENT_HISTORY" ||
+    value === "NEW_BASELINE" ||
+    value === "INSUFFICIENT"
+  );
+}
+
+export function isForecast(value: unknown): value is Forecast {
+  return (
+    isRecord(value) &&
+    typeof value.period_id === "string" &&
+    typeof value.as_of_date === "string" &&
+    typeof value.algorithm_version === "string" &&
+    isForecastDataQuality(value.data_quality) &&
+    isWindowDayCount(value.confirmed_days_current_window) &&
+    (value.confirmed_days_previous_window === null ||
+      isWindowDayCount(value.confirmed_days_previous_window)) &&
+    (value.trend_status === null ||
+      isForecastTrendStatus(value.trend_status)) &&
+    isNullableNonNegativeSafeInteger(value.current_ma7) &&
+    isNullableNonNegativeSafeInteger(value.previous_ma7) &&
+    isNullableFiniteNumber(value.trend_change_percent) &&
+    isNonNegativeSafeInteger(value.actual_expenses_to_date) &&
+    isNonNegativeSafeInteger(value.remaining_days) &&
+    isNullableNonNegativeSafeInteger(value.projected_period_expenses) &&
+    isNullableNonNegativeSafeInteger(value.budget_total) &&
+    isNullableSafeInteger(value.projected_budget_variance) &&
+    isSafeInteger(value.current_available_balance) &&
+    isNullableSafeInteger(value.projected_ending_balance) &&
+    (value.cash_runway_days === null ||
+      (typeof value.cash_runway_days === "number" &&
+        Number.isFinite(value.cash_runway_days) &&
+        value.cash_runway_days >= 0)) &&
+    Array.isArray(value.assumptions) &&
+    value.assumptions.every((item) => typeof item === "string") &&
+    typeof value.calculated_at === "string"
+  );
+}
+
+export function isForecastEnvelope(value: unknown): value is ForecastEnvelope {
+  return isSuccessEnvelope(value, isForecast);
+}
+
+export function isForecastListEnvelope(
+  value: unknown,
+): value is ForecastListEnvelope {
+  return isListEnvelope(value, isForecast);
+}
+
+const ALLOWED_ACTION_TARGETS: ReadonlySet<string> = new Set([
+  "BUDGETS",
+  "TRACKING",
+  "TRANSACTIONS",
+  "FORECAST",
+  "INSIGHTS",
+  "NONE",
+]);
+
+const ALLOWED_BEHAVIOR_CONTEXT_KEYS: ReadonlySet<string> = new Set([
+  "BUDGET_EXCEEDED",
+  "HIGH_SPENDING_PACE",
+  "CATEGORY_SPENDING_SPIKE",
+]);
+
+const ALLOWED_FORECAST_CONTEXT_KEYS: ReadonlySet<string> = new Set([
+  "INSUFFICIENT",
+  "LOW",
+  "OVER_BUDGET_PROJECTION",
+]);
+
+export function isActionTarget(value: unknown): value is ActionTarget {
+  return typeof value === "string" && ALLOWED_ACTION_TARGETS.has(value);
+}
+
+export function isGuidanceContextType(
+  value: unknown,
+): value is GuidanceContextType {
+  return value === "BEHAVIOR_RULE" || value === "FORECAST_QUALITY";
+}
+
+function isAllowedContextKey(
+  contextType: GuidanceContextType,
+  contextKey: unknown,
+): contextKey is string {
+  if (typeof contextKey !== "string") {
+    return false;
+  }
+  return contextType === "BEHAVIOR_RULE"
+    ? ALLOWED_BEHAVIOR_CONTEXT_KEYS.has(contextKey)
+    : ALLOWED_FORECAST_CONTEXT_KEYS.has(contextKey);
+}
+
+export function isLearningCompletionStatus(
+  value: unknown,
+): value is LearningCompletionStatus {
+  return value === "read" || value === "completed";
+}
+
+export function isLearningModule(value: unknown): value is LearningModule {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.title === "string" &&
+    isNullableString(value.description) &&
+    typeof value.is_published === "boolean" &&
+    typeof value.created_at === "string"
+  );
+}
+
+export function isLearningModuleListEnvelope(
+  value: unknown,
+): value is LearningModuleListEnvelope {
+  return isListEnvelope(value, isLearningModule);
+}
+
+export function isGuidanceContextMapping(
+  value: unknown,
+): value is GuidanceContextMapping {
+  return (
+    isRecord(value) &&
+    (value.id === undefined || typeof value.id === "string") &&
+    isGuidanceContextType(value.context_type) &&
+    isAllowedContextKey(value.context_type, value.context_key)
+  );
+}
+
+export function isLessonDetail(value: unknown): value is LessonDetail {
+  return (
+    isRecord(value) &&
+    !("quiz_questions" in value) &&
+    typeof value.id === "string" &&
+    typeof value.module_id === "string" &&
+    typeof value.title === "string" &&
+    typeof value.content === "string" &&
+    isPositiveSafeInteger(value.sequence_number) &&
+    isActionTarget(value.action_target) &&
+    Array.isArray(value.context_mappings) &&
+    value.context_mappings.every(isGuidanceContextMapping)
+  );
+}
+
+export function isLessonDetailEnvelope(
+  value: unknown,
+): value is LessonDetailEnvelope {
+  return isSuccessEnvelope(value, isLessonDetail);
+}
+
+export function isLearningProgress(value: unknown): value is LearningProgress {
+  return (
+    isRecord(value) &&
+    typeof value.lesson_id === "string" &&
+    isLearningCompletionStatus(value.completion_status) &&
+    isNullableString(value.completed_at)
+  );
+}
+
+export function isLearningProgressEnvelope(
+  value: unknown,
+): value is LearningProgressEnvelope {
+  return isSuccessEnvelope(value, isLearningProgress);
+}
+
+export function isLearningProgressListEnvelope(
+  value: unknown,
+): value is LearningProgressListEnvelope {
+  return isListEnvelope(value, isLearningProgress);
+}
+
+export function isContextualGuidanceMatch(
+  value: unknown,
+): value is ContextualGuidanceMatch {
+  return (
+    isRecord(value) &&
+    isGuidanceContextType(value.context_type) &&
+    isAllowedContextKey(value.context_type, value.context_key) &&
+    typeof value.reason === "string" &&
+    value.reason.trim().length > 0
+  );
+}
+
+export function isContextualGuidanceItem(
+  value: unknown,
+): value is ContextualGuidanceItem {
+  return (
+    isRecord(value) &&
+    typeof value.lesson_id === "string" &&
+    typeof value.module_id === "string" &&
+    typeof value.title === "string" &&
+    typeof value.summary === "string" &&
+    isContextualGuidanceMatch(value.matched_context) &&
+    isActionTarget(value.action_target) &&
+    (value.completion_status === null ||
+      isLearningCompletionStatus(value.completion_status))
+  );
+}
+
+export function isContextualGuidanceListEnvelope(
+  value: unknown,
+): value is ContextualGuidanceListEnvelope {
+  return isListEnvelope(value, isContextualGuidanceItem);
 }

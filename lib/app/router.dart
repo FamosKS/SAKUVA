@@ -8,6 +8,9 @@ import '../features/auth/session_controller.dart';
 import '../features/budgets/budgets_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/financial/data/sakuva_financial_api.dart';
+import '../features/forecast/forecast_page.dart';
+import '../features/guidance/guidance_page.dart';
+import '../features/insights/insights_page.dart';
 import '../features/profile/consent_gate.dart';
 import '../features/profile/onboarding_page.dart';
 import '../features/profile/settings_page.dart';
@@ -313,6 +316,37 @@ GoRouter createAppRouter(
                 : const _StageOneRouteSlot(
                     title: 'Dashboard SAKUVA',
                     subtitle: 'SAKUVA — Uangmu, Lebih Terarah.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/insights',
+            builder: (context, state) => financialApi != null
+                ? InsightsPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Ritme Saku',
+                    subtitle: 'Wawasan pola pengeluaran berbasis aturan.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/forecast',
+            builder: (context, state) => financialApi != null
+                ? ForecastPage(api: financialApi)
+                : const _StageOneRouteSlot(
+                    title: 'Prediksi Saku',
+                    subtitle: 'Estimasi pengeluaran dan proyeksi saldo berbasis SMA-7.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/guidance',
+            builder: (context, state) => financialApi != null
+                ? GuidancePage(
+                    api: financialApi,
+                    initialPeriodId: state.uri.queryParameters['period_id'],
+                    initialLessonId: state.uri.queryParameters['lesson'],
+                  )
+                : const _StageOneRouteSlot(
+                    title: 'Panduan Saku',
+                    subtitle: 'Panduan finansial kontekstual untuk mengelola uang saku.',
                   ),
           ),
           GoRoute(

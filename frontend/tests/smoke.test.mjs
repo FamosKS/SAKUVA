@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 import { cn } from "../lib/utils.ts";
@@ -144,5 +144,373 @@ test("PH-02F user portal routes, Safe-to-Spend placeholder, and admin isolation 
     appShell.includes('role === "user"'),
     true,
     "User portal navigation in AppShell must be strictly scoped to role === 'user'",
+  );
+});
+
+function walkSourceFiles(dir) {
+  const results = [];
+  if (!existsSync(dir)) return results;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkSourceFiles(fullPath));
+    } else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+test("PH-03 Stage 2 Ritme Saku routes, user navigation, and server-only FastAPI boundaries hold", () => {
+  for (const relativePath of [
+    "app/(user)/insights/page.tsx",
+    "app/(user)/insights/actions.ts",
+    "app/(user)/insights/loading.tsx",
+    "components/portal/insights-workspace.tsx",
+    "lib/portal/insights-view.ts",
+    "lib/portal/insights-loader-core.ts",
+    "lib/portal/insights-loader.ts",
+  ]) {
+    assert.equal(
+      existsSync(resolve(frontendRoot, relativePath)),
+      true,
+      `${relativePath} should exist`,
+    );
+  }
+
+  const insightsLoader = readFileSync(
+    resolve(frontendRoot, "lib/portal/insights-loader.ts"),
+    "utf8",
+  );
+  const loaderFirstLine = insightsLoader
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  assert.equal(
+    loaderFirstLine === 'import "server-only";' ||
+    loaderFirstLine === "import 'server-only';",
+    true,
+    "lib/portal/insights-loader.ts must enforce Next.js import 'server-only' isolation",
+  );
+
+  const insightsPage = readFileSync(
+    resolve(frontendRoot, "app/(user)/insights/page.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    insightsPage.includes('export const dynamic = "force-dynamic"'),
+    true,
+    "app/(user)/insights/page.tsx must opt out of static caching",
+  );
+
+  const appShell = readFileSync(
+    resolve(frontendRoot, "components/app-shell.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    appShell.includes('href: "/insights"'),
+    true,
+    "AppShell must expose /insights inside USER_PORTAL_NAV_ITEMS",
+  );
+
+  // Static server-only boundary check: no Client Component may import lib/api/* or reference FASTAPI_BASE_URL
+  const clientSourceFiles = [
+    ...walkSourceFiles(resolve(frontendRoot, "app")),
+    ...walkSourceFiles(resolve(frontendRoot, "components")),
+  ];
+  for (const filePath of clientSourceFiles) {
+    const content = readFileSync(filePath, "utf8");
+    const firstNonEmptyLine = content
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0);
+    if (
+      firstNonEmptyLine === '"use client";' ||
+      firstNonEmptyLine === "'use client';"
+    ) {
+      for (const forbiddenImport of [
+        "lib/api/client",
+        "lib/api/server",
+        "lib/portal/api",
+        "lib/portal/server",
+        "lib/portal/insights-loader",
+        "lib/portal/insights-loader-core",
+        "lib/portal/forecast-loader",
+        "lib/portal/forecast-loader-core",
+        "lib/portal/guidance-loader",
+        "lib/portal/guidance-loader-core",
+        "lib/admin/api",
+        "lib/admin/server",
+        "lib/admin/loaders",
+        "lib/admin/loaders-core",
+      ]) {
+        assert.equal(
+          content.includes(forbiddenImport),
+          false,
+          `Client component ${filePath} must never import server/loader module ${forbiddenImport}`,
+        );
+      }
+      assert.equal(
+        content.includes("FASTAPI_BASE_URL"),
+        false,
+        `Client component ${filePath} must never reference FASTAPI_BASE_URL`,
+      );
+    }
+  }
+});
+
+test("PH-04 Stage 2 Prediksi Saku routes, user navigation, admin isolation, and server-only FastAPI boundaries hold", () => {
+  for (const relativePath of [
+    "app/(user)/forecast/page.tsx",
+    "app/(user)/forecast/actions.ts",
+    "app/(user)/forecast/loading.tsx",
+    "components/portal/forecast-workspace.tsx",
+    "lib/portal/forecast-view.ts",
+    "lib/portal/forecast-loader-core.ts",
+    "lib/portal/forecast-loader.ts",
+  ]) {
+    assert.equal(
+      existsSync(resolve(frontendRoot, relativePath)),
+      true,
+      `${relativePath} should exist`,
+    );
+  }
+
+  const forecastLoader = readFileSync(
+    resolve(frontendRoot, "lib/portal/forecast-loader.ts"),
+    "utf8",
+  );
+  const loaderFirstLine = forecastLoader
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  assert.equal(
+    loaderFirstLine === 'import "server-only";' ||
+    loaderFirstLine === "import 'server-only';",
+    true,
+    "lib/portal/forecast-loader.ts must enforce Next.js import 'server-only' isolation",
+  );
+
+  const forecastPage = readFileSync(
+    resolve(frontendRoot, "app/(user)/forecast/page.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    forecastPage.includes('export const dynamic = "force-dynamic"'),
+    true,
+    "app/(user)/forecast/page.tsx must opt out of static caching",
+  );
+
+  const appShell = readFileSync(
+    resolve(frontendRoot, "components/app-shell.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    appShell.includes('href: "/forecast"'),
+    true,
+    "AppShell must expose /forecast inside USER_PORTAL_NAV_ITEMS",
+  );
+
+  // Admin portal must remain strictly isolated from user-owned /forecast views
+  const adminSourceFiles = walkSourceFiles(resolve(frontendRoot, "app/admin"));
+  for (const filePath of adminSourceFiles) {
+    const content = readFileSync(filePath, "utf8");
+    assert.equal(
+      content.includes("/forecast"),
+      false,
+      `Admin route ${filePath} must never link to or expose user /forecast data`,
+    );
+  }
+});
+
+test("PH-05 Stage 1B F5-01 Panduan Saku routes, user navigation, admin isolation, and server-only FastAPI boundaries hold", () => {
+  for (const relativePath of [
+    "app/(user)/guidance/page.tsx",
+    "app/(user)/guidance/actions.ts",
+    "app/(user)/guidance/loading.tsx",
+    "components/portal/guidance-workspace.tsx",
+    "components/portal/contextual-guidance-strip.tsx",
+    "lib/portal/guidance-view.ts",
+    "lib/portal/guidance-loader-core.ts",
+    "lib/portal/guidance-loader.ts",
+  ]) {
+    assert.equal(
+      existsSync(resolve(frontendRoot, relativePath)),
+      true,
+      `${relativePath} should exist`,
+    );
+  }
+
+  const guidanceLoader = readFileSync(
+    resolve(frontendRoot, "lib/portal/guidance-loader.ts"),
+    "utf8",
+  );
+  const loaderFirstLine = guidanceLoader
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  assert.equal(
+    loaderFirstLine === 'import "server-only";' ||
+    loaderFirstLine === "import 'server-only';",
+    true,
+    "lib/portal/guidance-loader.ts must enforce Next.js import 'server-only' isolation",
+  );
+
+  const guidancePage = readFileSync(
+    resolve(frontendRoot, "app/(user)/guidance/page.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    guidancePage.includes('export const dynamic = "force-dynamic"'),
+    true,
+    "app/(user)/guidance/page.tsx must opt out of static caching",
+  );
+
+  const appShell = readFileSync(
+    resolve(frontendRoot, "components/app-shell.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    appShell.includes('href: "/guidance"'),
+    true,
+    "AppShell must expose /guidance inside USER_PORTAL_NAV_ITEMS",
+  );
+
+  const adminSourceFiles = walkSourceFiles(resolve(frontendRoot, "app/admin"));
+  for (const filePath of adminSourceFiles) {
+    const content = readFileSync(filePath, "utf8");
+    assert.equal(
+      content.includes('href="/guidance"') || content.includes("/api/v1/learning/contextual"),
+      false,
+      `Admin route ${filePath} must never link to or expose user /guidance data`,
+    );
+  }
+});
+
+test("PH-05 Admin governance routes (WS-3, WS-4, WS-5, WS-6) and isolation invariants hold", () => {
+  for (const relativePath of [
+    "app/admin/page.tsx",
+    "app/admin/analytics/page.tsx",
+    "app/admin/analytics/loading.tsx",
+    "app/admin/guidance/page.tsx",
+    "app/admin/guidance/actions.ts",
+    "app/admin/guidance/loading.tsx",
+    "app/admin/audit/page.tsx",
+    "app/admin/audit/loading.tsx",
+    "app/admin/rules/page.tsx",
+    "app/admin/rules/loading.tsx",
+    "components/admin/admin-analytics-workspace.tsx",
+    "components/admin/admin-guidance-workspace.tsx",
+    "components/admin/admin-audit-viewer.tsx",
+    "components/admin/admin-rules-viewer.tsx",
+    "lib/admin/api.ts",
+    "lib/admin/forms.ts",
+    "lib/admin/actions-core.ts",
+    "lib/admin/admin-view.ts",
+    "lib/admin/loaders-core.ts",
+    "lib/admin/loaders.ts",
+    "lib/admin/server.ts",
+    "schemas/admin.ts",
+  ]) {
+    assert.equal(
+      existsSync(resolve(frontendRoot, relativePath)),
+      true,
+      `${relativePath} should exist`,
+    );
+  }
+
+  for (const serverOnlyFile of ["lib/admin/loaders.ts", "lib/admin/server.ts"]) {
+    const source = readFileSync(resolve(frontendRoot, serverOnlyFile), "utf8");
+    const firstLine = source
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0);
+    assert.equal(
+      firstLine === 'import "server-only";' || firstLine === "import 'server-only';",
+      true,
+      `${serverOnlyFile} must enforce Next.js import 'server-only'`,
+    );
+  }
+
+  for (const adminPage of [
+    "app/admin/page.tsx",
+    "app/admin/analytics/page.tsx",
+    "app/admin/guidance/page.tsx",
+    "app/admin/audit/page.tsx",
+    "app/admin/rules/page.tsx",
+  ]) {
+    const source = readFileSync(resolve(frontendRoot, adminPage), "utf8");
+    assert.equal(
+      source.includes('export const dynamic = "force-dynamic"'),
+      true,
+      `${adminPage} must opt out of static caching`,
+    );
+  }
+
+  // AppShell separates user nav and admin nav cleanly
+  const appShell = readFileSync(
+    resolve(frontendRoot, "components/app-shell.tsx"),
+    "utf8",
+  );
+  for (const href of [
+    "/admin",
+    "/admin/analytics",
+    "/admin/guidance",
+    "/admin/rules",
+    "/admin/audit",
+  ]) {
+    assert.equal(
+      appShell.includes(`href: "${href}"`),
+      true,
+      `AppShell ADMIN_PORTAL_NAV_ITEMS must include ${href}`,
+    );
+  }
+  const userNavBlock = appShell.slice(
+    appShell.indexOf("USER_PORTAL_NAV_ITEMS"),
+    appShell.indexOf("ADMIN_PORTAL_NAV_ITEMS"),
+  );
+  assert.equal(
+    userNavBlock.includes("/admin"),
+    false,
+    "USER_PORTAL_NAV_ITEMS must never leak admin routes",
+  );
+
+  // Quiz features must remain absent across all frontend sources (M-06)
+  const allFrontendSources = [
+    ...walkSourceFiles(resolve(frontendRoot, "app")),
+    ...walkSourceFiles(resolve(frontendRoot, "components")),
+    ...walkSourceFiles(resolve(frontendRoot, "lib")),
+    ...walkSourceFiles(resolve(frontendRoot, "schemas")),
+  ];
+  for (const filePath of allFrontendSources) {
+    const content = readFileSync(filePath, "utf8");
+    assert.equal(
+      content.includes("quiz_attempts") || content.includes("submit_quiz_lesson"),
+      false,
+      `Quiz feature must not appear in ${filePath}`,
+    );
+  }
+
+  // Admin API client implements WS-5 PATCH and WS-6 GET analytics endpoints
+  const adminApiSrc = readFileSync(
+    resolve(frontendRoot, "lib/admin/api.ts"),
+    "utf8",
+  );
+  assert.equal(
+    adminApiSrc.includes("/api/v1/admin/behavior-rules/") &&
+    adminApiSrc.includes("client.patch("),
+    true,
+    "lib/admin/api.ts must implement WS-5 PATCH behavior-rule mutations under approved P5-D06",
+  );
+  assert.equal(
+    adminApiSrc.includes("/api/v1/admin/dashboard/overview") &&
+    adminApiSrc.includes("/api/v1/admin/dashboard/learning"),
+    true,
+    "lib/admin/api.ts must implement WS-6 admin aggregate analytics endpoints",
+  );
+  assert.equal(
+    existsSync(resolve(frontendRoot, "app/admin/rules/actions.ts")),
+    true,
+    "WS-5 Admin Rule Editor Server Action must exist",
   );
 });

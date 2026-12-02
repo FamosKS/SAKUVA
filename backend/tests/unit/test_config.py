@@ -107,3 +107,129 @@ class SettingsTests(unittest.TestCase):
             },
         )
         self.assertNotIn("access-control-allow-origin", rejected_resp.headers)
+
+    def test_d08_override_accepts_approved_loopback_http_in_development_and_test(self) -> None:
+        for env in ("development", "test"):
+            for base in (
+                "http://127.0.0.1:55421",
+                "http://localhost:55421",
+                "http://[::1]:55421",
+            ):
+                cfg = Settings(
+                    _env_file=None,
+                    APP_ENV=env,
+                    ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+                    SUPABASE_URL=base,
+                    SUPABASE_PUBLISHABLE_KEY="synthetic-local-anon-key",
+                    SUPABASE_JWKS_URL=f"{base}/auth/v1/.well-known/jwks.json",
+                    SUPABASE_ISSUER=f"{base}/auth/v1",
+                    SUPABASE_AUDIENCE="authenticated",
+                )
+                self.assertEqual(cfg.supabase_url, base)
+                self.assertEqual(cfg.resolved_postgrest_url, f"{base}/rest/v1")
+                self.assertEqual(cfg.allowed_jwt_algorithms, ("ES256", "RS256"))
+
+    def test_d08_override_rejected_in_production_and_unknown_environments(self) -> None:
+        for env in ("production", "staging", "prod", ""):
+            with self.assertRaises(ValidationError, msg=env):
+                Settings(
+                    _env_file=None,
+                    APP_ENV=env,
+                    ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+                    SUPABASE_URL="http://127.0.0.1:55421",
+                    SUPABASE_PUBLISHABLE_KEY="synthetic-local-anon-key",
+                    SUPABASE_JWKS_URL="http://127.0.0.1:55421/auth/v1/.well-known/jwks.json",
+                    SUPABASE_ISSUER="http://127.0.0.1:55421/auth/v1",
+                    SUPABASE_AUDIENCE="authenticated",
+                )
+
+        # Even with valid production HTTPS URL, enabling the override in production fails closed.
+        with self.assertRaises(ValidationError):
+            Settings(
+                _env_file=None,
+                APP_ENV="production",
+                ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+                SUPABASE_URL="https://zustwhsvmpxkqkzwmhva.supabase.co",
+                SUPABASE_PUBLISHABLE_KEY="publishable",
+                SUPABASE_JWKS_URL="https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1/.well-known/jwks.json",
+                SUPABASE_ISSUER="https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1",
+                SUPABASE_AUDIENCE="authenticated",
+            )
+
+    def test_d08_rejects_loopback_http_when_override_disabled(self) -> None:
+        with self.assertRaises(ValidationError):
+            Settings(
+                _env_file=None,
+                APP_ENV="development",
+                ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=False,
+                SUPABASE_URL="http://127.0.0.1:55421",
+                SUPABASE_PUBLISHABLE_KEY="synthetic-local-anon-key",
+                SUPABASE_JWKS_URL="http://127.0.0.1:55421/auth/v1/.well-known/jwks.json",
+                SUPABASE_ISSUER="http://127.0.0.1:55421/auth/v1",
+                SUPABASE_AUDIENCE="authenticated",
+            )
+
+    def test_d08_override_rejects_lan_ips_public_http_ssrf_and_malformed_urls(self) -> None:
+        bad_bases = [
+            "http://192.168.1.10:55421",
+            "http://10.0.2.2:55421",
+            "http://10.0.0.5:55421",
+            "http://172.16.0.12:55421",
+            "http://0.0.0.0:55421",
+            "http://zustwhsvmpxkqkzwmhva.supabase.co",
+            "http://example.supabase.co",
+            "http://localhost.evil.com:55421",
+            "ftp://127.0.0.1:55421",
+            "http://user:pass@127.0.0.1:55421",
+            "http://127.0.0.1:55421?leak=1",
+            "not-a-url",
+            "https://other.supabase.co",
+        ]
+        for base in bad_bases:
+            with self.assertRaises(ValidationError, msg=base):
+                Settings(
+                    _env_file=None,
+                    APP_ENV="development",
+                    ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+                    SUPABASE_URL=base,
+                    SUPABASE_PUBLISHABLE_KEY="synthetic-local-anon-key",
+                    SUPABASE_JWKS_URL=f"{base}/auth/v1/.well-known/jwks.json",
+                    SUPABASE_ISSUER=f"{base}/auth/v1",
+                    SUPABASE_AUDIENCE="authenticated",
+                )
+
+        # Reject mismatched JWKS host/port (SSRF guard)
+        with self.assertRaises(ValidationError):
+            Settings(
+                _env_file=None,
+                APP_ENV="test",
+                ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+                SUPABASE_URL="http://127.0.0.1:55421",
+                SUPABASE_PUBLISHABLE_KEY="synthetic-local-anon-key",
+                SUPABASE_JWKS_URL="http://127.0.0.1:9999/auth/v1/.well-known/jwks.json",
+                SUPABASE_ISSUER="http://127.0.0.1:55421/auth/v1",
+                SUPABASE_AUDIENCE="authenticated",
+            )
+
+    def test_d08_preserves_production_https_and_hostname_lock(self) -> None:
+        cfg = Settings(
+            _env_file=None,
+            APP_ENV="development",
+            ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE=True,
+            SUPABASE_URL="https://zustwhsvmpxkqkzwmhva.supabase.co",
+            SUPABASE_PUBLISHABLE_KEY="publishable",
+            SUPABASE_JWKS_URL="https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1/.well-known/jwks.json",
+            SUPABASE_ISSUER="https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1",
+            SUPABASE_AUDIENCE="authenticated",
+        )
+        self.assertEqual(cfg.supabase_url, "https://zustwhsvmpxkqkzwmhva.supabase.co")
+
+        with self.assertRaises(ValidationError):
+            Settings(
+                _env_file=None,
+                SUPABASE_URL="https://other.supabase.co",
+                SUPABASE_PUBLISHABLE_KEY="publishable",
+                SUPABASE_JWKS_URL="https://other.supabase.co/auth/v1/.well-known/jwks.json",
+                SUPABASE_ISSUER="https://other.supabase.co/auth/v1",
+                SUPABASE_AUDIENCE="authenticated",
+            )

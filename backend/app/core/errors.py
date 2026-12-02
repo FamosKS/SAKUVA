@@ -77,6 +77,22 @@ class DomainValidationError(DomainError):
         )
 
 
+class TooManyRequestsError(DomainError):
+    def __init__(
+        self,
+        message: str = "Rate limit exceeded. Please wait before retrying.",
+        *,
+        error_code: str = "RATE_LIMITED",
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        super().__init__(
+            status_code=429,
+            error_code=error_code,
+            message=message,
+            headers=headers,
+        )
+
+
 class UpstreamUnavailableError(DomainError):
     def __init__(
         self,
@@ -94,6 +110,15 @@ _DB_MESSAGE_MAP: dict[str, tuple[type[DomainError], str]] = {
     "trusted admin role required": (ForbiddenError, "Forbidden"),
     "authenticated admin required": (ForbiddenError, "Forbidden"),
     "admin_audit_logs is immutable": (ForbiddenError, "Forbidden"),
+    "admin_analytics_access_logs is immutable": (ForbiddenError, "Forbidden"),
+    "invalid analytics time window": (
+        DomainValidationError,
+        "Invalid analytics reporting window",
+    ),
+    "invalid analytics endpoint": (
+        DomainValidationError,
+        "Invalid analytics endpoint",
+    ),
     "category not found": (NotFoundError, "Resource not found"),
     "category ownership mismatch": (NotFoundError, "Resource not found"),
     "period ownership mismatch": (NotFoundError, "Resource not found"),
@@ -128,17 +153,37 @@ _DB_MESSAGE_MAP: dict[str, tuple[type[DomainError], str]] = {
         "Validation error",
     ),
     "selected_option out of range": (DomainValidationError, "Validation error"),
+    "invalid behavior insights payload": (DomainValidationError, "Validation error"),
+    "behavior_rule_version_conflict": (
+        ConflictError,
+        "Behavior rule was modified by another administrator; refresh and retry with the latest version",
+    ),
+    "behavior rule not found": (NotFoundError, "Behavior rule not found"),
+    "budget_exceeded cannot be deactivated": (
+        DomainValidationError,
+        "BUDGET_EXCEEDED cannot be deactivated",
+    ),
+    "severity cannot be modified": (
+        DomainValidationError,
+        "Rule severity is immutable and cannot be modified",
+    ),
 }
 
 _SQLSTATE_MAP: dict[str, tuple[type[DomainError], str]] = {
     "23505": (ConflictError, "Resource already exists"),
     "23P01": (ConflictError, "Financial period dates overlap an existing period"),
+    "40001": (
+        ConflictError,
+        "Behavior rule was modified by another administrator; refresh and retry with the latest version",
+    ),
     "23514": (DomainValidationError, "Validation error"),
     "23502": (DomainValidationError, "Validation error"),
     "23503": (DomainValidationError, "Referenced resource is invalid"),
     "22P02": (DomainValidationError, "Validation error"),
     "22003": (DomainValidationError, "Validation error"),
+    "22023": (DomainValidationError, "Validation error"),
     "42501": (ForbiddenError, "Forbidden"),
+    "P0002": (NotFoundError, "Resource not found"),
     "PGRST116": (NotFoundError, "Resource not found"),
 }
 
@@ -176,4 +221,6 @@ def map_postgrest_error(status_code: int, payload: Any) -> DomainError:
         return ConflictError()
     if status_code in (400, 422):
         return DomainValidationError()
+    if status_code == 429:
+        return TooManyRequestsError()
     return UpstreamUnavailableError()

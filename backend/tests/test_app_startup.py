@@ -28,6 +28,9 @@ class AppStartupTests(unittest.TestCase):
             "/api/v1/dashboard/trends": {"get"},
             "/api/v1/tracking/days/{tracking_date}": {"get", "put"},
             "/api/v1/tracking/days/{tracking_date}/summary": {"post"},
+            "/api/v1/intelligence/behavior/analyze": {"post"},
+            "/api/v1/intelligence/behavior/insights": {"get"},
+            "/api/v1/intelligence/behavior/insights/{insight_id}": {"patch"},
         }
         for path, methods in expected.items():
             self.assertIn(path, paths)

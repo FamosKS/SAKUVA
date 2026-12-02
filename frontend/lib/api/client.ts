@@ -65,13 +65,20 @@ export class FastApiError extends Error {
   readonly status: number;
   readonly errorCode: string;
   readonly userMessage: string;
+  readonly retryAfterSeconds: number | null;
 
-  constructor(status: number, errorCode: string, userMessage: string) {
+  constructor(
+    status: number,
+    errorCode: string,
+    userMessage: string,
+    retryAfterSeconds: number | null = null,
+  ) {
     super(userMessage);
     this.name = "FastApiError";
     this.status = status;
     this.errorCode = errorCode;
     this.userMessage = userMessage;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -156,7 +163,7 @@ export async function verifyAccessTokenSnapshot(
     subject: data.claims.sub,
     role:
       isRecord(data.claims.app_metadata) &&
-      data.claims.app_metadata.role === "admin"
+        data.claims.app_metadata.role === "admin"
         ? "admin"
         : "user",
   };
@@ -230,17 +237,29 @@ export async function requestFastApiForVerifiedSession<T>(
   }
 
   if (!response.ok) {
+    const rawRetryAfter = response.headers.get("Retry-After");
+    const parsedRetry =
+      rawRetryAfter !== null && /^\d+$/.test(rawRetryAfter.trim())
+        ? Number(rawRetryAfter.trim())
+        : null;
+    const retryAfterSeconds =
+      parsedRetry !== null && Number.isSafeInteger(parsedRetry) && parsedRetry >= 1
+        ? parsedRetry
+        : null;
+
     if (isApiErrorEnvelope(parsedBody)) {
       throw new FastApiError(
         response.status,
         parsedBody.error_code,
         parsedBody.message,
+        retryAfterSeconds,
       );
     }
     throw new FastApiError(
       response.status,
       "API_ERROR",
       "Permintaan ke server gagal.",
+      retryAfterSeconds,
     );
   }
 

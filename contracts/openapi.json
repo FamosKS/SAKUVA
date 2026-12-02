@@ -3,7 +3,7 @@
   "info": {
     "title": "SAKUVA API",
     "version": "1.0.0",
-    "description": "F1-02 API contract for the SAKUVA domain API. Domain requests use a verified Supabase access token. The API derives ownership from the verified JWT sub and accesses user-owned data in a way that preserves database RLS."
+    "description": "SAKUVA domain API contract (OpenAPI 3.1.0; synchronized for PH-05 Wave 0 under Plan 014 Rev 1 \u2014 65 operations). Domain requests use a verified Supabase access token. The API derives ownership from the verified JWT sub and accesses user-owned data in a way that preserves database RLS. Quiz endpoints/schemas are removed (P5-D02 Option A); GET /learning/contextual is canonical (C-04); learning progress is strictly 'read'/'completed' (C-05); P5-D06 numeric min/max bounds remain NOT FINAL; Analytics Rate Limiting and Analytics Access Auditing gates remain DEFERRED."
   },
   "servers": [
     {
@@ -1168,6 +1168,12 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "422": {
             "$ref": "#/components/responses/ValidationError"
           }
@@ -1247,7 +1253,7 @@
           "Forecasts"
         ],
         "summary": "Run a qualified forecast for a period",
-        "description": "Uses two consecutive seven-calendar-day windows completed before as_of_date. A window requires at least five confirmed days. UNKNOWN and INCOMPLETE days are excluded, not treated as zero. If the current window has fewer than five confirmed days, no forecast numbers are emitted. If only the previous window is insufficient, the current forecast may be returned with trend_status=INSUFFICIENT_HISTORY.",
+        "description": "Uses two consecutive seven-calendar-day windows completed before as_of_date with explicit confirmed-day denominators (MA7 = confirmed expense sum / confirmed day count). Only COMPLETE, NO_SPENDING, and DAILY_SUMMARY are confirmed; UNKNOWN, INCOMPLETE, and absent days are excluded and never treated as zero. Both current and previous windows must independently contain at least five confirmed days before any forecast projection or trend calculation is emitted; otherwise all four projection fields and trend calculation are null while valid actuals and current-window data_quality remain available. When previous MA7 is zero under eligible windows, trend_status is NEW_BASELINE and trend_change_percent is null. When current MA7 is zero, all four projection fields are null while valid actuals and current-window data_quality remain preserved (with trend_status=NEW_BASELINE when previous MA7 is zero, or trend_change_percent=-100.0 when previous MA7 is positive). Conflicting daily sources fail closed with HTTP 409 without persisting a forecast run.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1265,6 +1271,15 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "422": {
             "$ref": "#/components/responses/ValidationError"
           }
@@ -1278,12 +1293,20 @@
           "Forecasts"
         ],
         "summary": "Get the caller's latest forecast result",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PeriodIdFilter"
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/Forecast"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -1384,6 +1407,35 @@
         }
       }
     },
+    "/learning/contextual": {
+      "get": {
+        "operationId": "getContextualLearning",
+        "tags": [
+          "Learning"
+        ],
+        "summary": "Get contextual financial guidance mapped to active insights and forecast quality",
+        "description": "Canonical single contextual financial guidance endpoint (C-04, P5-D03 Option A). FastAPI evaluates the authenticated caller's active behavior_insights (rule_key) and latest forecast_runs (data_quality / projected_budget_variance) server-side against guidance_context_mappings (P5-D04 Option A) and returns ordered, deduplicated published guides with allowlisted action_target values and caller completion_status (null, 'read', or 'completed'; C-05). Clients must not duplicate trigger-matching logic locally. Quiz features are comprehensively excluded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PeriodIdFilter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ContextualGuidanceList"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
     "/learning/lessons/{id}": {
       "parameters": [
         {
@@ -1395,8 +1447,8 @@
         "tags": [
           "Learning"
         ],
-        "summary": "Get lesson details and quiz questions",
-        "description": "The question list is returned with the lesson. Correct answers and answer explanations are withheld until POST /learning/lessons/{id}/quiz/submit evaluates the user's submission.",
+        "summary": "Get contextual financial guide details",
+        "description": "Returns published guide details, allowlisted action_target, and contextual mappings (P5-D04 Option A). Quiz questions have been comprehensively removed from the contract (P5-D02 Option A).",
         "responses": {
           "200": {
             "$ref": "#/components/responses/LessonDetail"
@@ -1421,7 +1473,7 @@
         "tags": [
           "Learning"
         ],
-        "summary": "Mark a lesson complete",
+        "summary": "Record learning progress (read or completed)",
         "responses": {
           "200": {
             "$ref": "#/components/responses/LearningProgress"
@@ -1431,45 +1483,20 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-    "/learning/lessons/{id}/quiz/submit": {
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/Id"
-        }
-      ],
-      "post": {
-        "operationId": "submitLearningQuiz",
-        "tags": [
-          "Learning"
-        ],
-        "summary": "Submit quiz answers for evaluation",
-        "description": "The response may include evaluated correct answers and explanations. These are not returned by the lesson-detail operation before submission.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QuizSubmission"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/QuizResult"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "description": "Idempotently records caller engagement progress on a published guide using strict C-05 statuses ('read' or 'completed' only). Claims of 'applied' status are strictly prohibited and progress records measure content engagement separately from financial behavior outcomes. If request body is omitted, defaults to completion_status='completed'; completed status must not silently downgrade to 'read'.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningProgressWrite"
+              }
+            }
           }
         }
       }
@@ -1506,7 +1533,7 @@
           "Admin"
         ],
         "summary": "Get privacy-preserving aggregate overview",
-        "description": "Admin authorization must use the verified JWT app_metadata.role claim. This endpoint returns aggregates only and never individual financial records. Suppress cohorts smaller than five users where user-level inference is possible.",
+        "description": "Admin authorization must use the verified JWT app_metadata.role claim. Returns aggregates only via SECURITY DEFINER SQL RPCs and never individual financial records. Enforces C-02, P5-D05 Hybrid, and approved WS-6 governance controls: uniform cohort suppression for every n < 5 including n = 0 (G2-D3), complementary suppression against total-minus-visible subtraction attacks, single-dimension allowlisted queries only, coarse fixed Asia/Jakarta reporting windows (ALL_TIME, LAST_7_DAYS, LAST_30_DAYS), PostgreSQL-backed atomic rate limiting of 20 requests per 60 seconds per verified admin and endpoint with fail-closed HTTP 429 + Retry-After + X-RateLimit-* headers (G1-D1, G1-D2), and fail-closed immutable auditing into admin_analytics_access_logs for ALLOWED/RATE_LIMITED events with structured FastAPI security logs for HTTP 401/403 (G2-D1, G2-D2).",
         "x-required-app-metadata-role": "admin",
         "responses": {
           "200": {
@@ -1517,8 +1544,19 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdminTimeWindow"
+          }
+        ]
       }
     },
     "/admin/dashboard/learning": {
@@ -1527,8 +1565,8 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Get aggregate learning analytics",
-        "description": "Returns aggregate learning statistics only; suppress cohorts smaller than five users where user-level inference is possible.",
+        "summary": "Get privacy-preserving aggregate capability and guidance analytics",
+        "description": "Returns aggregate financial capability and guidance engagement metrics (read/completed progress, insight rule/status distributions, tracking/forecast data quality) with zero quiz metrics. Enforces C-02, P5-D05 Hybrid, and approved WS-6 governance controls: uniform cohort suppression for every n < 5 including n = 0 (G2-D3), complementary suppression, single-dimension allowlisted queries only, coarse fixed Asia/Jakarta reporting windows, PostgreSQL-backed atomic rate limiting of 20 requests per 60 seconds per verified admin and endpoint with fail-closed HTTP 429 + Retry-After + X-RateLimit-* headers (G1-D1, G1-D2), and fail-closed immutable auditing into admin_analytics_access_logs for ALLOWED/RATE_LIMITED events with structured FastAPI security logs for HTTP 401/403 (G2-D1, G2-D2).",
         "x-required-app-metadata-role": "admin",
         "responses": {
           "200": {
@@ -1539,8 +1577,19 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdminTimeWindow"
+          }
+        ]
       }
     },
     "/admin/learning/modules": {
@@ -1793,106 +1842,24 @@
         }
       }
     },
-    "/admin/learning/lessons/{id}/quiz/questions": {
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/Id"
-        }
-      ],
-      "post": {
-        "operationId": "adminCreateQuizQuestion",
+    "/admin/behavior-rules": {
+      "get": {
+        "operationId": "adminListBehaviorRules",
         "tags": [
           "Admin"
         ],
-        "summary": "Add a quiz question to a lesson",
-        "description": "Correct answers are maintained for evaluation but are not returned to users by GET /learning/lessons/{id}.",
+        "summary": "List all behavior rules for administration",
+        "description": "Lists all configured behavior rules (active and inactive) for trusted administrators (P5-D02 Option A / P5-D06). Operational numeric min/max parameter bounds under P5-D06 remain NOT FINAL pending explicit Project Owner decision.",
         "x-required-app-metadata-role": "admin",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QuizQuestionWrite"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "$ref": "#/components/responses/AdminQuizQuestion"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "422": {
-            "$ref": "#/components/responses/ValidationError"
-          }
-        }
-      }
-    },
-    "/admin/learning/quiz/questions/{id}": {
-      "parameters": [
-        {
-          "$ref": "#/components/parameters/Id"
-        }
-      ],
-      "put": {
-        "operationId": "adminUpdateQuizQuestion",
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Update a quiz question",
-        "x-required-app-metadata-role": "admin",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QuizQuestionWrite"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/AdminQuizQuestion"
+            "$ref": "#/components/responses/BehaviorRuleList"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "422": {
-            "$ref": "#/components/responses/ValidationError"
-          }
-        }
-      },
-      "delete": {
-        "operationId": "adminDeleteQuizQuestion",
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Delete a quiz question",
-        "x-required-app-metadata-role": "admin",
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/NoContent"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
           }
         }
       }
@@ -1931,7 +1898,7 @@
           "Admin"
         ],
         "summary": "Update allowed parameters for a behavior rule",
-        "description": "Changes must be validated and recorded in the admin audit log.",
+        "description": "Updates allowed parameters or active status for a behavior rule with mandatory C-03 and approved P5-D06 safeguards: (1) requires optimistic expected_version (HTTP 409 Conflict on stale version; atomic TEXT<->integer version increment inside PostgreSQL); (2) enforces approved P5-D06 operational bounds (BUDGET_EXCEEDED.threshold in [1.00, 1.25] with is_active permanently true; HIGH_SPENDING_PACE.threshold_gap in [0.10, 0.45], minimum_elapsed_ratio in [0.15, 0.45], and threshold_gap + minimum_elapsed_ratio <= 0.90; CATEGORY_SPENDING_SPIKE.increase_threshold in [0.15, 1.50], integer Rupiah min_previous_daily_average in [5000, 100000], integer min_current_spending_days in [2, 5]); (3) locks immutable fields (id, rule_key, version, severity, window_days=7, min_confirmed_days=5) and rejects unknown keys, booleans masquerading as numbers, NaN/Infinity, or BUDGET_EXCEEDED deactivation with HTTP 422; (4) records every successful mutation atomically in immutable admin_audit_logs.",
         "x-required-app-metadata-role": "admin",
         "requestBody": {
           "required": true,
@@ -1958,6 +1925,9 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         }
       }
@@ -2076,6 +2046,16 @@
           "type": "string",
           "format": "date"
         }
+      },
+      "AdminTimeWindow": {
+        "name": "window",
+        "in": "query",
+        "required": false,
+        "description": "Coarse fixed reporting window anchored to Asia/Jakarta calendar boundaries (C-02 anti-differencing control; arbitrary sliding date ranges are prohibited).",
+        "schema": {
+          "$ref": "#/components/schemas/AdminTimeWindow",
+          "default": "LAST_30_DAYS"
+        }
       }
     },
     "responses": {
@@ -2150,21 +2130,11 @@
         }
       },
       "LessonDetail": {
-        "description": "Lesson and answer-redacted quiz questions.",
+        "description": "Published contextual financial guide details.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/LessonDetailEnvelope"
-            }
-          }
-        }
-      },
-      "QuizResult": {
-        "description": "Quiz score and feedback after submission.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/QuizResultEnvelope"
             }
           }
         }
@@ -2409,16 +2379,6 @@
           }
         }
       },
-      "AdminQuizQuestion": {
-        "description": "A quiz question for authorized content administration.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/AdminQuizQuestionEnvelope"
-            }
-          }
-        }
-      },
       "BehaviorRule": {
         "description": "A behavior rule.",
         "content": {
@@ -2488,6 +2448,73 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Rate limit exceeded for privacy-preserving admin aggregate analytics (20 requests per 60 seconds per verified admin and endpoint).",
+        "headers": {
+          "Retry-After": {
+            "description": "Whole seconds until the current 60-second rate-limit window resets.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "X-RateLimit-Limit": {
+            "description": "Maximum allowed requests per 60-second window per verified admin and endpoint.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "X-RateLimit-Remaining": {
+            "description": "Remaining requests in the current 60-second window.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "X-RateLimit-Reset": {
+            "description": "UTC Unix epoch timestamp in seconds when the current window resets.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "X-Correlation-Id": {
+            "description": "Correlation UUID recorded alongside the immutable analytics access audit entry.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ContextualGuidanceList": {
+        "description": "Contextual financial guidance items matched server-side for the caller",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ContextualGuidanceListEnvelope"
+            }
+          }
+        }
+      },
+      "BehaviorRuleList": {
+        "description": "List of configured behavior rules for administration",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BehaviorRuleListEnvelope"
             }
           }
         }
@@ -2892,6 +2919,19 @@
                 "items": {
                   "$ref": "#/components/schemas/AdminAggregate"
                 }
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "has_suppressed_buckets": {
+                    "type": "boolean",
+                    "description": "Coarse indicator that one or more dynamic breakdown buckets were omitted under C-02/P5-D05 without revealing exact suppressed counts."
+                  },
+                  "window": {
+                    "$ref": "#/components/schemas/AdminTimeWindow"
+                  }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -2925,21 +2965,6 @@
                 "items": {
                   "$ref": "#/components/schemas/Lesson"
                 }
-              }
-            }
-          }
-        ]
-      },
-      "AdminQuizQuestionEnvelope": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/SuccessEnvelope"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "$ref": "#/components/schemas/AdminQuizQuestion"
               }
             }
           }
@@ -3099,21 +3124,6 @@
             "properties": {
               "data": {
                 "$ref": "#/components/schemas/LessonDetail"
-              }
-            }
-          }
-        ]
-      },
-      "QuizResultEnvelope": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/SuccessEnvelope"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "$ref": "#/components/schemas/QuizResult"
               }
             }
           }
@@ -4494,40 +4504,17 @@
         },
         "additionalProperties": false
       },
-      "QuizQuestionPublic": {
-        "type": "object",
-        "required": [
-          "id",
-          "question",
-          "options"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "question": {
-            "type": "string"
-          },
-          "options": {
-            "type": "array",
-            "minItems": 2,
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
       "LessonDetail": {
         "type": "object",
+        "description": "Published contextual financial guide details without quiz fields (P5-D02 Option A, P5-D04 Option A).",
         "required": [
           "id",
           "module_id",
           "title",
           "content",
           "sequence_number",
-          "quiz_questions"
+          "action_target",
+          "context_mappings"
         ],
         "properties": {
           "id": {
@@ -4548,10 +4535,13 @@
             "type": "integer",
             "minimum": 1
           },
-          "quiz_questions": {
+          "action_target": {
+            "$ref": "#/components/schemas/ActionTarget"
+          },
+          "context_mappings": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/QuizQuestionPublic"
+              "$ref": "#/components/schemas/GuidanceContextMapping"
             }
           }
         },
@@ -4563,7 +4553,8 @@
           "module_id",
           "title",
           "content",
-          "sequence_number"
+          "sequence_number",
+          "action_target"
         ],
         "properties": {
           "module_id": {
@@ -4579,6 +4570,15 @@
           "sequence_number": {
             "type": "integer",
             "minimum": 1
+          },
+          "action_target": {
+            "$ref": "#/components/schemas/ActionTarget"
+          },
+          "context_mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuidanceContextMappingWrite"
+            }
           }
         },
         "additionalProperties": false
@@ -4590,7 +4590,8 @@
           "module_id",
           "title",
           "content",
-          "sequence_number"
+          "sequence_number",
+          "action_target"
         ],
         "properties": {
           "id": {
@@ -4610,165 +4611,14 @@
           "sequence_number": {
             "type": "integer",
             "minimum": 1
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuizQuestionWrite": {
-        "type": "object",
-        "required": [
-          "question",
-          "options",
-          "correct_option",
-          "explanation"
-        ],
-        "properties": {
-          "question": {
-            "type": "string"
           },
-          "options": {
-            "type": "array",
-            "minItems": 2,
-            "items": {
-              "type": "string"
-            }
+          "action_target": {
+            "$ref": "#/components/schemas/ActionTarget"
           },
-          "correct_option": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "explanation": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "AdminQuizQuestion": {
-        "type": "object",
-        "required": [
-          "id",
-          "lesson_id",
-          "question",
-          "options",
-          "correct_option",
-          "explanation"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "lesson_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "question": {
-            "type": "string"
-          },
-          "options": {
-            "type": "array",
-            "minItems": 2,
-            "items": {
-              "type": "string"
-            }
-          },
-          "correct_option": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "explanation": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuizAnswer": {
-        "type": "object",
-        "required": [
-          "question_id",
-          "selected_option"
-        ],
-        "properties": {
-          "question_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "selected_option": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuizSubmission": {
-        "type": "object",
-        "required": [
-          "answers"
-        ],
-        "properties": {
-          "answers": {
-            "type": "array",
-            "minItems": 3,
-            "maxItems": 5,
-            "items": {
-              "$ref": "#/components/schemas/QuizAnswer"
-            }
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuizEvaluation": {
-        "type": "object",
-        "required": [
-          "question_id",
-          "is_correct",
-          "correct_option",
-          "explanation"
-        ],
-        "properties": {
-          "question_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "is_correct": {
-            "type": "boolean"
-          },
-          "correct_option": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "explanation": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QuizResult": {
-        "type": "object",
-        "required": [
-          "lesson_id",
-          "score",
-          "completed_at",
-          "evaluations"
-        ],
-        "properties": {
-          "lesson_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "score": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "completed_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "evaluations": {
+          "context_mappings": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/QuizEvaluation"
+              "$ref": "#/components/schemas/GuidanceContextMapping"
             }
           }
         },
@@ -4786,7 +4636,7 @@
             "format": "uuid"
           },
           "completion_status": {
-            "type": "string"
+            "$ref": "#/components/schemas/LearningCompletionStatus"
           },
           "completed_at": {
             "type": [
@@ -4800,17 +4650,44 @@
       },
       "AdminAggregate": {
         "type": "object",
-        "description": "Aggregate metrics only. Do not include individual financial records, balances, descriptions, or identifiable user-level data.",
+        "description": "Privacy-hardened aggregate metrics only (C-02 & P5-D05 Hybrid). Never includes individual financial records, balances, descriptions, or exact counts 1..4. Fixed named KPI cards with distinct users < 5 return suppressed=true, value=null, cohort_size=null, and suppression_reason='COHORT_BELOW_THRESHOLD' (or 'COMPLEMENTARY_SUPPRESSION' when suppressed to prevent parent-minus-visible subtraction). Dynamic top-N breakdowns omit buckets with < 5 distinct users and expose only coarse envelope meta.has_suppressed_buckets.",
+        "required": [
+          "metric",
+          "suppressed"
+        ],
         "properties": {
           "metric": {
             "type": "string"
           },
           "value": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "cohort_size": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 5
+          },
+          "suppressed": {
+            "type": "boolean"
+          },
+          "suppression_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "COHORT_BELOW_THRESHOLD",
+              "COMPLEMENTARY_SUPPRESSION",
+              null
+            ]
+          },
+          "window": {
+            "$ref": "#/components/schemas/AdminTimeWindow"
           }
         },
         "additionalProperties": false
@@ -4843,13 +4720,24 @@
       },
       "BehaviorRuleUpdate": {
         "type": "object",
+        "description": "Concurrency-safe behavior rule update payload (C-03 / approved P5-D06). Requires expected_version (HTTP 409 Conflict on mismatch) and at least one of parameters or is_active. Approved P5-D06 bounds enforced in PostgreSQL RPC and FastAPI: BUDGET_EXCEEDED.threshold in [1.00, 1.25] (is_active permanently true); HIGH_SPENDING_PACE.threshold_gap in [0.10, 0.45], minimum_elapsed_ratio in [0.15, 0.45], threshold_gap + minimum_elapsed_ratio <= 0.90; CATEGORY_SPENDING_SPIKE.increase_threshold in [0.15, 1.50], integer Rupiah min_previous_daily_average in [5000, 100000], integer min_current_spending_days in [2, 5]. Immutable fields (severity, window_days=7, min_confirmed_days=5), unknown keys, booleans, NaN/Infinity, and non-integer Rupiah values fail closed with HTTP 422.",
+        "required": [
+          "expected_version"
+        ],
         "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optimistic concurrency guard; must match current stored rule version or request fails with HTTP 409 Conflict (C-03)."
+          },
           "parameters": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "Allowlisted editable rule parameters validated against approved P5-D06 bounds and immutable-field locks."
           },
           "is_active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Activation toggle allowed for HIGH_SPENDING_PACE and CATEGORY_SPENDING_SPIKE; BUDGET_EXCEEDED must remain true."
           }
         },
         "additionalProperties": false
@@ -4892,6 +4780,193 @@
           }
         },
         "additionalProperties": false
+      },
+      "ActionTarget": {
+        "type": "string",
+        "enum": [
+          "BUDGETS",
+          "TRACKING",
+          "TRANSACTIONS",
+          "FORECAST",
+          "INSIGHTS",
+          "NONE"
+        ],
+        "description": "Allowlisted internal SAKUVA navigation target (P5-D04 Option A; arbitrary external URLs prohibited)."
+      },
+      "GuidanceContextType": {
+        "type": "string",
+        "enum": [
+          "BEHAVIOR_RULE",
+          "FORECAST_QUALITY"
+        ],
+        "description": "Allowlisted contextual trigger domain for guidance_context_mappings (P5-D04 Option A)."
+      },
+      "GuidanceContextMapping": {
+        "type": "object",
+        "required": [
+          "context_type",
+          "context_key"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "context_type": {
+            "$ref": "#/components/schemas/GuidanceContextType"
+          },
+          "context_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "GuidanceContextMappingWrite": {
+        "type": "object",
+        "required": [
+          "context_type",
+          "context_key"
+        ],
+        "properties": {
+          "context_type": {
+            "$ref": "#/components/schemas/GuidanceContextType"
+          },
+          "context_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "LearningCompletionStatus": {
+        "type": "string",
+        "enum": [
+          "read",
+          "completed"
+        ],
+        "description": "Strict MVP learning progress states (C-05). Only 'read' and 'completed' are permitted; 'applied' claims are strictly prohibited and progress measures content engagement separately from financial behavior outcomes."
+      },
+      "LearningProgressWrite": {
+        "type": "object",
+        "properties": {
+          "completion_status": {
+            "$ref": "#/components/schemas/LearningCompletionStatus",
+            "default": "completed"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContextualGuidanceMatch": {
+        "type": "object",
+        "required": [
+          "context_type",
+          "context_key",
+          "reason"
+        ],
+        "properties": {
+          "context_type": {
+            "$ref": "#/components/schemas/GuidanceContextType"
+          },
+          "context_key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Transparent server-side explanation of why this guide matched caller state."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContextualGuidanceItem": {
+        "type": "object",
+        "required": [
+          "lesson_id",
+          "module_id",
+          "title",
+          "summary",
+          "matched_context",
+          "action_target",
+          "completion_status"
+        ],
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "module_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "matched_context": {
+            "$ref": "#/components/schemas/ContextualGuidanceMatch"
+          },
+          "action_target": {
+            "$ref": "#/components/schemas/ActionTarget"
+          },
+          "completion_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningCompletionStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContextualGuidanceListEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ContextualGuidanceItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "BehaviorRuleListEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BehaviorRule"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "AdminTimeWindow": {
+        "type": "string",
+        "enum": [
+          "ALL_TIME",
+          "LAST_7_DAYS",
+          "LAST_30_DAYS"
+        ],
+        "description": "Coarse fixed Asia/Jakarta reporting window for admin aggregate analytics (C-02)."
       }
     }
   }

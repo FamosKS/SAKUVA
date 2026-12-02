@@ -13,7 +13,18 @@ const USER_PORTAL_NAV_ITEMS = [
   { href: "/transactions", label: "Transaksi" },
   { href: "/budgets", label: "Anggaran" },
   { href: "/tracking", label: "Tracking Harian" },
+  { href: "/insights", label: "Insight" },
+  { href: "/forecast", label: "Prediksi" },
+  { href: "/guidance", label: "Panduan" },
   { href: "/settings", label: "Pengaturan" },
+] as const;
+
+const ADMIN_PORTAL_NAV_ITEMS = [
+  { href: "/admin", label: "Beranda Admin" },
+  { href: "/admin/analytics", label: "Analitik Agregat" },
+  { href: "/admin/guidance", label: "CMS Panduan" },
+  { href: "/admin/rules", label: "Aturan Perilaku" },
+  { href: "/admin/audit", label: "Log Audit" },
 ] as const;
 
 export function AppShell({ role, children }: AppShellProps) {
@@ -45,7 +56,22 @@ export function AppShell({ role, children }: AppShellProps) {
                 </Link>
               ))}
             </nav>
-          ) : null}
+          ) : (
+            <nav
+              aria-label="Navigasi utama portal administrator"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {ADMIN_PORTAL_NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
         <form action={logout}>
           <button
