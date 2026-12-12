@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.behavior import (
@@ -18,13 +22,16 @@ from app.services.behavior import (
     update_caller_insight,
 )
 
-router = APIRouter(tags=["Insights"])
+router = APIRouter(
+    tags=["Insights"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.post("/intelligence/behavior/analyze", response_model=InsightListEnvelope)
 async def analyze_behavior(
     payload: BehaviorAnalysisRequest,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> InsightListEnvelope:
     insights = await analyze_caller_behavior(
@@ -42,7 +49,7 @@ async def analyze_behavior(
 async def list_insights(
     period_id: UUID | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> InsightListEnvelope:
     insights = await list_caller_insights(
@@ -64,7 +71,7 @@ async def list_insights(
 async def update_insight_status(
     insight_id: UUID,
     payload: InsightStatusUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> InsightEnvelope:
     insight = await update_caller_insight(

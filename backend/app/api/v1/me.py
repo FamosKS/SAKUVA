@@ -6,6 +6,7 @@ from app.api.deps import (
     get_principal,
     get_settings,
     get_verifier,
+    require_known_principal,
 )
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
@@ -21,13 +22,14 @@ __all__ = [
     "get_principal",
     "get_settings",
     "get_verifier",
+    "require_known_principal",
     "router",
 ]
 
 
 @router.get("/me", response_model=IdentityEnvelope)
 async def get_me(
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_known_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> IdentityEnvelope:
     profile = await get_profile(client, principal.user_id)

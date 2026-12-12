@@ -92,7 +92,7 @@ export default async function BudgetsPage({
     <main className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-sakuva-dark">
+          <h1 className="text-[1.875rem] font-bold leading-[1.2] tracking-tight text-foreground sm:text-[2.25rem]">
             Anggaran Periode &amp; Kategori
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -252,7 +252,9 @@ export default async function BudgetsPage({
 
               const utilizationPct = Math.round(status.utilization * 100);
               const barPct = Math.min(100, utilizationPct);
-              const exceeded = status.actual_expense > status.budget_amount;
+              const exceeded =
+                status.budget_amount > 0 &&
+                status.actual_expense >= status.budget_amount;
 
               return (
                 <div
@@ -336,6 +338,38 @@ export default async function BudgetsPage({
               );
             })
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            Simulasi Rencana &amp; Latihan Keputusan (Estimasi)
+          </CardTitle>
+          <CardDescription>
+            Uji dampak pembelian, pengurangan pengeluaran, atau kejadian tak
+            terduga tanpa mengubah transaksi atau anggaran aktualmu.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-3">
+          <Link
+            href={
+              defaultPeriodId
+                ? `/what-if?period_id=${encodeURIComponent(defaultPeriodId)}`
+                : "/what-if"
+            }
+            prefetch={false}
+            className="inline-flex min-h-11 items-center rounded-lg border border-sakuva-forest/30 bg-card px-4 py-2 text-sm font-semibold text-sakuva-forest no-underline transition-colors hover:bg-sakuva-mint/15"
+          >
+            Buka Simulasi What If?
+          </Link>
+          <Link
+            href="/scenario-lab"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-sakuva-dark no-underline transition-colors hover:bg-muted"
+          >
+            Buka Scenario Lab
+          </Link>
         </CardContent>
       </Card>
     </main>

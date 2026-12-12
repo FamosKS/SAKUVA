@@ -89,6 +89,7 @@ export type Category = {
   name: string;
   transaction_type: CategoryTransactionType;
   is_active: boolean;
+  is_system?: boolean;
 };
 
 export type CategoryCreate = {
@@ -416,6 +417,17 @@ export type ContextualGuidanceItem = {
 };
 
 export type LearningModuleListEnvelope = ApiSuccessEnvelope<LearningModule[]>;
+
+export type ModuleLesson = {
+  id: string;
+  module_id: string;
+  title: string;
+  sequence_number: number;
+  action_target: ActionTarget;
+  completion_status: LearningCompletionStatus | null;
+};
+
+export type ModuleLessonListEnvelope = ApiSuccessEnvelope<ModuleLesson[]>;
 export type LessonDetailEnvelope = ApiSuccessEnvelope<LessonDetail>;
 export type LearningProgressEnvelope = ApiSuccessEnvelope<LearningProgress>;
 export type LearningProgressListEnvelope = ApiSuccessEnvelope<
@@ -424,6 +436,94 @@ export type LearningProgressListEnvelope = ApiSuccessEnvelope<
 export type ContextualGuidanceListEnvelope = ApiSuccessEnvelope<
   ContextualGuidanceItem[]
 >;
+
+export type HealthCheckReadinessStatus =
+  | "UNKNOWN"
+  | "INSUFFICIENT"
+  | "LIMITED"
+  | "SUFFICIENT";
+
+export type HealthCheckIndicatorKey =
+  | "FINANCIAL_CONSISTENCY"
+  | "SPENDING_AWARENESS"
+  | "BUDGET_DISCIPLINE"
+  | "SAVING_HABIT"
+  | "EMERGENCY_READINESS";
+
+export type HealthCheckIndicatorStatus =
+  | "EVALUATED"
+  | "UNAVAILABLE"
+  | "INSUFFICIENT_DATA"
+  | "NOT_CONFIGURED"
+  | "UNAVAILABLE_NO_INCOME_BASELINE"
+  | "NO_EXPENSE_BASELINE";
+
+export type HealthCheckActionTarget =
+  | "TRACKING"
+  | "BUDGETS"
+  | "TRANSACTIONS"
+  | "FORECAST"
+  | "INSIGHTS"
+  | "GUIDANCE"
+  | "WHAT_IF"
+  | "SCENARIO_LAB"
+  | "NONE";
+
+export type HealthCheckRecommendationPriority = "HIGH" | "MEDIUM" | "LOW";
+
+export type HealthCheckScoreBand =
+  | "Kebiasaan Terjaga Baik"
+  | "Cukup Terarah"
+  | "Perlu Penyesuaian Ringan"
+  | "Fokus Membangun Dasar";
+
+export type HealthCheckIndicator = {
+  key: HealthCheckIndicatorKey;
+  title: string;
+  status: HealthCheckIndicatorStatus;
+  score: number | null;
+  effective_weight: number | null;
+  metric_value: number | null;
+  metric_unit: string;
+  metric_label: string;
+  explanation: string;
+  formula_basis: string;
+  limitations: string[];
+};
+
+export type HealthCheckRecommendation = {
+  key: string;
+  title: string;
+  description: string;
+  action_target: HealthCheckActionTarget;
+  priority: HealthCheckRecommendationPriority;
+};
+
+export type HealthCheckResult = {
+  algorithm_version: "HEALTH_CHECK_V1";
+  as_of_date: string;
+  period_id: string | null;
+  period_name: string | null;
+  evaluation_start_date: string | null;
+  evaluation_end_date: string | null;
+  readiness_status: HealthCheckReadinessStatus;
+  confirmed_days: number;
+  elapsed_days: number;
+  detail_confirmed_days: number;
+  summary_confirmed_days: number;
+  unconfirmed_days: number;
+  overall_score: number | null;
+  score_band: HealthCheckScoreBand | null;
+  score_suppressed: boolean;
+  has_limitation_banner: boolean;
+  suppression_reason: string | null;
+  summary_explanation: string;
+  indicators: HealthCheckIndicator[];
+  limitations: string[];
+  recommendations: HealthCheckRecommendation[];
+};
+
+export type HealthCheckEnvelope = ApiSuccessEnvelope<HealthCheckResult>;
 
 export type DashboardSummary = {
   period_id: string | null;
@@ -591,7 +691,8 @@ export function isCategory(value: unknown): value is Category {
     typeof value.name === "string" &&
     (value.transaction_type === "INCOME" ||
       value.transaction_type === "EXPENSE") &&
-    typeof value.is_active === "boolean"
+    typeof value.is_active === "boolean" &&
+    (value.is_system === undefined || typeof value.is_system === "boolean")
   );
 }
 
@@ -1107,4 +1208,177 @@ export function isContextualGuidanceListEnvelope(
   value: unknown,
 ): value is ContextualGuidanceListEnvelope {
   return isListEnvelope(value, isContextualGuidanceItem);
+}
+
+export function isModuleLesson(value: unknown): value is ModuleLesson {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.module_id === "string" &&
+    typeof value.title === "string" &&
+    isPositiveSafeInteger(value.sequence_number) &&
+    isActionTarget(value.action_target) &&
+    (value.completion_status === null ||
+      isLearningCompletionStatus(value.completion_status))
+  );
+}
+
+export function isModuleLessonListEnvelope(
+  value: unknown,
+): value is ModuleLessonListEnvelope {
+  return isListEnvelope(value, isModuleLesson);
+}
+
+const HEALTH_CHECK_READINESS_STATUSES: ReadonlySet<string> = new Set([
+  "UNKNOWN",
+  "INSUFFICIENT",
+  "LIMITED",
+  "SUFFICIENT",
+]);
+
+const HEALTH_CHECK_INDICATOR_KEYS: ReadonlySet<string> = new Set([
+  "FINANCIAL_CONSISTENCY",
+  "SPENDING_AWARENESS",
+  "BUDGET_DISCIPLINE",
+  "SAVING_HABIT",
+  "EMERGENCY_READINESS",
+]);
+
+const HEALTH_CHECK_INDICATOR_STATUSES: ReadonlySet<string> = new Set([
+  "EVALUATED",
+  "UNAVAILABLE",
+  "INSUFFICIENT_DATA",
+  "NOT_CONFIGURED",
+  "UNAVAILABLE_NO_INCOME_BASELINE",
+  "NO_EXPENSE_BASELINE",
+]);
+
+const HEALTH_CHECK_ACTION_TARGETS: ReadonlySet<string> = new Set([
+  "TRACKING",
+  "BUDGETS",
+  "TRANSACTIONS",
+  "FORECAST",
+  "INSIGHTS",
+  "GUIDANCE",
+  "WHAT_IF",
+  "SCENARIO_LAB",
+  "NONE",
+]);
+
+const HEALTH_CHECK_PRIORITIES: ReadonlySet<string> = new Set([
+  "HIGH",
+  "MEDIUM",
+  "LOW",
+]);
+
+const HEALTH_CHECK_SCORE_BANDS: ReadonlySet<string> = new Set([
+  "Kebiasaan Terjaga Baik",
+  "Cukup Terarah",
+  "Perlu Penyesuaian Ringan",
+  "Fokus Membangun Dasar",
+]);
+
+function isNullableScoreInt(value: unknown): value is number | null {
+  return (
+    value === null ||
+    (typeof value === "number" &&
+      Number.isSafeInteger(value) &&
+      value >= 0 &&
+      value <= 100)
+  );
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === "string")
+  );
+}
+
+export function isHealthCheckIndicator(
+  value: unknown,
+): value is HealthCheckIndicator {
+  return (
+    isRecord(value) &&
+    typeof value.key === "string" &&
+    HEALTH_CHECK_INDICATOR_KEYS.has(value.key) &&
+    typeof value.title === "string" &&
+    typeof value.status === "string" &&
+    HEALTH_CHECK_INDICATOR_STATUSES.has(value.status) &&
+    isNullableScoreInt(value.score) &&
+    isNullableFiniteNumber(value.effective_weight) &&
+    isNullableFiniteNumber(value.metric_value) &&
+    typeof value.metric_unit === "string" &&
+    typeof value.metric_label === "string" &&
+    typeof value.explanation === "string" &&
+    typeof value.formula_basis === "string" &&
+    isStringArray(value.limitations)
+  );
+}
+
+export function isHealthCheckRecommendation(
+  value: unknown,
+): value is HealthCheckRecommendation {
+  return (
+    isRecord(value) &&
+    typeof value.key === "string" &&
+    typeof value.title === "string" &&
+    typeof value.description === "string" &&
+    typeof value.action_target === "string" &&
+    HEALTH_CHECK_ACTION_TARGETS.has(value.action_target) &&
+    typeof value.priority === "string" &&
+    HEALTH_CHECK_PRIORITIES.has(value.priority)
+  );
+}
+
+export function isHealthCheckResult(
+  value: unknown,
+): value is HealthCheckResult {
+  if (
+    !isRecord(value) ||
+    value.algorithm_version !== "HEALTH_CHECK_V1" ||
+    typeof value.as_of_date !== "string" ||
+    !isNullableString(value.period_id) ||
+    !isNullableString(value.period_name) ||
+    !isNullableString(value.evaluation_start_date) ||
+    !isNullableString(value.evaluation_end_date) ||
+    typeof value.readiness_status !== "string" ||
+    !HEALTH_CHECK_READINESS_STATUSES.has(value.readiness_status) ||
+    !isNonNegativeSafeInteger(value.confirmed_days) ||
+    !isNonNegativeSafeInteger(value.elapsed_days) ||
+    !isNonNegativeSafeInteger(value.detail_confirmed_days) ||
+    !isNonNegativeSafeInteger(value.summary_confirmed_days) ||
+    !isNonNegativeSafeInteger(value.unconfirmed_days) ||
+    !isNullableScoreInt(value.overall_score) ||
+    (value.score_band !== null &&
+      (typeof value.score_band !== "string" ||
+        !HEALTH_CHECK_SCORE_BANDS.has(value.score_band))) ||
+    typeof value.score_suppressed !== "boolean" ||
+    typeof value.has_limitation_banner !== "boolean" ||
+    !isNullableString(value.suppression_reason) ||
+    typeof value.summary_explanation !== "string" ||
+    !Array.isArray(value.indicators) ||
+    !value.indicators.every(isHealthCheckIndicator) ||
+    !isStringArray(value.limitations) ||
+    !Array.isArray(value.recommendations) ||
+    !value.recommendations.every(isHealthCheckRecommendation)
+  ) {
+    return false;
+  }
+
+  const mustSuppress =
+    value.readiness_status === "UNKNOWN" ||
+    value.readiness_status === "INSUFFICIENT";
+  if (mustSuppress && !value.score_suppressed) {
+    return false;
+  }
+  if (value.score_suppressed) {
+    return value.overall_score === null && value.score_band === null;
+  }
+  return value.overall_score !== null && value.score_band !== null;
+}
+
+export function isHealthCheckEnvelope(
+  value: unknown,
+): value is HealthCheckEnvelope {
+  return isSuccessEnvelope(value, isHealthCheckResult);
 }

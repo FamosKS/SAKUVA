@@ -172,7 +172,7 @@ class ProfileAndConsentTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/v1/consents").json()["data"], [])
 
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/consents").json()["data"], [])
+        self.assertEqual(self.client.get("/api/v1/consents").status_code, 403)
 
     def test_p11_d08_fail_closed_consent_gate_and_under_18_policy(self) -> None:
         now = datetime(2026, 11, 23, 8, 0, tzinfo=timezone.utc)

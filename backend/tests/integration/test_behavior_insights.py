@@ -269,19 +269,19 @@ class BehaviorInsightsIntegrationTests(unittest.TestCase):
         # Admin denial on personal user insights & period
         self._as(ADMIN_USER, "admin")
         self.assertEqual(
-            self.client.get("/api/v1/intelligence/behavior/insights").json()["data"],
-            [],
+            self.client.get("/api/v1/intelligence/behavior/insights").status_code,
+            403,
         )
         admin_analyze = self.client.post(
             "/api/v1/intelligence/behavior/analyze",
             json={"period_id": period_a},
         )
-        self.assertEqual(admin_analyze.status_code, 404)
+        self.assertEqual(admin_analyze.status_code, 403)
         admin_patch = self.client.patch(
             f"/api/v1/intelligence/behavior/insights/{first_id}",
             json={"status": "DISMISSED"},
         )
-        self.assertEqual(admin_patch.status_code, 404)
+        self.assertEqual(admin_patch.status_code, 403)
 
     def test_error_envelopes_401_404_409_422(self) -> None:
         # 401 on fresh app without get_principal override (settings overridden for test env)

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   evaluateConsentGate,
   isUnder18AgeGroup,
+  isValidConsentRecordData,
   isValidIsoTimestamp,
 } from "../lib/portal/consent.ts";
 
@@ -181,4 +182,48 @@ test("CON-05: invalid record fields or truncated history fail closed", () => {
   assert.equal(isUnder18AgeGroup("under-18"), true);
   assert.equal(isUnder18AgeGroup("<18"), true);
   assert.equal(isUnder18AgeGroup("19-20"), false);
+});
+
+test("CON-06: policy_version must exactly match 1.0 after trimming and rejects outdated or malformed versions", () => {
+  const baseRecord = {
+    id: "ffffffff-ffff-4fff-8fff-fffffffffff1",
+    consent_type: "privacy_notice",
+    status: "accepted",
+    policy_version: "1.0",
+    recorded_at: "2026-11-24T01:00:00Z",
+  };
+
+  assert.equal(isValidConsentRecordData(baseRecord), true);
+  assert.equal(
+    isValidConsentRecordData({ ...baseRecord, policy_version: " 1.0 " }),
+    true,
+  );
+
+  const trimmedGate = evaluateConsentGate(ADULT_PROFILE, [
+    { ...baseRecord, policy_version: " 1.0 " },
+  ]);
+  assert.equal(trimmedGate.isSatisfied, true);
+  assert.equal(trimmedGate.hasAcceptedPrivacyNotice, true);
+
+  for (const invalidVersion of ["2.0", "", "   ", undefined, null, "1.0.0", "v1.0", "1"]) {
+    const candidate = { ...baseRecord, policy_version: invalidVersion };
+    assert.equal(isValidConsentRecordData(candidate), false);
+
+    const gate = evaluateConsentGate(ADULT_PROFILE, [candidate]);
+    assert.equal(gate.isSatisfied, false);
+    assert.equal(gate.failureReason, "invalid_data");
+  }
+
+  // Under-18 guardian_acknowledgement with outdated version fails closed even if privacy_notice is 1.0
+  const outdatedGuardianGate = evaluateConsentGate(UNDER_18_PROFILE, [
+    baseRecord,
+    {
+      ...baseRecord,
+      id: "ffffffff-ffff-4fff-8fff-fffffffffff2",
+      consent_type: "guardian_acknowledgement",
+      policy_version: "2.0",
+    },
+  ]);
+  assert.equal(outdatedGuardianGate.isSatisfied, false);
+  assert.equal(outdatedGuardianGate.failureReason, "invalid_data");
 });

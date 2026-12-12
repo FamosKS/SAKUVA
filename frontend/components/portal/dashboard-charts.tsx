@@ -1,11 +1,5 @@
+import { ExpenseTrendChart } from "@/components/portal/expense-trend-chart";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { formatRupiah } from "@/lib/format/rupiah";
 import type { CategoryExpenseTotal, TrendPoint } from "@/schemas/financial";
 
@@ -15,142 +9,101 @@ type DashboardChartsProps = {
 };
 
 export function DashboardCharts({ categories, trends }: DashboardChartsProps) {
-  const maxCategoryAmount = categories.reduce(
-    (max, item) => (item.total_amount > max ? item.total_amount : max),
+  const totalCategoryExpense = categories.reduce(
+    (sum, item) => sum + item.total_amount,
     0,
   );
-  const maxTrendAmount = trends.reduce(
-    (max, point) => (point.total_expense > max ? point.total_expense : max),
+  const maxCategory = categories.reduce(
+    (max, item) => Math.max(max, item.total_amount),
     0,
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>Pengeluaran per Kategori</CardTitle>
-            <Badge variant="secondary">Data aktual</Badge>
-          </div>
-          <CardDescription>
-            Ringkasan pengeluaran aktual yang sudah tercatat pada periode ini.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {categories.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada pengeluaran tercatat per kategori pada periode ini.
+    <div className="grid gap-5 lg:grid-cols-[1.35fr_0.95fr]">
+      <ExpenseTrendChart trends={trends} />
+
+      <section
+        aria-labelledby="category-breakdown-heading"
+        className="flex flex-col gap-5 rounded-2xl border border-border-strong/70 bg-card p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                id="category-breakdown-heading"
+                className="text-lg font-bold tracking-tight text-foreground sm:text-xl"
+              >
+                Pengeluaran per Kategori
+              </h2>
+              <Badge variant="secondary">Data aktual</Badge>
+            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Distribusi pengeluaran dari transaksi aktual yang tercatat.
             </p>
-          ) : (
-            <ul className="flex flex-col gap-3" aria-label="Pengeluaran per kategori">
-              {categories.map((item) => {
-                const widthPct =
-                  maxCategoryAmount > 0
-                    ? Math.max(
-                        4,
-                        Math.round(
-                          (item.total_amount / maxCategoryAmount) * 100,
-                        ),
-                      )
-                    : 0;
-                return (
-                  <li key={item.category_id} className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="font-medium text-foreground">
+          </div>
+        </div>
+
+        {categories.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border-strong bg-background px-5 py-8 text-center">
+            <p className="text-[15px] font-semibold text-foreground">
+              Belum ada rincian kategori pengeluaran.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tambahkan transaksi pengeluaran agar porsi tiap kategori terlihat
+              di sini.
+            </p>
+          </div>
+        ) : (
+          <ol className="m-0 flex list-none flex-col divide-y divide-border/80 p-0">
+            {categories.map((item, idx) => {
+              const barPct =
+                maxCategory > 0
+                  ? Math.max(4, Math.round((item.total_amount / maxCategory) * 100))
+                  : 0;
+              const sharePct =
+                totalCategoryExpense > 0
+                  ? Math.round((item.total_amount / totalCategoryExpense) * 100)
+                  : 0;
+              return (
+                <li
+                  key={item.category_id}
+                  className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0"
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="flex min-w-0 items-baseline gap-2">
+                      <span className="sakuva-number text-xs font-bold text-muted-foreground">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="truncate text-[15px] font-semibold text-foreground">
                         {item.category_name}
                       </span>
-                      <span className="font-semibold tabular-nums text-foreground">
-                        {formatRupiah(item.total_amount)}
-                      </span>
-                    </div>
-                    <div
-                      className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
-                      aria-hidden="true"
-                    >
-                      <div
-                        className="h-full rounded-full bg-sakuva-forest"
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>Tren Pengeluaran Harian</CardTitle>
-            <Badge variant="secondary">Data aktual</Badge>
-          </div>
-          <CardDescription>
-            Menampilkan hari yang sudah terkonfirmasi saja. Hari tanpa
-            konfirmasi tidak ditampilkan sebagai Rp0.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {trends.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada titik tren harian yang terkonfirmasi untuk periode ini.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <svg
-                role="img"
-                aria-label="Grafik batang tren pengeluaran harian aktual"
-                viewBox={`0 0 ${Math.max(trends.length * 40, 200)} 120`}
-                className="h-32 w-full rounded-lg bg-muted/40 p-2"
-              >
-                {trends.map((point, index) => {
-                  const barHeight =
-                    maxTrendAmount > 0
-                      ? Math.max(
-                          point.total_expense > 0 ? 8 : 2,
-                          Math.round(
-                            (point.total_expense / maxTrendAmount) * 90,
-                          ),
-                        )
-                      : 2;
-                  const x = index * 40 + 8;
-                  const y = 104 - barHeight;
-                  return (
-                    <g key={point.date}>
-                      <rect
-                        x={x}
-                        y={y}
-                        width={24}
-                        height={barHeight}
-                        rx={4}
-                        fill="#143D35"
-                      >
-                        <title>
-                          {point.date}: {formatRupiah(point.total_expense)}
-                        </title>
-                      </rect>
-                    </g>
-                  );
-                })}
-              </svg>
-              <ul className="grid gap-1.5 text-xs text-muted-foreground sm:grid-cols-2">
-                {trends.slice(-8).map((point) => (
-                  <li
-                    key={point.date}
-                    className="flex items-center justify-between rounded-md border border-border px-2.5 py-1.5"
-                  >
-                    <span>{point.date}</span>
-                    <span className="font-semibold tabular-nums text-foreground">
-                      {formatRupiah(point.total_expense)}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    <span className="sakuva-number shrink-0 text-right text-[15px] font-bold text-foreground">
+                      {formatRupiah(item.total_amount)}
+                      <span className="ml-1.5 text-xs font-medium text-muted-foreground">
+                        ({sharePct}%)
+                      </span>
+                    </span>
+                  </div>
+                  <div
+                    className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className={
+                        idx === 0
+                          ? "h-full rounded-full bg-primary"
+                          : "h-full rounded-full bg-primary/70"
+                      }
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

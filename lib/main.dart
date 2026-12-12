@@ -29,6 +29,8 @@ Future<void> main() async {
     final apiClient = SakuvaApiClient(
       config: apiConfig,
       tokenProvider: () => sessionController.validAccessToken,
+      tokenRefresher: sessionController.refreshSession,
+      onTerminalAuthFailure: sessionController.clearLocalSession,
     );
     final financialApi = SakuvaFinancialApi(apiClient);
     final consentController = ConsentGateController(financialApi);
@@ -40,14 +42,50 @@ Future<void> main() async {
         consentController: consentController,
       ),
     );
+  } on MissingSupabaseConfiguration catch (error) {
+    runApp(SakuvaBootstrapErrorApp(diagnosticCode: error.code));
+  } on MissingApiConfiguration catch (error) {
+    runApp(SakuvaBootstrapErrorApp(diagnosticCode: error.code));
   } catch (_) {
     runApp(
-      const MaterialApp(
-        title: 'SAKUVA',
-        home: Scaffold(
-          body: Center(
-            child: Text(
-              'Konfigurasi aplikasi tidak tersedia atau tidak valid.',
+      const SakuvaBootstrapErrorApp(diagnosticCode: 'APP_BOOTSTRAP_FAILED'),
+    );
+  }
+}
+
+class SakuvaBootstrapErrorApp extends StatelessWidget {
+  const SakuvaBootstrapErrorApp({required this.diagnosticCode, super.key});
+
+  final String diagnosticCode;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'SAKUVA',
+      home: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Text(
+                    'Konfigurasi aplikasi tidak tersedia atau tidak valid.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Kode diagnostik: $diagnosticCode',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Pastikan --dart-define (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, API_BASE_URL) diisi dan menggunakan HTTPS pada build release.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

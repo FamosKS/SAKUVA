@@ -184,8 +184,8 @@ class PeriodsEndpointTests(unittest.TestCase):
 
         # Admin cannot see User A's financial periods
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/periods").json()["data"], [])
-        self.assertEqual(self.client.get(f"/api/v1/periods/{nov_id}").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/periods").status_code, 403)
+        self.assertEqual(self.client.get(f"/api/v1/periods/{nov_id}").status_code, 403)
 
         # Owner deletes December period -> 204, second delete -> 404
         self._act_as(USER_A)

@@ -178,5 +178,5 @@ class FixtureReconciliationTests(unittest.TestCase):
 
         # Admin cannot view User 1 or User 2 financial data
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={PERIOD_1}").status_code, 404)
-        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={PERIOD_2}").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={PERIOD_1}").status_code, 403)
+        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={PERIOD_2}").status_code, 403)

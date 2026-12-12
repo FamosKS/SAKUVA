@@ -9,6 +9,13 @@ import jwt
 from fastapi import HTTPException, status
 
 from app.core.config import Settings
+from app.core.errors import UpstreamUnavailableError
+
+STUDENT_ROLE = "user"
+ADMIN_ROLE = "admin"
+ALLOWED_ROLES: frozenset[str] = frozenset({STUDENT_ROLE, ADMIN_ROLE})
+JWT_CLOCK_SKEW_LEEWAY_SECONDS = 30
+_JWKS_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
 
 
 @dataclass(frozen=True)
@@ -49,17 +56,33 @@ class JWTVerifier:
                 algorithms=list(self._settings.allowed_jwt_algorithms),
                 audience=self._settings.supabase_audience,
                 issuer=self._settings.supabase_issuer,
+                leeway=JWT_CLOCK_SKEW_LEEWAY_SECONDS,
                 options={"require": ["exp", "sub"]},
             )
             user_id = UUID(claims["sub"])
         except (jwt.PyJWTError, ValueError, TypeError, KeyError):
             raise self._unauthorized() from None
 
-        metadata = claims.get("app_metadata")
-        role = metadata.get("role") if isinstance(metadata, dict) else None
+        if "app_metadata" not in claims:
+            resolved_role = STUDENT_ROLE
+        else:
+            metadata = claims["app_metadata"]
+            if not isinstance(metadata, dict):
+                raise self._unauthorized()
+            if "role" not in metadata:
+                resolved_role = STUDENT_ROLE
+            else:
+                raw_role = metadata["role"]
+                if not isinstance(raw_role, str):
+                    raise self._unauthorized()
+                normalized_role = raw_role.strip().lower()
+                if not normalized_role:
+                    raise self._unauthorized()
+                resolved_role = normalized_role
+
         return Principal(
             user_id=user_id,
-            role=role if isinstance(role, str) and role else "user",
+            role=resolved_role,
             access_token=token,
         )
 
@@ -74,13 +97,15 @@ class JWTVerifier:
 
     async def _fetch_jwks(self) -> dict[str, dict[str, Any]]:
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(timeout=_JWKS_TIMEOUT) as client:
                 response = await client.get(self._settings.supabase_jwks_url)
                 response.raise_for_status()
                 keys = response.json()["keys"]
                 return {item["kid"]: item for item in keys if isinstance(item, dict)}
         except (httpx.HTTPError, KeyError, TypeError, ValueError):
-            raise self._unauthorized() from None
+            raise UpstreamUnavailableError(
+                "Authentication service temporarily unavailable"
+            ) from None
 
     @staticmethod
     def _compatible_key(algorithm: str, key_type: str | None) -> bool:

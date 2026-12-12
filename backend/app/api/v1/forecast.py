@@ -5,9 +5,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
-from app.core.errors import ForbiddenError
 from app.core.postgrest import PostgRESTClient
 from app.schemas.forecast import (
     ForecastEnvelope,
@@ -22,21 +25,18 @@ from app.services.forecast import (
     run_caller_forecast,
 )
 
-router = APIRouter(tags=["Forecasts"])
-
-
-def _require_non_admin(principal: Principal) -> None:
-    if principal.role.strip().lower() == "admin":
-        raise ForbiddenError("Admin accounts cannot access personal forecast endpoints")
+router = APIRouter(
+    tags=["Forecasts"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.post("/forecast/run", response_model=ForecastEnvelope)
 async def run_forecast(
     payload: ForecastRunRequest,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ForecastEnvelope:
-    _require_non_admin(principal)
     forecast = await run_caller_forecast(client, principal.user_id, payload)
     return ForecastEnvelope(
         message="Forecast calculated",
@@ -47,10 +47,9 @@ async def run_forecast(
 @router.get("/forecast/latest", response_model=ForecastEnvelope)
 async def get_latest_forecast(
     period_id: UUID | None = Query(default=None),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ForecastEnvelope:
-    _require_non_admin(principal)
     forecast = await get_caller_latest_forecast(
         client,
         principal.user_id,
@@ -68,10 +67,9 @@ async def list_forecast_history(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ForecastListEnvelope:
-    _require_non_admin(principal)
     forecasts = await list_caller_forecast_history(
         client,
         principal.user_id,
@@ -92,10 +90,9 @@ async def get_forecast_trends(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ForecastListEnvelope:
-    _require_non_admin(principal)
     forecasts = await list_caller_forecast_trends(
         client,
         principal.user_id,

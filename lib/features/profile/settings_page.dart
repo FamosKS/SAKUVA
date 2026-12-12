@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/sakuva_theme.dart';
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -279,88 +281,178 @@ class _SettingsPageState extends State<SettingsPage> {
     return ListenableBuilder(
       listenable: _activeController,
       builder: (context, _) {
+        final UserProfile? currentProfile = _activeController.profile;
+        final SakuvaSemanticColors semantic = SakuvaTheme.semanticOf(context);
+        final bool profileNeedsGuardian =
+            _activeController.requiresGuardianOnboarding ||
+            (isUnder18AgeGroup(_ageGroup) &&
+                !_activeController.hasAcceptedGuardianAcknowledgement);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Pengaturan',
-                      style: theme.textTheme.headlineSmall,
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Pengaturan',
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Ruang pribadimu di SAKUVA.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('settings_refresh_button'),
+                      tooltip: 'Muat ulang pengaturan',
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      onPressed: _activeController.refresh,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (currentProfile != null) ...<Widget>[
+                  Card(
+                    key: const Key('settings_profile_hero_card'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Container(
+                            width: 44,
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                              color: SakuvaTheme.secondary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              sakuvaInitials(currentProfile.displayName),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: SakuvaTheme.deepForest,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  (currentProfile.displayName
+                                              ?.trim()
+                                              .isNotEmpty ??
+                                          false)
+                                      ? currentProfile.displayName!.trim()
+                                      : 'Pengguna SAKUVA',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${currentProfile.educationLevel} • ${currentProfile.ageGroup} tahun',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                SakuvaStatusPill(
+                                  label: profileNeedsGuardian
+                                      ? 'Perlu persetujuan wali'
+                                      : 'Profil terverifikasi',
+                                  backgroundColor: profileNeedsGuardian
+                                      ? semantic.warningSoft
+                                      : semantic.successSoft,
+                                  foregroundColor: profileNeedsGuardian
+                                      ? semantic.warningSoftForeground
+                                      : semantic.successSoftForeground,
+                                  icon: profileNeedsGuardian
+                                      ? Icons.shield_outlined
+                                      : Icons.check_circle_outline,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  IconButton(
-                    key: const Key('settings_refresh_button'),
-                    tooltip: 'Muat ulang pengaturan',
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    onPressed: _activeController.refresh,
-                    icon: const Icon(Icons.refresh),
-                  ),
+                  const SizedBox(height: 8),
                 ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Kelola profil akun, periode keuangan, serta kategori pemasukan dan pengeluaran Anda.',
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              if (_activeController.mutationErrorMessage != null) ...<Widget>[
-                _SettingsBanner(
-                  key: const Key('settings_mutation_error_banner'),
-                  message: _activeController.mutationErrorMessage!,
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                ),
-                const SizedBox(height: 12),
+                if (_activeController.mutationErrorMessage != null) ...<Widget>[
+                  _SettingsBanner(
+                    key: const Key('settings_mutation_error_banner'),
+                    message: _activeController.mutationErrorMessage!,
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.mutationSuccessMessage !=
+                    null) ...<Widget>[
+                  _SettingsBanner(
+                    key: const Key('settings_mutation_success_banner'),
+                    message: _activeController.mutationSuccessMessage!,
+                    backgroundColor: colorScheme.secondaryContainer,
+                    foregroundColor: colorScheme.onSecondaryContainer,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.needsConsentRefresh &&
+                    _activeController.refreshWarningMessage !=
+                        null) ...<Widget>[
+                  _SettingsActionBanner(
+                    key: const Key('settings_consent_refresh_warning_banner'),
+                    message: _activeController.refreshWarningMessage!,
+                    actionLabel: 'Coba Lagi',
+                    actionKey: const Key('settings_retry_consent_button'),
+                    backgroundColor: colorScheme.tertiaryContainer,
+                    foregroundColor: colorScheme.onTertiaryContainer,
+                    onAction:
+                        _activeController.isSubmitting ||
+                            _activeController.isRetryingConsentRefresh
+                        ? null
+                        : _activeController.retryConsentRefresh,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.hasTruncatedData) ...<Widget>[
+                  _SettingsBanner(
+                    key: const Key('settings_truncation_banner'),
+                    message: 'Sebagian daftar dibatasi pada 1.000 data terbaru. Beberapa data lama mungkin tidak ditampilkan.',
+                    backgroundColor: colorScheme.tertiaryContainer,
+                    foregroundColor: colorScheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                _buildProfileSection(context),
+                const SizedBox(height: 16),
+                _buildPeriodsSection(context),
+                const SizedBox(height: 16),
+                _buildCategoriesSection(context),
               ],
-              if (_activeController.mutationSuccessMessage != null) ...<Widget>[
-                _SettingsBanner(
-                  key: const Key('settings_mutation_success_banner'),
-                  message: _activeController.mutationSuccessMessage!,
-                  backgroundColor: colorScheme.secondaryContainer,
-                  foregroundColor: colorScheme.onSecondaryContainer,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.needsConsentRefresh &&
-                  _activeController.refreshWarningMessage != null) ...<Widget>[
-                _SettingsActionBanner(
-                  key: const Key('settings_consent_refresh_warning_banner'),
-                  message: _activeController.refreshWarningMessage!,
-                  actionLabel: 'Coba Lagi',
-                  actionKey: const Key('settings_retry_consent_button'),
-                  backgroundColor: colorScheme.tertiaryContainer,
-                  foregroundColor: colorScheme.onTertiaryContainer,
-                  onAction:
-                      _activeController.isSubmitting ||
-                          _activeController.isRetryingConsentRefresh
-                      ? null
-                      : _activeController.retryConsentRefresh,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.hasTruncatedData) ...<Widget>[
-                _SettingsBanner(
-                  key: const Key('settings_truncation_banner'),
-                  message: 'Sebagian daftar dibatasi pada 1.000 data terbaru. Beberapa data lama mungkin tidak ditampilkan.',
-                  backgroundColor: colorScheme.tertiaryContainer,
-                  foregroundColor: colorScheme.onTertiaryContainer,
-                ),
-                const SizedBox(height: 12),
-              ],
-              _buildProfileSection(context),
-              const SizedBox(height: 16),
-              _buildPeriodsSection(context),
-              const SizedBox(height: 16),
-              _buildCategoriesSection(context),
-            ],
+            ),
           ),
         );
       },

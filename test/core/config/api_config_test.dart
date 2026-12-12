@@ -196,5 +196,64 @@ void main() {
         );
       }
     });
+
+    test('emits non-secret diagnostic codes without exposing URLs', () {
+      expect(
+        () => ApiConfig.validate(baseUrl: ''),
+        throwsA(
+          isA<MissingApiConfiguration>()
+              .having((e) => e.code, 'code', 'API_DEFINE_MISSING')
+              .having(
+                (e) => e.toString(),
+                'toString',
+                'MissingApiConfiguration(API_DEFINE_MISSING)',
+              ),
+        ),
+      );
+
+      expect(
+        () => ApiConfig.validate(
+          baseUrl: 'http://127.0.0.1:8000',
+          environment: 'development',
+          allowLocalLoopbackHttp: true,
+          isReleaseBuildOverride: true,
+        ),
+        throwsA(
+          isA<MissingApiConfiguration>()
+              .having((e) => e.code, 'code', 'API_RELEASE_LOOPBACK_FORBIDDEN')
+              .having(
+                (e) => e.toString(),
+                'toString',
+                isNot(contains('127.0.0.1')),
+              ),
+        ),
+      );
+
+      expect(
+        () => ApiConfig.validate(
+          baseUrl: 'http://127.0.0.1:8000',
+          isReleaseBuildOverride: true,
+        ),
+        throwsA(
+          isA<MissingApiConfiguration>().having(
+            (e) => e.code,
+            'code',
+            'API_HTTPS_REQUIRED',
+          ),
+        ),
+      );
+
+      expect(
+        () => ApiConfig.validate(
+          baseUrl: 'https://api.sakuva.id?token=leak',
+          isReleaseBuildOverride: true,
+        ),
+        throwsA(
+          isA<MissingApiConfiguration>()
+              .having((e) => e.code, 'code', 'API_URL_INVALID')
+              .having((e) => e.toString(), 'toString', isNot(contains('leak'))),
+        ),
+      );
+    });
   });
 }

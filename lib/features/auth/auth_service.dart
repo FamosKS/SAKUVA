@@ -13,3 +13,11 @@ abstract interface class AuthService {
 
   Future<void> signOut();
 }
+
+/// Optional capability implemented by session-backed auth services (such as
+/// Supabase) to support coordinated token refresh and explicit sign-out scope.
+abstract interface class SessionRefreshCapability implements AuthService {
+  Future<SessionRefreshResult> refreshSession();
+
+  Future<void> signOutWithScope(AuthSignOutScope scope);
+}

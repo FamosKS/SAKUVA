@@ -17,6 +17,7 @@ from app.repositories.learning import (
     list_context_mappings,
     list_published_learning_modules,
     list_published_lessons,
+    list_published_module_lessons,
     upsert_caller_lesson_progress,
 )
 from app.repositories.periods import get_period, list_periods
@@ -27,6 +28,7 @@ from app.schemas.learning import (
     LearningProgress,
     LearningProgressWrite,
     LessonDetail,
+    ModuleLessonItem,
 )
 from app.schemas.pagination import PaginationParams
 from app.services.guidance_matcher import (
@@ -41,6 +43,33 @@ async def list_learning_modules_for_caller(
     pagination: PaginationParams,
 ) -> list[LearningModule]:
     return await list_published_learning_modules(client, pagination)
+
+
+async def list_module_lessons_for_caller(
+    client: PostgRESTClient,
+    user_id: UUID,
+    module_id: UUID,
+) -> list[ModuleLessonItem]:
+    lessons = await list_published_module_lessons(client, module_id)
+    progress_rows = await list_caller_learning_progress(
+        client,
+        user_id,
+        pagination=None,
+    )
+    progress_by_lesson: dict[UUID, LearningCompletionStatus] = {
+        item.lesson_id: item.completion_status for item in progress_rows
+    }
+    return [
+        ModuleLessonItem(
+            id=lesson.id,
+            module_id=lesson.module_id,
+            title=lesson.title,
+            sequence_number=lesson.sequence_number,
+            action_target=lesson.action_target,  # type: ignore[arg-type]
+            completion_status=progress_by_lesson.get(lesson.id),
+        )
+        for lesson in lessons
+    ]
 
 
 async def get_lesson_detail_for_caller(

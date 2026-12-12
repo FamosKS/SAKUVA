@@ -12,6 +12,7 @@ import { AdminAnalyticsWorkspace } from "../components/admin/admin-analytics-wor
 import { AdminAuditViewer } from "../components/admin/admin-audit-viewer.tsx";
 import { AdminGuidanceWorkspace } from "../components/admin/admin-guidance-workspace.tsx";
 import { AdminRulesViewer } from "../components/admin/admin-rules-viewer.tsx";
+import { AppShell } from "../components/app-shell.tsx";
 
 const unwrap = (mod) => (typeof mod === "function" ? mod : mod.default);
 const AdminAnalyticsLoading = unwrap(AdminAnalyticsLoadingModule);
@@ -386,4 +387,90 @@ test("AdminAnalyticsWorkspace renders suppressed/complementary states, window li
   // Read-only analytics workspace: strictly zero mutation forms and zero quiz metrics
   assert.equal(view.container.querySelectorAll("form").length, 0);
   assert.equal(view.queryByText(/nilai kuis|skor kuis/i), null);
+});
+
+function collectElementsByProp(node, predicate, out = []) {
+  if (!node || typeof node !== "object") {
+    return out;
+  }
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectElementsByProp(child, predicate, out);
+    }
+    return out;
+  }
+  if (React.isValidElement(node)) {
+    if (predicate(node)) {
+      out.push(node);
+    }
+    if (node.props && "children" in node.props) {
+      collectElementsByProp(node.props.children, predicate, out);
+    }
+  }
+  return out;
+}
+
+test("AppShell disables prefetch on admin analytics navigation link while preserving all nav items", () => {
+  const adminTree = AppShell({ role: "admin", children: null });
+  const adminNav = collectElementsByProp(
+    adminTree,
+    (el) => el.type === "nav" && el.props["aria-label"] === "Navigasi utama portal administrator",
+  );
+  assert.equal(adminNav.length, 1);
+
+  const adminLinks = collectElementsByProp(
+    adminNav[0],
+    (el) => typeof el.props?.href === "string",
+  );
+  assert.deepEqual(
+    adminLinks.map((el) => el.props.href),
+    ["/admin", "/admin/analytics", "/admin/guidance", "/admin/rules", "/admin/audit"],
+  );
+
+  const analyticsLink = adminLinks.find((el) => el.props.href === "/admin/analytics");
+  assert.ok(analyticsLink);
+  assert.equal(analyticsLink.props.prefetch, false);
+
+  const userTree = AppShell({ role: "user", children: null });
+  const userNav = collectElementsByProp(
+    userTree,
+    (el) => el.type === "nav" && el.props["aria-label"] === "Navigasi utama portal pengguna",
+  );
+  assert.equal(userNav.length, 1);
+  const userLinks = collectElementsByProp(
+    userNav[0],
+    (el) => typeof el.props?.href === "string",
+  );
+  assert.deepEqual(
+    userLinks.map((el) => el.props.href),
+    [
+      "/dashboard",
+      "/transactions",
+      "/budgets",
+      "/tracking",
+      "/insights",
+      "/health-check",
+      "/forecast",
+      "/what-if",
+      "/scenario-lab",
+      "/guidance",
+      "/settings",
+    ],
+  );
+});
+
+test("AdminAuditViewer empty state references both CMS Panduan and Aturan Perilaku", () => {
+  const view = render(
+    React.createElement(AdminAuditViewer, {
+      logs: [],
+      page: 1,
+      pageSize: 20,
+      hasNextPage: false,
+      loadError: null,
+    }),
+  );
+
+  assert.ok(view.getByText(/Belum ada catatan audit pada halaman ini/i));
+  assert.ok(view.getByText(/CMS Panduan/i));
+  assert.ok(view.getByText(/Aturan Perilaku/i));
 });

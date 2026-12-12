@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Clock,
   EyeOff,
+  HeartPulse,
   RefreshCw,
   Sparkles,
 } from "lucide-react";
@@ -90,20 +92,20 @@ export function InsightsWorkspace({
           <p className="text-sm leading-relaxed text-muted-foreground">
             Pahami pola pengeluaranmu secara objektif dan transparan. Setiap
             insight menampilkan angka metrik, ambang aturan, serta periode
-            berlaku sebagai bahan refleksi — bukan nasihat keuangan profesional.
+            berlaku sebagai bahan refleksi, bukan nasihat keuangan profesional.
           </p>
         </div>
 
         {periods.length > 0 && selectedPeriod ? (
           <div className="flex flex-wrap items-end gap-3">
             <form method="get" className="flex flex-wrap items-end gap-2">
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <Label htmlFor="insights-period-select">Periode</Label>
                 <Select
                   id="insights-period-select"
                   name="period_id"
                   defaultValue={selectedPeriod.id}
-                  className="min-w-52"
+                  className="min-w-52 max-w-full"
                 >
                   {periods.map((period) => (
                     <option key={period.id} value={period.id}>
@@ -370,6 +372,35 @@ export function InsightsWorkspace({
             heading="Panduan Kontekstual dari Ritme Saku"
             emptyPrompt="Jelajahi panduan praktis di Panduan Saku untuk menjaga ritme pengeluaran dan menyusun prioritas anggaran."
           />
+
+          <section
+            aria-label="Cek Kesehatan Keuangan dari Ritme Saku"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sakuva-forest/25 bg-card p-4"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <HeartPulse
+                className="mt-0.5 h-5 w-5 shrink-0 text-sakuva-forest"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-sakuva-dark">
+                  Cek Kesehatan Keuangan (HEALTH_CHECK_V1)
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Lihat ringkasan kesiapan data dan lima indikator kebiasaan
+                  keuanganmu untuk periode {selectedPeriod.name}.
+                </p>
+              </div>
+            </div>
+            <Link
+              href={`/health-check?period_id=${encodeURIComponent(selectedPeriod.id)}`}
+              prefetch={false}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-sakuva-forest/30 bg-card px-3.5 py-2 text-xs font-semibold text-sakuva-forest no-underline transition-colors hover:bg-sakuva-mint/15"
+            >
+              Buka Kesehatan Keuangan
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </section>
 
           {historyInsights.length > 0 ? (
             <section

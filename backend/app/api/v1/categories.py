@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.categories import (
@@ -19,13 +23,16 @@ from app.services.categories import (
     update_caller_category,
 )
 
-router = APIRouter(tags=["Periods and categories"])
+router = APIRouter(
+    tags=["Periods and categories"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/categories", response_model=CategoryListEnvelope)
 async def list_categories(
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> CategoryListEnvelope:
     categories = await list_caller_categories(client, principal.user_id, pagination)
@@ -42,7 +49,7 @@ async def list_categories(
 )
 async def create_category(
     payload: CategoryCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> CategoryEnvelope:
     category = await create_caller_category(client, principal.user_id, payload)
@@ -56,7 +63,7 @@ async def create_category(
 async def update_category(
     category_id: UUID,
     payload: CategoryUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> CategoryEnvelope:
     category = await update_caller_category(client, principal.user_id, category_id, payload)
@@ -73,7 +80,7 @@ async def update_category(
 )
 async def delete_category(
     category_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await deactivate_caller_category(client, principal.user_id, category_id)

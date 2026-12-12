@@ -3,7 +3,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.pagination import PaginationParams
@@ -22,7 +26,10 @@ from app.services.transactions import (
     update_caller_expense,
 )
 
-router = APIRouter(tags=["Transactions"])
+router = APIRouter(
+    tags=["Transactions"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/expenses", response_model=ExpenseListEnvelope)
@@ -31,7 +38,7 @@ async def list_expenses(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ExpenseListEnvelope:
     expenses = await list_caller_expenses(
@@ -55,7 +62,7 @@ async def list_expenses(
 )
 async def create_expense(
     payload: ExpenseCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ExpenseCreatedEnvelope:
     created = await create_caller_expense(client, principal.user_id, payload)
@@ -68,7 +75,7 @@ async def create_expense(
 @router.get("/expenses/{expense_id}", response_model=ExpenseEnvelope)
 async def get_expense(
     expense_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ExpenseEnvelope:
     expense = await get_caller_expense(client, principal.user_id, expense_id)
@@ -82,7 +89,7 @@ async def get_expense(
 async def update_expense(
     expense_id: UUID,
     payload: TransactionUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> ExpenseEnvelope:
     expense = await update_caller_expense(client, principal.user_id, expense_id, payload)
@@ -99,7 +106,7 @@ async def update_expense(
 )
 async def delete_expense(
     expense_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await delete_caller_expense(client, principal.user_id, expense_id)

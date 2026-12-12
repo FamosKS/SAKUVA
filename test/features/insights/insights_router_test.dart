@@ -197,13 +197,7 @@ void main() {
         navBefore.destinations
             .map((d) => (d as NavigationDestination).label)
             .toList(),
-        <String>[
-          'Dashboard',
-          'Transaksi',
-          'Anggaran',
-          'Tracking',
-          'Pengaturan',
-        ],
+        <String>['Beranda', 'Transaksi', 'Anggaran', 'Insight', 'Profil'],
       );
 
       // Tap Dashboard CTA to navigate to /app/insights.
@@ -217,11 +211,12 @@ void main() {
       expect(find.byType(InsightsPage), findsOneWidget);
       expect(find.text('Ritme Saku'), findsOneWidget);
 
-      // Verify exact 5 bottom navigation tabs remain unchanged on /app/insights.
+      // Verify exact 5 bottom navigation tabs remain unchanged and Insight (index 3) is active.
       final NavigationBar navAfter = tester.widget<NavigationBar>(
         find.byType(NavigationBar),
       );
       expect(navAfter.destinations.length, 5);
+      expect(navAfter.selectedIndex, 3);
     },
   );
 }

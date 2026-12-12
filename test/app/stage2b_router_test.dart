@@ -15,6 +15,7 @@ import 'package:sakuva/features/auth/session_controller.dart';
 import 'package:sakuva/features/budgets/budgets_page.dart';
 import 'package:sakuva/features/dashboard/dashboard_page.dart';
 import 'package:sakuva/features/financial/data/sakuva_financial_api.dart';
+import 'package:sakuva/features/insights/insights_page.dart';
 import 'package:sakuva/features/profile/consent_gate.dart';
 import 'package:sakuva/features/profile/onboarding_page.dart';
 import 'package:sakuva/features/profile/settings_page.dart';
@@ -181,7 +182,7 @@ int _selectedNavIndex(WidgetTester tester) {
 void main() {
   group('Stage 2B-4 production router integration', () {
     testWidgets(
-      'Test 1: NavigationBar visits Budgets, Tracking, and Settings and remounts a fresh DashboardPage on return',
+      'Test 1: NavigationBar exposes exact 5 labels (Beranda, Transaksi, Anggaran, Insight, Profil), visits Budgets, Insight, and Profil, and remounts a fresh DashboardPage on return',
       (tester) async {
         var dashboardSummaryCalls = 0;
 
@@ -227,7 +228,8 @@ void main() {
             );
           }
           if (path == '/api/v1/dashboard/categories' ||
-              path == '/api/v1/dashboard/trends') {
+              path == '/api/v1/dashboard/trends' ||
+              path == '/api/v1/intelligence/behavior/insights') {
             return _okResponse(const <Object?>[]);
           }
           return _errorResponse(
@@ -263,22 +265,45 @@ void main() {
         );
         final originalDashboardState = tester.state(find.byType(DashboardPage));
 
-        // Navigate across all three Stage 2B tabs.
+        // Verify exact 5 bottom navigation labels per approved Design System decision.
+        final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+        expect(
+          navBar.destinations
+              .map((d) => (d as NavigationDestination).label)
+              .toList(),
+          <String>['Beranda', 'Transaksi', 'Anggaran', 'Insight', 'Profil'],
+        );
+        expect(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Dashboard'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('Pengaturan'),
+          ),
+          findsNothing,
+        );
+
+        // Navigate across tabs.
         await _tapNavTab(tester, 'Anggaran');
         expect(find.byType(BudgetsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 2);
 
-        await _tapNavTab(tester, 'Tracking');
-        expect(find.byType(TrackingPage), findsOneWidget);
+        await _tapNavTab(tester, 'Insight');
+        expect(find.byType(InsightsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 3);
 
-        await _tapNavTab(tester, 'Pengaturan');
+        await _tapNavTab(tester, 'Profil');
         expect(find.byType(SettingsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 4);
         expect(dashboardSummaryCalls, 1);
 
-        // Return to Dashboard -> fresh State + 2nd summary request + updated KPI.
-        await _tapNavTab(tester, 'Dashboard');
+        // Return to Beranda -> fresh State + 2nd summary request + updated KPI.
+        await _tapNavTab(tester, 'Beranda');
         expect(find.byType(DashboardPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 0);
         expect(dashboardSummaryCalls, 2);
@@ -372,7 +397,7 @@ void main() {
         stream.add(const SdkAuthEvent.initialSession(hasSession: true));
         await tester.pumpAndSettle();
 
-        await _tapNavTab(tester, 'Pengaturan');
+        await _tapNavTab(tester, 'Profil');
         expect(find.byType(SettingsPage), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('settings_age_group_dropdown')));
@@ -520,7 +545,7 @@ void main() {
 
         // Phase 2: SettingsPage opened (1, 0, 0, 0).
         phase = _ConsentRefreshPhase.settingsIdle;
-        await _tapNavTab(tester, 'Pengaturan');
+        await _tapNavTab(tester, 'Profil');
         expect(find.byType(SettingsPage), findsOneWidget);
         expect(bootstrapConsentGets, 1);
         expect(postPutConsentGets, 0);
@@ -656,7 +681,7 @@ void main() {
             stream.add(const SdkAuthEvent.initialSession(hasSession: true));
             await tester.pumpAndSettle();
 
-            await _tapNavTab(tester, 'Pengaturan');
+            await _tapNavTab(tester, 'Profil');
             final saveButton = find.byKey(
               const Key('settings_save_profile_button'),
             );
@@ -783,7 +808,7 @@ void main() {
             stream.add(const SdkAuthEvent.initialSession(hasSession: true));
             await tester.pumpAndSettle();
 
-            await _tapNavTab(tester, 'Pengaturan');
+            await _tapNavTab(tester, 'Profil');
             final saveButton = find.byKey(
               const Key('settings_save_profile_button'),
             );
@@ -896,7 +921,7 @@ void main() {
         stream.add(const SdkAuthEvent.initialSession(hasSession: true));
         await tester.pumpAndSettle();
 
-        await _tapNavTab(tester, 'Pengaturan');
+        await _tapNavTab(tester, 'Profil');
         await tester.enterText(
           find.byKey(const Key('settings_display_name_input')),
           'Alya Selesai',
@@ -960,15 +985,15 @@ void main() {
               findsOneWidget,
             );
 
-            await _tapNavTab(tester, 'Tracking');
-            expect(find.byType(TrackingPage), findsNothing);
-            expect(find.text('Tracking Harian'), findsOneWidget);
+            await _tapNavTab(tester, 'Insight');
+            expect(find.byType(InsightsPage), findsNothing);
+            expect(find.text('Ritme Saku'), findsOneWidget);
             expect(
-              find.text('Check-in harian dan ringkasan pengeluaran.'),
+              find.text('Wawasan pola pengeluaran berbasis aturan.'),
               findsOneWidget,
             );
 
-            await _tapNavTab(tester, 'Pengaturan');
+            await _tapNavTab(tester, 'Profil');
             expect(find.byType(SettingsPage), findsNothing);
             expect(
               find.text('Profil, periode keuangan, dan kategori.'),
@@ -992,7 +1017,8 @@ void main() {
                 path == '/api/v1/categories' ||
                 path == '/api/v1/budgets' ||
                 path == '/api/v1/dashboard/categories' ||
-                path == '/api/v1/dashboard/trends') {
+                path == '/api/v1/dashboard/trends' ||
+                path == '/api/v1/intelligence/behavior/insights') {
               return _okResponse(const <Object?>[]);
             }
             if (path == '/api/v1/dashboard/summary') {
@@ -1021,10 +1047,10 @@ void main() {
             await _tapNavTab(tester, 'Anggaran');
             expect(find.byType(BudgetsPage), findsOneWidget);
 
-            await _tapNavTab(tester, 'Tracking');
-            expect(find.byType(TrackingPage), findsOneWidget);
+            await _tapNavTab(tester, 'Insight');
+            expect(find.byType(InsightsPage), findsOneWidget);
 
-            await _tapNavTab(tester, 'Pengaturan');
+            await _tapNavTab(tester, 'Profil');
             expect(find.byType(SettingsPage), findsNothing);
             expect(
               find.text('Profil, periode keuangan, dan kategori.'),
@@ -1112,8 +1138,12 @@ void main() {
         expect(find.byType(SettingsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 4);
 
-        // TrackingPage uncovered-date CTA -> /app/settings.
-        await _tapNavTab(tester, 'Tracking');
+        // TrackingPage remains reachable from Beranda CTA and routes to /app/settings.
+        await _tapNavTab(tester, 'Beranda');
+        final trackingCta = find.byKey(const Key('dashboard_tracking_cta'));
+        await tester.ensureVisible(trackingCta);
+        await tester.tap(trackingCta);
+        await tester.pumpAndSettle();
         expect(find.byType(TrackingPage), findsOneWidget);
         final trackingToSettings = find.byKey(
           const Key('tracking_go_settings_button'),

@@ -54,8 +54,13 @@ class CategoriesEndpointTests(unittest.TestCase):
         items = resp.json()["data"]
         self.assertEqual(len(items), 8)
         for item in items:
-            self.assertEqual(set(item), {"id", "name", "transaction_type", "is_active"})
+            self.assertEqual(
+                set(item),
+                {"id", "name", "transaction_type", "is_active", "is_system"},
+            )
+            self.assertNotIn("user_id", item)
             self.assertTrue(item["is_active"])
+            self.assertTrue(item["is_system"])
 
     def test_create_update_and_soft_deactivate_owned_category(self) -> None:
         # Invalid transaction_type / blank name -> 422
@@ -75,9 +80,16 @@ class CategoriesEndpointTests(unittest.TestCase):
         cat_id = created.json()["data"]["id"]
         self.assertEqual(created.json()["data"]["name"], "Kopi Kampus")
         self.assertTrue(created.json()["data"]["is_active"])
+        self.assertFalse(created.json()["data"]["is_system"])
+        self.assertNotIn("user_id", created.json()["data"])
 
-        # Visible to User A (9 active categories), NOT visible to User B (8 active)
-        self.assertEqual(len(self.client.get("/api/v1/categories").json()["data"]), 9)
+        # Visible to User A (9 active categories: 8 system + 1 user-owned), NOT visible to User B (8 active)
+        user_a_categories = self.client.get("/api/v1/categories").json()["data"]
+        self.assertEqual(len(user_a_categories), 9)
+        owned_entry = next(item for item in user_a_categories if item["id"] == cat_id)
+        self.assertFalse(owned_entry["is_system"])
+        system_entries = [item for item in user_a_categories if item["id"] != cat_id]
+        self.assertTrue(all(item["is_system"] is True for item in system_entries))
         self._act_as(USER_B)
         self.assertEqual(len(self.client.get("/api/v1/categories").json()["data"]), 8)
 
@@ -96,6 +108,7 @@ class CategoriesEndpointTests(unittest.TestCase):
         )
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.json()["data"]["name"], "Ngopi Santai")
+        self.assertFalse(updated.json()["data"]["is_system"])
 
         # Owner soft-deactivates category -> 204, row remains in DB with is_active=False
         deactivated = self.client.delete(f"/api/v1/categories/{cat_id}")

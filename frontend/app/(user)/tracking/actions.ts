@@ -12,7 +12,7 @@ import { getServerActionContext } from "@/lib/portal/server";
 
 function revalidateTrackingViews() {
   revalidatePath("/tracking");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 function redirectWithFeedback(

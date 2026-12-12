@@ -210,6 +210,7 @@ class ExpensesEndpointTests(unittest.TestCase):
                 "name": "Makanan & Minuman",
                 "transaction_type": "EXPENSE",
                 "is_active": True,
+                "is_system": True,
             },
         )
         exp1_id = created_data["transaction_id"]
@@ -299,8 +300,8 @@ class ExpensesEndpointTests(unittest.TestCase):
         )
 
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/expenses").json()["data"], [])
-        self.assertEqual(self.client.get(f"/api/v1/expenses/{exp1_id}").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/expenses").status_code, 403)
+        self.assertEqual(self.client.get(f"/api/v1/expenses/{exp1_id}").status_code, 403)
 
         # Delete expense -> 204, second delete -> 404
         self._act_as(USER_A)

@@ -52,7 +52,7 @@ export default async function OnboardingPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-sakuva-dark">
+            <h1 className="text-[1.875rem] font-bold leading-[1.2] tracking-tight text-foreground sm:text-[2.25rem]">
               Pengaturan Awal &amp; Persetujuan
             </h1>
             <Badge variant={loaded.gate.isSatisfied ? "secondary" : "accent"}>
@@ -69,10 +69,10 @@ export default async function OnboardingPage() {
 
         {loaded.gate.isSatisfied ? (
           <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground no-underline hover:bg-muted"
+            href="/dashboard"
+            className="inline-flex min-h-11 items-center rounded-xl border border-input bg-card px-4 py-2 text-[15px] font-semibold text-foreground no-underline transition-colors hover:border-primary hover:bg-muted"
           >
-            Kembali ke Dashboard
+            Kembali ke Beranda
           </Link>
         ) : null}
       </div>

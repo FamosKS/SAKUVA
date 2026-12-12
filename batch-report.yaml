@@ -1,0 +1,44 @@
+plan_id: "005"
+revision: "3"
+status: "remote_deployment_passed"
+scope:
+  - supabase local configuration files
+  - core schema migrations
+  - RLS policies
+  - composite category ownership triggers
+  - tracking concurrency functions and triggers
+  - restricted quiz RPC and public view
+  - immutable admin audit triggers
+  - synthetic seed data
+  - database test artifact
+required_operational_authorizations_not_obtained:
+  - database_remote_operation
+files_created:
+  - supabase/config.toml
+  - supabase/migrations/202611190001_create_sakuva_core_schema.sql
+  - supabase/migrations/202611190002_enable_sakuva_rls.sql
+  - supabase/migrations/202611190003_add_database_mechanisms.sql
+  - supabase/migrations/202611190004_apply_privileges.sql
+  - supabase/migrations/202611190005_harden_database_validation.sql
+  - supabase/migrations/202611190006_restrict_tracking_function_privileges.sql
+  - supabase/seed.sql
+  - supabase/tests/database_foundation_test.sql
+  - supabase/tests/database_foundation_behavior_test.sql
+verification:
+  static_file_read: "PASS"
+  openapi_json_parse: "PASS"
+  fixture_json_parse: "PASS"
+  supabase_cli: "PASS (3.2.0)"
+  docker: "PASS"
+  database_reset: "PASS (local disposable database)"
+  pgsql_parser_or_migration_execution: "PASS (migrations 0001-0006 replayed)"
+  rls_tests: "PASS (50 pgTAP tests)"
+  db_lint_public_schema: "PASS"
+  remote_project_verification: "PASS (SAKUVA / zustwhsvmpxkqkzwmhva)"
+  remote_migration_history: "PASS (read-only before push; six migrations now applied)"
+  remote_schema_diff: "PASS (pre-deployment empty remote matched expected initial deployment)"
+  remote_deployment: "PASS (migrations 0001-0006; seeds and roles excluded)"
+  remote_post_deployment_catalog_checks: "PASS (tables, functions, triggers, RLS, privileges)"
+warnings:
+  - severity: INFO
+    message: "No remote reset, seed data, commit, or Git push was performed."

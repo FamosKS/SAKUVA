@@ -1,4 +1,6 @@
+import os
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -233,3 +235,45 @@ class SettingsTests(unittest.TestCase):
                 SUPABASE_ISSUER="https://other.supabase.co/auth/v1",
                 SUPABASE_AUDIENCE="authenticated",
             )
+
+    def test_cors_env_var_parses_csv_json_blank_and_unset_without_nodecode_crash(self) -> None:
+        base_env = {
+            "SUPABASE_URL": "https://zustwhsvmpxkqkzwmhva.supabase.co",
+            "SUPABASE_PUBLISHABLE_KEY": "publishable",
+            "SUPABASE_JWKS_URL": "https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1/.well-known/jwks.json",
+            "SUPABASE_ISSUER": "https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1",
+            "SUPABASE_AUDIENCE": "authenticated",
+        }
+        # CSV env var (previously failed Pydantic v2 JSON decode before validator)
+        with patch.dict(
+            os.environ,
+            {**base_env, "CORS_ALLOWED_ORIGINS": "http://localhost:3000, http://127.0.0.1:3000"},
+            clear=True,
+        ):
+            cfg = Settings(_env_file=None)
+            self.assertEqual(cfg.cors_allowed_origins, ("http://localhost:3000", "http://127.0.0.1:3000"))
+
+        # JSON array string env var
+        with patch.dict(
+            os.environ,
+            {**base_env, "CORS_ALLOWED_ORIGINS": '["http://localhost:3000", "https://app.sakuva.id/"]'},
+            clear=True,
+        ):
+            cfg = Settings(_env_file=None)
+            self.assertEqual(cfg.cors_allowed_origins, ("http://localhost:3000", "https://app.sakuva.id"))
+
+        # Blank env var -> empty tuple
+        with patch.dict(os.environ, {**base_env, "CORS_ALLOWED_ORIGINS": "   "}, clear=True):
+            cfg = Settings(_env_file=None)
+            self.assertEqual(cfg.cors_allowed_origins, ())
+
+        # Unset env var -> empty tuple
+        with patch.dict(os.environ, base_env, clear=True):
+            cfg = Settings(_env_file=None)
+            self.assertEqual(cfg.cors_allowed_origins, ())
+
+        # Strict validation still rejects wildcard/malformed JSON
+        for bad in ("*", '["*"]', "[invalid-json"):
+            with patch.dict(os.environ, {**base_env, "CORS_ALLOWED_ORIGINS": bad}, clear=True):
+                with self.assertRaises(ValidationError, msg=bad):
+                    Settings(_env_file=None)

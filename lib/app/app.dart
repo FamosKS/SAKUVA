@@ -28,6 +28,8 @@ class SakuvaApp extends StatefulWidget {
 
 class _SakuvaAppState extends State<SakuvaApp> {
   GoRouter? _ownedRouter;
+  int _lastObservedRefreshGeneration = 0;
+  int _lastRecoveredRefreshGeneration = -1;
 
   GoRouter? get _activeRouter => widget.router ?? _ownedRouter;
 
@@ -95,12 +97,26 @@ class _SakuvaAppState extends State<SakuvaApp> {
       return;
     }
 
+    final int refreshGen = session.tokenRefreshGeneration;
+
     if (session.state.status == AuthStatus.signedIn) {
       if (consent.phase == ConsentLoadPhase.idle) {
+        _lastObservedRefreshGeneration = refreshGen;
         consent.refresh();
+      } else if (consent.phase == ConsentLoadPhase.loaded &&
+          consent.gate.failureReason == ConsentGateFailureReason.apiError &&
+          refreshGen > _lastObservedRefreshGeneration &&
+          refreshGen != _lastRecoveredRefreshGeneration) {
+        _lastObservedRefreshGeneration = refreshGen;
+        _lastRecoveredRefreshGeneration = refreshGen;
+        consent.refresh();
+      } else if (refreshGen > _lastObservedRefreshGeneration) {
+        _lastObservedRefreshGeneration = refreshGen;
       }
     } else if (session.state.status == AuthStatus.signedOut ||
         session.state.status == AuthStatus.failure) {
+      _lastObservedRefreshGeneration = refreshGen;
+      _lastRecoveredRefreshGeneration = -1;
       if (consent.phase != ConsentLoadPhase.idle) {
         consent.reset();
       }

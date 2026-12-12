@@ -1,6 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { InsightsWorkspace } from "@/components/portal/insights-workspace";
-import { loadOptionalContextualGuidance } from "@/lib/portal/guidance-loader";
 import { loadInsightsPageData } from "@/lib/portal/insights-loader";
 import { requireOnboardingComplete } from "@/lib/portal/server";
 
@@ -41,12 +40,13 @@ export default async function InsightsPage({
 
   const resolvedParams = await searchParams;
   const rawPeriodId = getParam(resolvedParams, "period_id");
-  const { periods, selectedPeriod, insights, loadError } =
-    await loadInsightsPageData(access.api, rawPeriodId);
-  const contextualGuidance = await loadOptionalContextualGuidance(
-    access.api,
-    selectedPeriod?.id,
-  );
+  const {
+    periods,
+    selectedPeriod,
+    insights,
+    contextualGuidance = [],
+    loadError,
+  } = await loadInsightsPageData(access.api, rawPeriodId);
 
   return (
     <InsightsWorkspace

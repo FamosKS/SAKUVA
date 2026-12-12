@@ -19,6 +19,7 @@ void main() {
     );
 
     expect(find.text('Daftar'), findsWidgets);
+    expect(find.byKey(const Key('register_error_banner')), findsOneWidget);
     expect(
       find.text('Periksa email untuk mengonfirmasi akun.'),
       findsOneWidget,
@@ -59,35 +60,54 @@ void main() {
   );
 
   testWidgets(
-    'register page submits credentials and triggers login navigation',
+    'register page validates inputs and avoids landscape overflow',
     (tester) async {
-      String? submittedEmail;
-      String? submittedPassword;
-      bool navigatedToLogin = false;
+      int submitCalls = 0;
+
+      tester.view.physicalSize = const Size(820, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
         MaterialApp(
           home: RegisterPage(
             onSubmit: (email, password) async {
-              submittedEmail = email;
-              submittedPassword = password;
+              submitCalls += 1;
             },
-            onNavigateToLogin: () => navigatedToLogin = true,
+            onNavigateToLogin: () {},
           ),
         ),
       );
 
-      await tester.enterText(find.byType(TextField).at(0), 'new@example.test');
-      await tester.enterText(find.byType(TextField).at(1), 'secret123');
-      await tester.tap(find.byType(FilledButton));
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(
+        find.byKey(const Key('register_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_submit_button')));
       await tester.pump();
 
-      expect(submittedEmail, 'new@example.test');
-      expect(submittedPassword, 'secret123');
+      expect(submitCalls, 0);
+      expect(find.text('Email wajib diisi.'), findsOneWidget);
+      expect(find.text('Password wajib diisi.'), findsOneWidget);
 
-      await tester.tap(find.text('Sudah punya akun? Masuk'));
+      await tester.enterText(
+        find.byKey(const Key('register_email_field')),
+        'new@example.test',
+      );
+      await tester.enterText(
+        find.byKey(const Key('register_password_field')),
+        '123',
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('register_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_submit_button')));
       await tester.pump();
-      expect(navigatedToLogin, isTrue);
+
+      expect(submitCalls, 0);
+      expect(find.text('Password minimal 6 karakter.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }

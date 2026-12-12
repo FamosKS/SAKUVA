@@ -31,7 +31,81 @@ class AppStartupTests(unittest.TestCase):
             "/api/v1/intelligence/behavior/analyze": {"post"},
             "/api/v1/intelligence/behavior/insights": {"get"},
             "/api/v1/intelligence/behavior/insights/{insight_id}": {"patch"},
+            "/api/v1/intelligence/health-check": {"get"},
         }
         for path, methods in expected.items():
             self.assertIn(path, paths)
             self.assertTrue(methods.issubset(set(paths[path].keys())), msg=f"Missing methods on {path}")
+        self.assertNotIn("/health", paths)
+
+    def test_minimal_health_endpoint_returns_ok_and_is_hidden_from_openapi(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from app.main import create_app
+
+        probe_app = create_app()
+        self.assertNotIn("/health", probe_app.openapi()["paths"])
+        resp = TestClient(probe_app).get("/health")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok"})
+
+    def test_lifespan_startup_with_production_https_settings_and_health_probe(self) -> None:
+        from unittest.mock import patch
+
+        from fastapi.testclient import TestClient
+
+        from app.main import create_app
+
+        env = {
+            "APP_ENV": "production",
+            "ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE": "false",
+            "SUPABASE_URL": "https://zustwhsvmpxkqkzwmhva.supabase.co",
+            "SUPABASE_PUBLISHABLE_KEY": "synthetic-publishable-key",
+            "SUPABASE_JWKS_URL": "https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1/.well-known/jwks.json",
+            "SUPABASE_ISSUER": "https://zustwhsvmpxkqkzwmhva.supabase.co/auth/v1",
+            "SUPABASE_AUDIENCE": "authenticated",
+            "CORS_ALLOWED_ORIGINS": "",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            probe_app = create_app()
+            with TestClient(probe_app) as client:
+                resp = client.get("/health")
+                self.assertEqual(resp.status_code, 200)
+                self.assertEqual(resp.json(), {"status": "ok"})
+                self.assertNotIn("synthetic-publishable-key", resp.text)
+                self.assertNotIn("zustwhsvmpxkqkzwmhva", resp.text)
+                self.assertIsNotNone(getattr(probe_app.state, "jwt_verifier", None))
+                shared_http = getattr(probe_app.state, "postgrest_http_client", None)
+                self.assertIsNotNone(shared_http)
+                self.assertFalse(shared_http.is_closed)
+                self.assertNotIn(
+                    "authorization",
+                    {k.lower() for k in shared_http.headers.keys()},
+                )
+            # Lifespan shutdown closes and clears the shared pool cleanly
+            self.assertTrue(shared_http.is_closed)
+            self.assertIsNone(getattr(probe_app.state, "postgrest_http_client", None))
+
+    def test_render_deployment_artifacts_enforce_port_binding_and_env_exclusion(self) -> None:
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parents[2]
+        dockerfile = (repo_root / "backend" / "Dockerfile").read_text(encoding="utf-8")
+        dockerignore = (repo_root / "backend" / ".dockerignore").read_text(encoding="utf-8")
+        render_yaml = (repo_root / "render.yaml").read_text(encoding="utf-8")
+
+        self.assertIn("--host 0.0.0.0", dockerfile)
+        self.assertIn("${PORT:-8000}", dockerfile)
+        self.assertIn("app.main:app", dockerfile)
+        self.assertIn("USER appuser", dockerfile)
+        self.assertNotIn("service_role", dockerfile.lower())
+
+        self.assertIn(".env.*", dockerignore)
+        self.assertIn(".env", dockerignore.splitlines())
+
+        self.assertIn("rootDir: backend", render_yaml)
+        self.assertIn("healthCheckPath: /health", render_yaml)
+        self.assertIn("autoDeploy: false", render_yaml)
+        self.assertIn("ALLOW_LOCAL_SUPABASE_HTTP_OVERRIDE", render_yaml)
+        self.assertNotIn("service_role", render_yaml.lower())
+        self.assertNotIn("SUPABASE_SECRET_KEY", render_yaml)

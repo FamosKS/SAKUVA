@@ -306,13 +306,13 @@ class DailyTrackingAndSummaryTests(unittest.TestCase):
         )
 
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/tracking/days/2026-11-03").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/tracking/days/2026-11-03").status_code, 403)
         self.assertEqual(
             self.client.post(
                 "/api/v1/tracking/days/2026-11-05/summary",
                 json={"period_id": period_a, "total_amount": 10000},
             ).status_code,
-            404,
+            403,
         )
 
     def test_concurrent_summary_and_expense_preserve_mutual_exclusion(self) -> None:

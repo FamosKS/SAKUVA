@@ -1119,3 +1119,37 @@ class ContextualGuidanceItem {
     );
   }
 }
+
+class ModuleLessonItem {
+  const ModuleLessonItem({
+    required this.id,
+    required this.moduleId,
+    required this.title,
+    required this.sequenceNumber,
+    required this.actionTarget,
+    required this.completionStatus,
+  });
+
+  final String id;
+  final String moduleId;
+  final String title;
+  final int sequenceNumber;
+  final GuidanceActionTarget actionTarget;
+  final LearningCompletionStatus? completionStatus;
+
+  factory ModuleLessonItem.fromJson(Map<String, dynamic> json) {
+    final String? rawStatus = _optString(json, 'completion_status');
+    return ModuleLessonItem(
+      id: _reqString(json, 'id'),
+      moduleId: _reqString(json, 'module_id'),
+      title: _reqString(json, 'title'),
+      sequenceNumber: _reqInt(json, 'sequence_number', min: 1),
+      actionTarget: parseGuidanceActionTarget(
+        _reqString(json, 'action_target'),
+      ),
+      completionStatus: rawStatus == null
+          ? null
+          : parseLearningCompletionStatus(rawStatus),
+    );
+  }
+}

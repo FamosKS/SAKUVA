@@ -692,8 +692,7 @@ class Ph02CoreJourneyIntegrationTests(unittest.TestCase):
             "/api/v1/consents",
         ):
             res = self.client.get(list_endpoint)
-            self.assertEqual(res.status_code, 200, msg=list_endpoint)
-            self.assertEqual(res.json()["data"], [], msg=list_endpoint)
+            self.assertEqual(res.status_code, 403, msg=list_endpoint)
 
         for scoped_endpoint in (
             f"/api/v1/periods/{period_a}",
@@ -705,7 +704,7 @@ class Ph02CoreJourneyIntegrationTests(unittest.TestCase):
         ):
             self.assertEqual(
                 self.client.get(scoped_endpoint).status_code,
-                404,
+                403,
                 msg=scoped_endpoint,
             )
 

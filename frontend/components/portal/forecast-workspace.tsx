@@ -423,7 +423,7 @@ export function ForecastWorkspace({
           <p className="text-sm leading-relaxed text-muted-foreground">
             Lihat estimasi pengeluaran akhir periode dan proyeksi saldo
             berdasarkan rata-rata 7 hari terkonfirmasi. Nilai proyeksi adalah
-            estimasi bersyarat kualitas data — bukan jaminan atau saldo
+            estimasi bersyarat kualitas data, bukan jaminan atau saldo
             rekening.
           </p>
         </div>
@@ -431,13 +431,13 @@ export function ForecastWorkspace({
         {periods.length > 0 && selectedPeriod ? (
           <div className="flex flex-wrap items-end gap-3">
             <form method="get" className="flex flex-wrap items-end gap-2">
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <Label htmlFor="forecast-period-select">Periode</Label>
                 <Select
                   id="forecast-period-select"
                   name="period_id"
                   defaultValue={selectedPeriod.id}
-                  className="min-w-52"
+                  className="min-w-52 max-w-full"
                 >
                   {periods.map((period) => (
                     <option key={period.id} value={period.id}>

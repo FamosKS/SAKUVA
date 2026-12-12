@@ -1,7 +1,9 @@
+import json
+from typing import Annotated
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"
 APPROVED_LOCAL_LOOPBACK_HOSTS: frozenset[str] = frozenset(
@@ -28,7 +30,16 @@ def parse_cors_origins(value: str | list[str] | tuple[str, ...] | None) -> tuple
         stripped = value.strip()
         if not stripped:
             return ()
-        raw_items = [item.strip() for item in stripped.split(",")]
+        if stripped.startswith("["):
+            try:
+                decoded = json.loads(stripped)
+            except json.JSONDecodeError as exc:
+                raise ValueError("CORS_ALLOWED_ORIGINS must be a valid JSON list or comma-separated string") from exc
+            if not isinstance(decoded, list):
+                raise ValueError("CORS_ALLOWED_ORIGINS JSON value must be a list")
+            raw_items = [str(item).strip() for item in decoded]
+        else:
+            raw_items = [item.strip() for item in stripped.split(",")]
     elif isinstance(value, (list, tuple)):
         raw_items = [str(item).strip() for item in value]
     else:
@@ -70,7 +81,7 @@ class Settings(BaseSettings):
     postgrest_url: str | None = Field(
         default=None, validation_alias="POSTGREST_URL"
     )
-    cors_allowed_origins: tuple[str, ...] = Field(
+    cors_allowed_origins: Annotated[tuple[str, ...], NoDecode] = Field(
         default=(), validation_alias="CORS_ALLOWED_ORIGINS"
     )
     app_env: str = Field(default="production", validation_alias="APP_ENV")

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-viewport="mobile">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAKUVA — Prototype Interaktif Blueprint Inovasi v1.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- Prototype Review Harness Bar (Outside App Shell) -->
+  <header class="proto-bar" aria-label="Kontrol review prototype">
+    <div class="proto-bar-inner">
+      <div class="proto-bar-brand">
+        <span class="proto-pill">PROTOTYPE TERISOLASI · BLUEPRINT v1.1</span>
+        <span class="proto-note">Data ilustrasi in-memory · Tidak terhubung ke produksi / bank</span>
+      </div>
+      <div class="proto-bar-controls">
+        <div class="segmented" role="group" aria-label="Mode tampilan viewport">
+          <button type="button" id="btn-vp-mobile" class="seg-btn is-active" aria-pressed="true">Mobile (390px)</button>
+          <button type="button" id="btn-vp-desktop" class="seg-btn" aria-pressed="false">Web Desktop (1280px)</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Mode tema warna">
+          <button type="button" id="btn-theme-light" class="seg-btn is-active" aria-pressed="true">Terang</button>
+          <button type="button" id="btn-theme-dark" class="seg-btn" aria-pressed="false">Gelap</button>
+        </div>
+        <button type="button" id="btn-welcome-preview" class="proto-action-btn">Welcome</button>
+        <button type="button" id="btn-reset-demo" class="proto-action-btn">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage Container -->
+  <div class="proto-stage" id="proto-stage">
+    <div class="app-frame" id="app-frame">
+      <!-- Desktop 248px Sidebar (visible in Desktop Web mode) -->
+      <aside class="web-sidebar" id="web-sidebar" aria-label="Navigasi utama web SAKUVA">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <div class="brand-name">SAKUVA</div>
+            <div class="brand-tagline">Uangmu, Lebih Terarah.</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="Menu portal pengguna">
+          <!-- Rendered dynamically by app.js -->
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="badge badge-info">Design System v1.0</span>
+          <p class="caption-text">Semua data di prototype ini bersifat ilustrasi dan tidak disimpan ke database produksi.</p>
+        </div>
+      </aside>
+
+      <!-- App Content Column -->
+      <div class="app-column">
+        <!-- Mobile Status / Desktop 64px Top Bar -->
+        <header class="app-topbar" id="app-topbar">
+          <!-- Rendered dynamically by app.js -->
+        </header>
+
+        <!-- Live Screen Mount Point -->
+        <main id="main-content" class="app-main" tabindex="-1" aria-live="polite">
+          <!-- Rendered dynamically by app.js -->
+        </main>
+
+        <!-- Mobile 5-Tab Bottom Navigation (Strictly 5 permanent tabs, zero 6th tab) -->
+        <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navigasi utama mobile SAKUVA">
+          <!-- Rendered dynamically by app.js -->
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Status Announcer -->
+  <div id="live-toast" class="live-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

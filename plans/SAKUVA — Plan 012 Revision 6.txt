@@ -1,0 +1,261 @@
+Error: API error (attempt 1): stream reading error: read tcp [2404:c0:d001:f208:5c68:6902:9ef1:f2f3]:50569->[2001:4860:4846:400::]:443: wsarecv: An existing connection was forcibly closed by the remote host. (Error ID: e590d1e6-3e4b-4039-badf-704681550ad7-2696)
+
+Error: API error (attempt 2): request failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse": dial tcp: lookup daily-cloudcode-pa.googleapis.com: no such host (Error ID: e590d1e6-3e4b-4039-badf-704681550ad7-2697)
+
+# SAKUVA — Plan 012 Revision 6
+## Stage 2 Execution Evidence Package (Read-Only, Response-Only)
+
+### Authorization & Execution Header (Recorded Response-Only — Zero File Writes)
+- **Authorization Reference:** `SAKUVA-P12-R6-L2-STAGE2-20261127-001`
+- **Project Owner Decision:** `APPROVED — LAYER 2 STAGE 2 AUTHORIZATION GRANTED`
+- **Actual Approval Timestamp:** `2026-11-27T18:04:27+07:00`
+- **Execution Window:** `2026-11-27T18:04:57+07:00` – `2026-11-27T18:08:14+07:00`
+- **Authorized Executor:** `Antigravity` / `Gemini 4 Neon` (`Conversation ID: 2680765e-9828-445a-83c7-77ccbddc3798`)
+- **Runtime Environment:** `git version 2.46.2.windows.1` (exit `0`), `Python 3.13.7 (MSC v.1944 64 bit AMD64)` invoked strictly with `-B` (no `.pyc` writes), Trusted Local Image Parser: **`Pillow 12.1.1`**
+- **Mandatory Runtime Preconditions:** **ALL PASSED** (Canonical repo `<LOCAL_WORKSPACE_ROOT>`, active branch `refs/heads/feature/f1-03-database-foundation`, `HEAD` `72a85371776b2bd5aa55210ce303016f0c560772`, `master` `2aa090cf0d36a8566a6b6e0397e37b203af89437`, `git diff --cached --name-only` exit `0` + empty stdout, `0` remotes/tags/stashes, `0` fatal `exit 128` errors)
+- **Stop Conditions Activated (`#1`–`#12`):** **`0` (NONE)**
+
+---
+
+### Output #1 — Group 1: Individual `git check-ignore -v` Results (Path-String Only; Zero `stat()`/Content Reads)
+
+| Literal Path | Exit Code | Raw Stdout (Matched Rule) | Stderr | Classification / Interpretation |
+|---|---:|---|---|---|
+| `frontend/.env.local` | `0` | `frontend/.gitignore:4:.env.local	frontend/.env.local` | *(empty)* | **IGNORED — Class III Path-Only Exclusion** (zero `stat()`/open/read/hash/scan) |
+| `supabase/.temp` | `0` | `.gitignore:51:supabase/.temp/	supabase/.temp` | *(empty)* | **IGNORED — Class III Path-Only Exclusion** (directory never descended/stat/read) |
+| `backend/.env.example` | `1` | *(empty)* | *(empty)* | **NOT IGNORED** — tracked sanitized placeholder template (`ELIGIBLE`; `PASS` in `#4B`) |
+| `frontend/.env.example` | `1` | *(empty)* | *(empty)* | **NOT IGNORED** — tracked sanitized template (` D` on disk; `HEAD` blob `PASS` in Group 3) |
+
+- Fatal `exit 128` errors: **`0`**.
+
+---
+
+### Output #2 — Group 2: Fresh Working-Tree Baseline (`git status --porcelain -uall`)
+
+- **Command Exit Status:** `0` (`stderr`: empty)
+- **Total Entries:** **`177`** (`27` ` M` modified + `1` ` D` deleted + `149` `??` untracked) — reconciles 100% with `2026-11-26` baseline (`174`) + `3` subsequent untracked Plan 012 draft `.md` files (`Revision 4`, `Revision 5`, `Revision 6`) = **`177`**; **`0` unclassified paths**.
+- **Baseline Output Fingerprint (SHA-256 of raw porcelain stdout):** `9ad35c88441b0fc0d092e375ae9bbf5119d9388d8e0f53747437e529b4020721`
+- **Reconciliation by Plan 012 Commit / Disposition Group (`177 / 177`):**
+  - **Commit 1 (`5`):** `M contracts/openapi.json` (`1`), `?? supabase/migrations/202611230001_enforce_financial_period_non_overlap.sql`, `?? 202611230003_refine_daily_tracking_triggers.sql`, `?? 202611230004_seed_default_system_categories.sql`, `?? supabase/tests/ph02_migrations_test.sql` (`4`).
+  - **Commit 2 (`63`):** `9` `M` (`backend/app/{api/v1/me.py,core/config.py,core/postgrest.py,main.py,repositories/profiles.py}`, `backend/tests/{test_app_startup.py,unit/test_auth.py,unit/test_config.py,unit/test_postgrest_client.py}`) + `54` `??` (`backend/app/**`, `backend/tests/**`).
+  - **Commit 3 (`46`):** `10` `M` (`frontend/{app/(user)/page.tsx,app/globals.css,components/app-shell.tsx,lib/api/client.ts,lib/api/server.ts,next-env.d.ts,package-lock.json,package.json,tests/fastapi-client.test.mjs,tests/smoke.test.mjs}`) + `36` `??` (`frontend/app/(user)/**`, `frontend/components/**`, `frontend/lib/**`, `frontend/schemas/**`, `frontend/tests/**`, `frontend/components.json`, `frontend/postcss.config.mjs`). *(Excludes gitignored `frontend/.env.local`.)*
+  - **Stage 4B Target (`1`):** ` D frontend/.env.example`.
+  - **Commit 4 (`37`):** `6` `M` (`lib/app/app.dart`, `lib/app/router.dart`, `lib/main.dart`, `pubspec.lock`, `pubspec.yaml`, `test/app/router_test.dart`) + `31` `??` (`20` `lib/**`, `11` `test/**`).
+  - **Commit 5 (`17`):** `1` `M` (`docs/DEVELOPMENT_ROADMAP.md`) + `16` `??` (`docs/SAKUVA_Design_System_v1.0.md`, `plans/011-ph02-core-financial-management.md`, `11` `plans/PH-02G-*.md`, `3` `plans/PH-02H-*.md`).
+  - **Commit 6 (`2`, `DEC-P12-04: Option B`):** `?? plans/002-custom-sakuva-skills-architecture.md`, `?? batch-report.yaml`.
+  - **Backup-Only `.txt` Drafts (`2`, `DEC-P12-05: Option A` — Never Committed):** `?? plans/# SAKUVA — PH-02H Cross-Stack Integ.txt`, ``?? plans/PH-02H-Closeout` Revision 8 — Presented Directly in Response.txt``.
+  - **Plan 012 Local Drafts (`4` — Never Committed; governed by `DEC-P12-07` & `DEC-P12-13`):** `?? plans/012-workspace-preservation-draft.md` (Rev 3), `?? plans/012-workspace-preservation-and-safe-repository-recovery-revision-4-DRAFT.md`, `?? ...-revision-5-DRAFT.md`, `?? ...-revision-6-DRAFT.md`.
+
+---
+
+### Output #3 — Group 3: Seven `§5.A` Preconditions for `HEAD:frontend/.env.example` (Non-Printing)
+
+| Precondition (`§5.A`) | Result | Exact Evidence |
+|---|---|---|
+| **1. Exists in target `HEAD` commit** | **PASS** | `git cat-file -e 72a85371776b2bd5aa55210ce303016f0c560772:frontend/.env.example` exit `0`. |
+| **2. Exact source commit, blob SHA, size, SHA-256** | **PASS** | Commit `72a85371776b2bd5aa55210ce303016f0c560772`; Blob `5066e5f92093925d43900a60208d32cb4f8c5779`; Size `155` B; SHA-256 `6237d75b5cd89fb12982a5439146cf3f9c96304a8dfda94566597ea1c065bf43`. |
+| **3. Source content `#4B` security scan** | **PASS** | Non-printing scan: `findings == 0`, `uninspected == 0`. |
+| **4. Structural safe template verification** | **PASS** | `3` key-value entries (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `FASTAPI_BASE_URL`); 100% placeholder/localhost values (values undisclosed). |
+| **5. Exact target path verification** | **PASS** | Target is repository-relative `frontend/.env.example` (no symlink/alternate path). |
+| **6. Current working-tree state** | **PASS** | `git status --porcelain -- frontend/.env.example` exit `0`, stdout: ` D frontend/.env.example`. |
+| **7. Zero-overwrite guarantee** | **PASS** | `.env.example` confirmed absent in `frontend/` directory listing on disk. |
+
+*(All `7/7` `§5.A` preconditions passed; Stage 4B restoration remains `NOT AUTHORIZED`.)*
+
+---
+
+### Output #4 & Output #5 — Group 4: `§3 #4A` Reachable Paths & `§3 #4B` Fail-Closed Content Scan
+
+#### Scanner Specification (Verbatim)
+- **Scanner Identity & Version:** `sakuva-p12-failclosed-scanner v1.0.0` (in-memory read-only Python `3.13.7`, `git version 2.46.2.windows.1`)
+- **Ruleset Version:** `SAKUVA-P12-R6-6CAT-v1`
+- **Maximum File/Blob Size Ceiling:** `10 MiB` (`10,485,760` bytes)
+- **Encoding Policy:** Strict `UTF-8` and `UTF-16` (with BOM) only; NUL-byte/binary streams counted under `uninspected` (`NOT VERIFIED` by text scanner)
+- **Supported Detection Categories (`6`):** `JWT_TOKEN`, `SUPABASE_SECRET_KEY`, `DB_CREDENTIAL_URI_OR_PASSWORD`, `PRIVATE_KEY_HEADER`, `API_TOKEN_OR_PAT`, `EXPLICIT_SECRET_ASSIGNMENT`
+
+#### `§3 #4A` Reachable-Object Path Audit (`refs/heads/master` + `refs/heads/feature/f1-03-database-foundation`)
+- **Reachable Commits:** `3` (`955607411ec4a31fb597903bea56cb2a1ad942e7`, `2aa090cf0d36a8566a6b6e0397e37b203af89437`, `72a85371776b2bd5aa55210ce303016f0c560772`)
+- **Sensitive Reachable Paths (`supabase/.temp/*`, `.env`/`.env.local`, `*.pem`/`*.key`/`*.p12`/`*.jks`/`*.keystore`):** **`0` (`PASS`)**
+
+#### `§3 #4B` Four-Category Scan Accounting (Class III Excluded by Path Control BEFORE Scan Inputs)
+
+| Scan Target | Total | Successfully Inspected | Findings | Uninspected | Arithmetic Check (`inspected + uninspected == total`) | Text-Scanner Status |
+|---|---:|---:|---:|---:|---|---|
+| **Reachable Git Blobs (`#4A`)** | `233` | `201` | `0` | `32` | `201 + 32 = 233` ✅ | **`NOT VERIFIED` (32 binary icon blobs uninspected by text scanner; `201/201` text blobs `PASS`, `0` findings)** |
+| **Eligible Working-Tree Files (`Class I` `243` + `Class II` `149`)** | `392` | `356` | `0` | `36` | `356 + 36 = 392` ✅ | **`NOT VERIFIED` (36 binary icon files uninspected by text scanner; `356/356` text files `PASS`, `0` findings)** |
+
+- Every single `uninspected` item (`32` unique reachable blobs / `36` eligible working-tree files, reason `BINARY_OR_NUL_BYTES`) is exclusively one of the `36` committed Flutter `.png`/`.ico` icon assets independently verified in **Output #8** below. Zero oversized (`> 10 MiB`), unreadable, or unexpected binary files exist.
+- Sensitive `Class III` paths (`frontend/.env.local`, `supabase/.temp`) were removed strictly by path string before scan input enumeration and were **never** opened, scanned, or counted as `uninspected`.
+
+---
+
+### Output #6 — Group 5A: Agent References & Linked Worktree Isolation
+
+- **Total Agent-Related Refs:** **`52`** (exit `0`) — `51` hidden `refs/agents/*` refs across `6` historical sessions + `1` local worktree branch `refs/heads/agents/sakuva-minimal-f1-02-execution-plan-we-acknowled`.
+- **Hidden `refs/agents/*` Overlap with Reachable Commits (`master` / `feature/f1-03-database-foundation`):** **`0 / 51`** (completely isolated).
+- **Worktree Branch Ref:** `refs/heads/agents/sakuva-minimal-f1-02-execution-plan-we-acknowled` points to initial scaffold commit `955607411ec4a31fb597903bea56cb2a1ad942e7` (clean shared root commit; linked worktree `<LOCAL_WORKTREE_ROOT>/sakuva-minimal-f1-02-execution-plan-we-acknowled` intact and untouched).
+- **Remotes / Tags / Stashes:** `0` remotes, `0` tags, `0` stashes (all `rc = 0`, empty stdout).
+
+---
+
+### Output #7 — Group 5B: Group A / B / C Critical Documents (`§2` Check 4)
+
+- **Group A — Confirmed Mandatory Files:** **`53 / 53 PRESENT` (`0` missing)** — all `50` original confirmed mandatory files plus Revision 4, Revision 5, and Revision 6 draft `.md` files exist at exact literal paths.
+- **Group B — Unverified Candidates (Exact-Path Verified):**
+  - **Present (`12`):** `contracts/fixtures/f1-02-core.json`, `supabase/config.toml`, `supabase/seed.sql`, `.gitignore`, `frontend/.gitignore`, `batch-report.yaml`, plus all `6` `PH-01` migrations on disk (`supabase/migrations/202611190001_create_sakuva_core_schema.sql`, `202611190002_enable_sakuva_rls.sql`, `202611190003_add_database_mechanisms.sql`, `202611190004_apply_privileges.sql`, `202611190005_harden_database_validation.sql`, `202611190006_restrict_tracking_function_privileges.sql`). *(Note: `PH-01` migrations `0002`–`0005` use the exact filenames listed above.)*
+  - **Absent (`2`, expected):** `backend/.gitignore`, `supabase/.gitignore`.
+- **Group C — Known Absent / Uncreated (`0` present, `3` absent as expected):** `frontend/.env.example` (deleted ` D`), `plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md`, `plans/012-workspace-preservation-and-safe-repository-recovery.md` (Stage 1B-1 `NOT AUTHORIZED`).
+
+---
+
+### Output #8 — Group 6A: Complete 13-Field Binary Asset Verification Inventory (`36` Assets, `§4.A`–`§4.C`)
+
+- **Summary:** **`36 / 36 VERIFIED`** (`32` unique Git blobs), **`0` `NOT VERIFIED`**, **`0` `SUSPICIOUS`**, **`0` `OWNER REVIEW REQUIRED`**.
+- **Trusted Local Parser (`§4.B` Step 3):** **`Pillow 12.1.1`** (full `Image.verify()` + pixel `Image.load()` executed on every asset).
+- **Mandatory Format-vs.-Security Disclaimer (`§4.B`):** Successful magic-byte validation, structural chunk/CRC/ICO-directory parsing, `Pillow 12.1.1` image decoding, ancillary metadata scanning, and embedded-signature inspection confirm structural conformance and zero detected anomalies within declared checks only; they do **not** constitute an absolute mathematical guarantee against every conceivable hidden payload.
+
+*Common verified provenance across all `36` assets (`BIN-01`–`BIN-36`): `955607411ec4a31fb597903bea56cb2a1ad942e7 2026-11-10 20:41:44 +0700 chore: initialize SAKUVA project` (all `36/36` byte-equal to `HEAD` `72a8537` Git blob).*
+
+| ID | Repository-Relative Path | Ext | Det. Fmt | Size (B) | SHA-256 (64-hex) | Git Blob SHA (`HEAD` = Equal) | Sig | Structural + Step 3 Parser & Decode (`Pillow 12.1.1`) | Metadata + Step 5 Embedded Content | Provenance | Final Status | Owner Decision |
+|---|---|---|---|---:|---|---|---|---|---|---|---|---|
+| `BIN-01` | `android/app/src/main/res/mipmap-hdpi/ic_launcher.png` | `.png` | `PNG` | `544` | `6a7c8f0d703e3682108f9662f813302236240d3f8f638bb391e32bfb96055fef` | `db77bb4b7b0906d62b1847e87f15cdcacf6a4f29` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,72x72,P)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-02` | `android/app/src/main/res/mipmap-mdpi/ic_launcher.png` | `.png` | `PNG` | `442` | `c7c0c0189145e4e32a401c61c9bdc615754b0264e7afae24e834bb81049eaf81` | `17987b79bb8a35cc66c3c1fd44f5a5526c1b78be` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,48x48,P)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-03` | `android/app/src/main/res/mipmap-xhdpi/ic_launcher.png` | `.png` | `PNG` | `721` | `e14aa40904929bf313fded22cf7e7ffcbf1d1aac4263b5ef1be8bfce650397aa` | `09d4391482be68e9e4a07fab769b5de337d16eb1` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,96x96,P)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-04` | `android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | `.png` | `PNG` | `1031` | `4d470bf22d5c17d84edc5f82516d1ba8a1c09559cd761cefb792f86d9f52b540` | `d5f1c8d34e7a88e3f88bea192c3a370d44689c3c` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,144x144,P)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-05` | `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | `.png` | `PNG` | `1443` | `3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180` | `4d6372eebdb28e45604e46eeda8dd24651419bc0` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,192x192,P)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-06` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png` | `.png` | `PNG` | `10932` | `7770183009e914112de7d8ef1d235a6a30c5834424858e0d2f8253f6b8d31926` | `dc9ada4725e9b0ddb1deab583e5b5102493aa332` (`EQ`) | `PASS` | `PASS(chunks=8,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,1024x1024,RGB)` | `CLEAN(text_chunks=2)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-07` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png` | `.png` | `PNG` | `295` | `cab10a0d391ec5bc09ef50ce49e8ad401cee7ef03707ec0923a222c5c2b3d212` | `7353c41ecf9ca08017312dc233d9830079b50717` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,20x20,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-08` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png` | `.png` | `PNG` | `406` | `b9ad02cf6576a04d1b6806ac02a2431481b448dd0c2e505ce25842d1f7c4730b` | `797d452e458972bab9d994556c8305db4c827017` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,40x40,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-09` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png` | `.png` | `PNG` | `450` | `c6e6d3b215ae744a9c391f4c4d44157eff5e739d6ad6c39f9bfa5df66dddd267` | `6ed2d933e1120817fe9182483a228007b18ab6ae` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,60x60,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-10` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png` | `.png` | `PNG` | `282` | `5dee24dc104ac76dc162e42ae0beb163d426bf365562ee28ba7b3ad368559a60` | `4cd7b0099ca80c806f8fe495613e8d6c69460d76` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,29x29,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-11` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png` | `.png` | `PNG` | `462` | `a9b21eb6f4271385655a8771f76e29eef8c1107d7879cbcfc567e6619d1f716a` | `fe730945a01f64a61e2235dbe3f45b08f7729182` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,58x58,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-12` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png` | `.png` | `PNG` | `704` | `e677d701ffe4af7bc2935098d6b3984cc9ab7ace573e6900955a5535b12410cf` | `321773cd857a8a0f0c9c7d3dc3f5ff4fb298dc10` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,87x87,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-13` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png` | `.png` | `PNG` | `406` | `b9ad02cf6576a04d1b6806ac02a2431481b448dd0c2e505ce25842d1f7c4730b` | `797d452e458972bab9d994556c8305db4c827017` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,40x40,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-14` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png` | `.png` | `PNG` | `586` | `7c61c42fc7b657d9cf314d32a4ec458f0647c3aaf360be1b9377857266ec2499` | `502f463a9bc882b461c96aadf492d1729e49e725` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,80x80,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-15` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png` | `.png` | `PNG` | `862` | `19be171481dc71a0b2803ebcd01dd8b0c5fd5778dee34c0a3cabc948c225f24e` | `0ec303439225b78712f49115768196d8d76f6790` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,120x120,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-16` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png` | `.png` | `PNG` | `862` | `19be171481dc71a0b2803ebcd01dd8b0c5fd5778dee34c0a3cabc948c225f24e` | `0ec303439225b78712f49115768196d8d76f6790` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,120x120,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-17` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png` | `.png` | `PNG` | `1674` | `4209a49e44a92ec40a327d3455eb1b1c153ee83d75de1c2be0a12ab18b2ff9de` | `e9f5fea27c705180eb716271f41b582e76dcbd90` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,180x180,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-18` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png` | `.png` | `PNG` | `762` | `836c918cb613249eba0483a6b02fa3df3c1c0a89a315ee4d3b88509b83c7ab73` | `84ac32ae7d989f82d5e46a60405adcc8279e8001` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,76x76,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-19` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png` | `.png` | `PNG` | `1226` | `41c7d42f6e61f8fe7f30b1ffa2256aecbc9682be06d18c4a3062043e1a2e547c` | `8953cba09064923c5daf2d37e7c3c836ccdd794b` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,152x152,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-20` | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png` | `.png` | `PNG` | `1418` | `5d7e5bdf01b93802bc973345b3a78c038907147625035952a08a115a563b7f81` | `0467bf12aa4d28f374bb26596605a46dcbb3e7c8` (`EQ`) | `PASS` | `PASS(chunks=4,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,167x167,P)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-21` | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png` | `.png` | `PNG` | `68` | `93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20` | `9da19eacad3b03bb08bbddbbf4ac48dd78b3d838` (`EQ`) | `PASS` | `PASS(chunks=3,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,1x1,LA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-22` | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png` | `.png` | `PNG` | `68` | `93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20` | `9da19eacad3b03bb08bbddbbf4ac48dd78b3d838` (`EQ`) | `PASS` | `PASS(chunks=3,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,1x1,LA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-23` | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png` | `.png` | `PNG` | `68` | `93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20` | `9da19eacad3b03bb08bbddbbf4ac48dd78b3d838` (`EQ`) | `PASS` | `PASS(chunks=3,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,1x1,LA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-24` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png` | `.png` | `PNG` | `102994` | `6232e5815af17e25e0268b2fec7aea9e068cc92ec709e9605c2b31df4ff2a313` | `82b6f9d9a33e198f5747104729e1fcef999772a5` (`EQ`) | `PASS` | `PASS(chunks=11,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,1024x1024,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-25` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png` | `.png` | `PNG` | `5680` | `15591f03f31313af6fd644ed0512106cc04365130b8b73244f1cfa6dddfb4400` | `13b35eba55c6dabc3aac36f33d859266c18fa0d0` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,128x128,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-26` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png` | `.png` | `PNG` | `520` | `cc6928b5adfc00dbf526192e2705dd9af641cdf20ab4c6c7ca7cd4936dca59f0` | `0a3f5fa40fb3d1e0710331a48de5d256da3f275d` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,16x16,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-27` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png` | `.png` | `PNG` | `14142` | `416efd77cde932d42ef34168da24dd428a495b1f4f34bbbd125a18d2add186a2` | `bdb57226d5f2bd20f11934f4903f16459cf52379` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,256x256,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-28` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png` | `.png` | `PNG` | `1066` | `ae8c4458e41f1e28b1e851ed87d3268d4a0351ceea427fa2a84cc94ddfb6d4c5` | `f083318e09ca1b6b8484b1694a149f0c5d5cac1d` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,32x32,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-29` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png` | `.png` | `PNG` | `36406` | `0a91c6c1bf242e54ee179e34629e9ef3e8a6d286c0fce01e302280a8be9277e6` | `326c0e72c9d820600887813b3b98d0dd69c5d4e8` (`EQ`) | `PASS` | `PASS(chunks=7,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,512x512,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-30` | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png` | `.png` | `PNG` | `2218` | `6ad229623498e5f1277800db3ab7cb11faf85eb2569e1213f7d8e55003c07b42` | `2f1632cfddf3d9dade342351e627a0a75609fb46` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,64x64,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-31` | `web/favicon.png` | `.png` | `PNG` | `917` | `7ab2525f4b86b65d3e4c70358a17e5a1aaf6f437f99cbcc046dad73d59bb9015` | `8aaa46ac1ae21512746f852a42ba87e4165dfdd1` (`EQ`) | `PASS` | `PASS(chunks=6,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,16x16,RGBA)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-32` | `web/icons/Icon-192.png` | `.png` | `PNG` | `5292` | `3dce99077602f70421c1c6b2a240bc9b83d64d86681d45f2154143310c980be3` | `b749bfef07473333cf1dd31e9eed89862a5d52aa` (`EQ`) | `PASS` | `PASS(chunks=7,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,192x192,RGB)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-33` | `web/icons/Icon-512.png` | `.png` | `PNG` | `8252` | `baccb205ae45f0b421be1657259b4943ac40c95094ab877f3bcbe12cd544dcbe` | `88cfd48dff1169879ba46840804b412fe02fefd6` (`EQ`) | `PASS` | `PASS(chunks=7,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,512x512,RGB)` | `CLEAN(text_chunks=1)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-34` | `web/icons/Icon-maskable-192.png` | `.png` | `PNG` | `5594` | `d2c842e22a9f4ec9d996b23373a905c88d9a203b220c5c151885ad621f974b5c` | `eb9b4d76e525556d5d89141648c724331630325d` (`EQ`) | `PASS` | `PASS(chunks=3,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,192x192,RGBA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-35` | `web/icons/Icon-maskable-512.png` | `.png` | `PNG` | `20998` | `6aee06cdcab6b2aef74b1734c4778f4421d2da100b0ff9e52b21b55240202929` | `d69c56691fbdb0b7efa65097c7cc1edac12a6d3e` (`EQ`) | `PASS` | `PASS(chunks=5,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(PNG,512x512,RGBA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+| `BIN-36` | `windows/runner/resources/app_icon.ico` | `.ico` | `ICO` | `33772` | `c098d3fc85cacff98b8e69811b48e9f0d852fcee278132d794411d978869cbf8` | `c04e20caf6370ebb9253ad831cc31de4a9c965f6` (`EQ`) | `PASS` | `PASS(entries=10,gaps=0,trailing=0)` \| `Pillow 12.1.1` `DECODE_PASS(ICO,256x256,RGBA)` | `CLEAN(text_chunks=0)` \| `EMBEDDED_CLEAN` | `9556074` (`2026-11-10`) | **`VERIFIED`** | `N/A` |
+
+---
+
+### Output #9 — Group 6B: Complete 12-Field Class IV Phase 1 Inventory (`40` Files — Strictly Subordinate to Class III Precedence)
+
+- **Summary:** `40` gitignored files outside Class III & Class IV container directories: **`26`** `Class IV — Proposed Exclusion` + **`14`** conservatively flagged **`OWNER REVIEW REQUIRED`** (comprising `3` `.github/modernize/java-upgrade/*`, `5` `.superpowers/sdd/*`, `3` `android/gradle*`, `1` `android/local.properties`, and conservatively **`2`** Flutter-generated `*/Flutter/ephemeral/flutter_native_integration.env` files [`C4-28`, `C4-37`] whose `.env` suffix warrants explicit Owner confirmation under `DEC-P12-10` — contents never printed).
+
+| ID | Exact Path | Size (B) | SHA-256 | File Type | Ownership / Context & `.gitignore` Rule | Last Modified (`+07:00`) | Proposed Exclusion Rationale | Unique Info? | Reproducible? | Ref'd by Mandatory Doc? | Final Proposed Classification |
+|---|---|---:|---|---|---|---|---|---|---|---|---|
+| `C4-01` | `.flutter-plugins-dependencies` | `5397` | `ca31cd4aedbd268ba4fd0de1fbe08eb1ba7b8a8b05e2754c56cc5a9d023339b1` | Flutter JSON metadata | Flutter SDK \| `.gitignore:30:.flutter-plugins-dependencies` | `2026-11-20T09:31:57+07:00` | Auto-generated Flutter plugin metadata | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-02` | `.github/modernize/java-upgrade/.gitignore` | `6` | `a31a11a8565c1a92ee2b47b36a4ac2ff4320a3f73645201d5736a602d3eba46f` | Plain text | Copilot Java Modernize hook \| `.github/modernize/java-upgrade/.gitignore:2:**/*` | `2026-11-11T10:36:20+07:00` | Local tool hook config | `UNCERTAIN` | `UNCERTAIN` | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-03` | `.github/modernize/java-upgrade/hooks/scripts/recordToolUse.ps1` | `695` | `3d94791ecd4146c2436fa9034e05945aaeacfc4bab7a23fbccb9945fb7f38bf0` | PowerShell script | Copilot Java Modernize hook \| `.github/modernize/java-upgrade/.gitignore:2:**/*` | `2026-11-20T08:59:38+07:00` | Local tool hook script | `UNCERTAIN` | `UNCERTAIN` | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-04` | `.github/modernize/java-upgrade/hooks/scripts/recordToolUse.sh` | `608` | `ee1b0710801cd4e9bb087a755ca7b1616ee79912849b5b63974d6a9ea891e959` | POSIX shell script | Copilot Java Modernize hook \| `.github/modernize/java-upgrade/.gitignore:2:**/*` | `2026-11-20T08:59:38+07:00` | Local tool hook script | `UNCERTAIN` | `UNCERTAIN` | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-05` | `.idea/libraries/Dart_SDK.xml` | `1014` | `63a24390e0892f915b834dd6ddf6a28ea34b021ff4eb4f5acd31d6729dc5c0a9` | XML | JetBrains/Android Studio IDE \| `.gitignore:19:.idea/` | `2026-11-10T19:50:24+07:00` | Machine-local IDE SDK config | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-06` | `.idea/libraries/KotlinJavaRuntime.xml` | `614` | `124b21c81c4a853e4dab5e4aa40c6502d5c09f4a9b2a6fdba540e10f67e43738` | XML | JetBrains/Android Studio IDE \| `.gitignore:19:.idea/` | `2026-11-10T19:50:24+07:00` | Machine-local IDE runtime config | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-07` | `.idea/modules.xml` | `389` | `f0ddb33eb54d4758b63a733e9568226be6dcfbbd791f579b500fcdb6c4d7878e` | XML | JetBrains/Android Studio IDE \| `.gitignore:19:.idea/` | `2026-11-10T19:50:24+07:00` | Machine-local IDE module index | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-08` | `.idea/runConfigurations/main_dart.xml` | `276` | `75188212480010c08797294663d15f00fd5ca1f474173a5d919493b17b6d9518` | XML | JetBrains/Android Studio IDE \| `.gitignore:19:.idea/` | `2026-11-10T19:50:24+07:00` | Machine-local IDE run config | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-09` | `.idea/workspace.xml` | `1553` | `5a51b5c6f5c6600657ffe1142a4604838d68311f9dcf0a4c3703b76fc6fbe0f3` | XML | JetBrains/Android Studio IDE \| `.gitignore:19:.idea/` | `2026-11-10T19:50:24+07:00` | Machine-local IDE workspace UI state | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-10` | `.superpowers/sdd/.gitignore` | `3` | `45549a9ffd9963f855d72829e978a31c05b82894b14b1d8fbdd43083b20c2d86` | Plain text | Superpowers SDD workflow tool \| `.superpowers/sdd/.gitignore:1:*` | `2026-11-19T22:44:52+07:00` | Local SDD workflow state | `UNCERTAIN` | `NO` | `UNCERTAIN` (Plans 006/007) | **`OWNER REVIEW REQUIRED`** |
+| `C4-11` | `.superpowers/sdd/006-f1-03-database-initialization-validation/plan-path` | `55` | `60488406a390c638a1d12af6050dfc3bbec9f330ab0eed30ef04ec10288848e0` | Plain text | Superpowers SDD workflow tool \| `.superpowers/sdd/.gitignore:1:*` | `2026-11-19T22:44:52+07:00` | Local SDD plan-path pointer | `UNCERTAIN` | `NO` | `UNCERTAIN` (Plan 006) | **`OWNER REVIEW REQUIRED`** |
+| `C4-12` | `.superpowers/sdd/006-f1-03-database-initialization-validation/progress.md` | `1059` | `8b5669b786e7a8e9e2901bcd9d4a956c087c3298150d69ce003485c8e1bb6f68` | Markdown text | Superpowers SDD workflow tool \| `.superpowers/sdd/.gitignore:1:*` | `2026-11-19T22:59:14+07:00` | SDD implementation progress log | `UNCERTAIN` | `NO` | `UNCERTAIN` (Plan 006) | **`OWNER REVIEW REQUIRED`** |
+| `C4-13` | `.superpowers/sdd/007-f1-04-fastapi-vertical-slice/plan-path` | `43` | `c7d5c49789ca8244008ecba253e0a7841067107e7a22fd66ba601e497277ec55` | Plain text | Superpowers SDD workflow tool \| `.superpowers/sdd/.gitignore:1:*` | `2026-11-19T23:31:52+07:00` | Local SDD plan-path pointer | `UNCERTAIN` | `NO` | `UNCERTAIN` (Plan 007) | **`OWNER REVIEW REQUIRED`** |
+| `C4-14` | `.superpowers/sdd/007-f1-04-fastapi-vertical-slice/progress.md` | `959` | `4c9f8dfe5381523f445f4bbaa734372387140517b08a435907e4049d9816ef89` | Markdown text | Superpowers SDD workflow tool \| `.superpowers/sdd/.gitignore:1:*` | `2026-11-19T23:48:36+07:00` | SDD implementation progress log | `UNCERTAIN` | `NO` | `UNCERTAIN` (Plan 007) | **`OWNER REVIEW REQUIRED`** |
+| `C4-15` | `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java` | `1502` | `7f356e99be8beb22cf427021968e795b3566b3171a57162e5d4536087bd385aa` | Java source | Flutter SDK \| `android/.gitignore:7:GeneratedPluginRegistrant.java` | `2026-11-20T09:31:58+07:00` | Auto-generated Flutter Android registrant | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-16` | `android/gradle/wrapper/gradle-wrapper.jar` | `53636` | `16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da` | Java Archive (JAR binary) | Gradle Wrapper / Flutter scaffold \| `android/.gitignore:1:gradle-wrapper.jar` | `2026-11-10T19:50:26+07:00` | Gradle wrapper binary ignored by Flutter template | `NO` | `YES` (`flutter create .` / `gradle wrapper`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-17` | `android/gradlew` | `4971` | `ec56c02543666d92d9ac5ae7fcc48f88ce4de0deb8b7f9b39928ca46f68c1b2b` | Plain text (POSIX script) | Gradle Wrapper / Flutter scaffold \| `android/.gitignore:4:/gradlew` | `2026-11-10T19:50:26+07:00` | Gradle wrapper script ignored by Flutter template | `NO` | `YES` (`flutter create .` / `gradle wrapper`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-18` | `android/gradlew.bat` | `2404` | `c13c6e91b9a517783976de213d46398c661ea9e17651376d7301e839eaedcc62` | Windows batch script | Gradle Wrapper / Flutter scaffold \| `android/.gitignore:5:/gradlew.bat` | `2026-11-10T19:50:26+07:00` | Gradle wrapper script ignored by Flutter template | `NO` | `YES` (`flutter create .` / `gradle wrapper`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-19` | `android/local.properties` | `129` | `a6d8dd5e0199f0fc0dc5ff56efb7ea9570b0e3814b2865789f235a298db2ab3c` | Java/Gradle properties | Flutter/Android Gradle \| `android/.gitignore:6:/local.properties` | `2026-11-20T09:56:47+07:00` | Machine-local SDK paths (workstation-specific) | `NO` | `YES` (`flutter pub get`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-20` | `android/sakuva_android.iml` | `1630` | `c8e0091edeca4e766e9dcf948e59c86a0427381fb5e31768ae396eedde5f1dfc` | IntelliJ Module XML | JetBrains/Android Studio IDE \| `.gitignore:16:*.iml` | `2026-11-10T19:50:24+07:00` | Machine-local IDE module config | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-21` | `frontend/tsconfig.tsbuildinfo` | `137955` | `0a6311591c7dbbb92c4e9dff2a5d9b048bdde458748adf7ca3ff096e6f3d162f` | TypeScript Build Info JSON | TypeScript (`tsc`) \| `frontend/.gitignore:3:*.tsbuildinfo` | `2026-11-25T19:20:20+07:00` | Incremental TypeScript build cache | `NO` | `YES` (`npx tsc --noEmit`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-22` | `ios/Flutter/Generated.xcconfig` | `592` | `a01d0ee232553a7a010cfff8435832b0f32cd14474fbc534fda35da3e154a5cd` | Xcode build config | Flutter SDK \| `ios/.gitignore:21:Flutter/Generated.xcconfig` | `2026-11-10T19:50:28+07:00` | Auto-generated Flutter iOS config | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-23` | `ios/Flutter/ephemeral/.swift_pm.lock` | `0` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | Plain text (empty) | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-24T22:25:30+07:00` | Ephemeral Flutter iOS build lock | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-24` | `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift` | `596` | `c59649b8eb9e7f78fbf8dc7f9254012fad2cbb594b19cc83640a5afc59e40e20` | Swift manifest text | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter Swift package manifest | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-25` | `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Sources/FlutterGeneratedPluginSwiftPackage/FlutterGeneratedPluginSwiftPackage.swift` | `38` | `8518fb048c29925943b03de7f45c9d5232c0b46d2cc97d36f83ff501e1ffb9ba` | Swift source text | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter Swift stub | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-26` | `ios/Flutter/ephemeral/flutter_lldb_helper.py` | `1276` | `05cfe3977fdee593efad2049a4f62d374e55c69cedc8aabeee5566b37acb8384` | Python script | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter LLDB helper | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-27` | `ios/Flutter/ephemeral/flutter_lldbinit` | `108` | `eaec5f5268e3a5024d9703046f4097701107d574d0de7a2d8d81f0bf4644a333` | Plain text | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter LLDB init | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-28` | `ios/Flutter/ephemeral/flutter_native_integration.env` | `442` | `37eccf48efcd683d4b41cab18c424c32e25974e9ee8fe6916cae9ac39eb89c5d` | Plain text (`.env` suffix) | Flutter SDK build tool \| `ios/.gitignore:22:Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter iOS native integration env *(conservatively flagged due to `.env` suffix; contents undisclosed)* | `NO` | `YES` (`flutter pub get`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-29` | `ios/Flutter/flutter_export_environment.sh` | `631` | `da553c9b375fdd0576696026c1e5f73f662804b5087a78caa87d648049cf6fd7` | POSIX shell script | Flutter SDK \| `ios/.gitignore:26:Flutter/flutter_export_environment.sh` | `2026-11-10T19:50:28+07:00` | Auto-generated Flutter iOS env export | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-30` | `ios/Runner/GeneratedPluginRegistrant.h` | `378` | `a5f88cc6415d2e639d2cb549348b84e02a7fdd0261603b0063abef6fa11f075a` | Objective-C header | Flutter SDK \| `ios/.gitignore:28:Runner/GeneratedPluginRegistrant.*` | `2026-11-10T19:50:28+07:00` | Auto-generated Flutter iOS registrant | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-31` | `ios/Runner/GeneratedPluginRegistrant.m` | `990` | `981e01d36ff9c3ae3a36758c14e9f3db511ffa25c418837489df13a4255a5b04` | Objective-C source | Flutter SDK \| `ios/.gitignore:28:Runner/GeneratedPluginRegistrant.*` | `2026-11-20T09:31:58+07:00` | Auto-generated Flutter iOS registrant | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-32` | `macos/Flutter/ephemeral/.swift_pm.lock` | `0` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | Plain text (empty) | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-24T22:25:30+07:00` | Ephemeral Flutter macOS build lock | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-33` | `macos/Flutter/ephemeral/Flutter-Generated.xcconfig` | `487` | `c562cdf92f6f095950a5f8f18c4c1930f8aa3713fe7812ec4196df757b08d840` | Xcode build config | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter macOS config | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-34` | `macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift` | `598` | `51d5d94b4415f40265616421beb55537492f11794acdb2e2e082002dc2823ec2` | Swift manifest text | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter Swift package manifest | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-35` | `macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Sources/FlutterGeneratedPluginSwiftPackage/FlutterGeneratedPluginSwiftPackage.swift` | `38` | `8518fb048c29925943b03de7f45c9d5232c0b46d2cc97d36f83ff501e1ffb9ba` | Swift source text | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter Swift stub | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-36` | `macos/Flutter/ephemeral/flutter_export_environment.sh` | `595` | `a79b00f2e9edff209ce1f4d7cdebcd9474e6050434263b8a86803053e3f23981` | POSIX shell script | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter macOS env export | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-37` | `macos/Flutter/ephemeral/flutter_native_integration.env` | `415` | `37cf73ab76acd5794f8d26e99fafa533fc7ccec2023d2c4eaa59265d75ea0af3` | Plain text (`.env` suffix) | Flutter SDK build tool \| `macos/.gitignore:2:**/Flutter/ephemeral/` | `2026-11-10T19:50:28+07:00` | Ephemeral Flutter macOS native integration env *(conservatively flagged due to `.env` suffix; contents undisclosed)* | `NO` | `YES` (`flutter pub get`) | `NO` | **`OWNER REVIEW REQUIRED`** |
+| `C4-38` | `sakuva.iml` | `859` | `d2052ef022de364483e3823043cb6a5be1c3f33217cae65c1a40b48b17669199` | IntelliJ Module XML | JetBrains/Android Studio IDE \| `.gitignore:16:*.iml` | `2026-11-10T19:50:25+07:00` | Machine-local IDE module config | `NO` | `YES` (IDE reopen) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-39` | `supabase/.branches/_current_branch` | `4` | `0d6e4079e36703ebd37c00722f5891d28b0e2811dc114b129215123adcce3605` | Plain text | Supabase CLI \| `.gitignore:52:supabase/.branches/` | `2026-11-19T23:00:15+07:00` | Ephemeral local Supabase CLI branch pointer | `NO` | `YES` (Supabase CLI) | `NO` | `Class IV — Proposed Exclusion` |
+| `C4-40` | `windows/flutter/ephemeral/generated_config.cmake` | `1242` | `08798cb8d06235c047f81e089cdf63ab141b119eff7df4429b64b14b8c8bbe3d` | CMake script | Flutter SDK build tool \| `windows/.gitignore:1:flutter/ephemeral/` | `2026-11-20T10:01:29+07:00` | Ephemeral Flutter Windows CMake config | `NO` | `YES` (`flutter pub get`) | `NO` | `Class IV — Proposed Exclusion` |
+
+---
+
+### Output #10 — Response-Only Logical Three-Way Manifest Draft (Option 2 Architecture; Zero Deferred Schema Finalization)
+
+*Strict Boundary Notice: Logical three-way accounting draft only — exact top-level JSON keys, final path-exclusion register field names, formal JSON Schema, validator implementation, and automated exclusion-validation procedures remain **unfinalized** and strictly deferred to **Blocker 5** (Pre-Stage-3 Formal Manifest Schema & Validator Gate).*
+
+1. **Logical Collection 1 — `Class I` / `Class II` `ELIGIBLE` Hashed Entries (`392` files):**
+   - `Class I` (tracked physically present on disk): **`243`** (`244` tracked in `HEAD` minus `1` ` D frontend/.env.example`) — `207` text files (`PASS`) + `36` committed `.png`/`.ico` assets (`VERIFIED` via `§4.B` w/ `Pillow 12.1.1`).
+   - `Class II` (untracked project work on disk): **`149`** text files (`149/149 PASS`, including `2` backup-only `.txt` drafts per `DEC-P12-05` and `4` local Plan 012 draft `.md` files).
+2. **Logical Collection 2 — `Class IV` Exclusions (`40` individual files + `18` container directories; awaiting `DEC-P12-10`):**
+   - `40` gitignored files (`C4-01`–`C4-40` above): `26` `Class IV — Proposed Exclusion` + `14` `OWNER REVIEW REQUIRED`.
+   - `18` Class IV container directories (excluded at directory root): `.git`, `.dart_tool`, `.pytest_cache`, `android/.gradle`, `build`, `frontend/.next`, `frontend/node_modules`, and `11` `backend/**/__pycache__` directories.
+3. **Logical Collection 3 — Sensitive `Class III` Path-Only Exclusions (`2` entries; zero hashes, zero `size_bytes`, zero timestamps, zero `stat()`):**
+   - `frontend/.env.local` (path-control rule `.env/.env.*`, ignored by `frontend/.gitignore:4`)
+   - `supabase/.temp` (path-control rule `supabase/.temp/**`, ignored by `.gitignore:51`)
+
+---
+
+### Output #11 — Point-in-Time Evidence Qualification (`§3`)
+
+All Stage 2 outputs above are **point-in-time read-only evidence inputs ONLY** (observed `2026-11-27T18:04:57+07:00` – `18:08:14+07:00`). They do **not** constitute final security approval, permanent clearance, or Layer 3 Owner acceptance. If **any** workspace file, Git ref, or index state changes before Stage 3 manifest freeze, this evidence becomes immediately **stale** and must be freshly re-verified under Layer 2 authorization.
+
+---
+
+### Output #12 — Zero-Write Evidence Proof
+
+| Verification Check | Pre-Stage-2 | Post-Stage-2 | Proof Result |
+|---|---|---|---|
+| `git rev-parse HEAD` | Exit `0`, `72a85371776b2bd5aa55210ce303016f0c560772` | Exit `0`, `72a85371776b2bd5aa55210ce303016f0c560772` | **IDENTICAL** |
+| `git diff --cached --name-only` | Exit `0`, stdout `""` (`0` bytes / `0` staged file paths) | Exit `0`, stdout `""` (`0` bytes / `0` staged file paths) | **CLEAN INDEX (`0` STAGED)** |
+| `git status --porcelain -uall` | Exit `0`, `177` entries | Exit `0`, `177` entries, SHA-256 `9ad35c88441b0fc0d092e375ae9bbf5119d9388d8e0f53747437e529b4020721` | **UNCHANGED** |
+| Disk / Artifact / Class III Compliance | — | `0` files created/modified/deleted; `python -B -` (`0` `.pyc`); `0` `LOCAL_PATH_MAP.json`; `0` backups; `0` remote/network calls; `0` Class III reads/`stat()`/hashes/scans | **VERIFIED ZERO-WRITE & ZERO-CLASS-III-ACCESS** |
+
+---
+
+### Output #13 — Final Execution Summary, Unresolved Findings & Limitations
+
+- **Stage 2 Execution Summary:** All six authorized read-only groups executed cleanly with **`0` Stop Conditions triggered**, **`0` secret findings** across `201/201` reachable text blobs and `356/356` eligible working-tree text files, **`36/36` binary icon assets `VERIFIED`** using `Pillow 12.1.1`, **`53/53` Group A mandatory documents present**, **`7/7` `§5.A` preconditions `PASS`**, **`51/51` hidden `refs/agents/*` isolated (`0` reachable overlap)**, and **`40` Class IV files inventoried across all 12 fields**.
+- **Unresolved Items & Limitations Requiring Project Owner Review Before Stage 3:**
+  1. **Layer 3 Stage 2 Evidence Acceptance:** Required before progressing past Stage 2.
+  2. **`DEC-P12-10` (Blocker 4):** Owner Phase 2 classification decision on the `40` Class IV files — specifically the `14` files marked `OWNER REVIEW REQUIRED` (including conservative flagging of `C4-28` and `C4-37` `*/Flutter/ephemeral/flutter_native_integration.env`, `.superpowers/sdd/*`, `.github/modernize/java-upgrade/*`, `android/local.properties`, and `android/gradle*`).
+  3. **Blocker 3 (`DEC-P12-BIN-xx`):** `0` exceptions needed **if** Project Owner accepts the `36/36 VERIFIED` evidence at Layer 3.
+  4. **Blocker 5 (Pre-Stage-3 Formal Manifest Schema & Validator Gate):** Separate proposal & Owner approval of all 5 deferred manifest schema/validator elements still required prior to Stage 3 manifest freeze.
+  5. **Blockers 6–9:** `DEC-P12-11` / `DEC-P12-12` (Tier 2 physical media & Conditional Stage 3B), `DEC-P12-09` residual repo-wide pre-Stage-5/7 metadata sign-off, `DEC-P12-13` (draft disposition), and independent Layer 2/3 authorizations for Stages `3`–`7`.
+  6. **Scope Limitations:** Pattern-based text scanning (`#4B`) and binary structural/decode verification (`§4.B`) are not absolute mathematical guarantees; remote GitHub state and Tier 2 physical media remain unverified.
+
+---
+
+### Current Authorization Boundary
+- **Layer 1:** `RENEWED APPROVAL GRANTED.`
+- **Layer 2 (Stage 2):** `EXECUTED & COMPLETED (RESPONSE-ONLY)` — Ref `SAKUVA-P12-R6-L2-STAGE2-20261127-001`.
+- **Layer 3 (Stage 2 Evidence Acceptance):** `NOT GRANTED.`
+- **Stages 3–7:** `NOT AUTHORIZED.`
+
+**STOPPED — Awaiting independent Project Owner review and Layer 3 Evidence Acceptance decision for Stage 2.**

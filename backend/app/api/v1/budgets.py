@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.budgets import (
@@ -19,14 +23,17 @@ from app.services.budgets import (
     update_caller_budget,
 )
 
-router = APIRouter(tags=["Budgets"])
+router = APIRouter(
+    tags=["Budgets"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/budgets", response_model=BudgetListEnvelope)
 async def list_budgets(
     period_id: UUID | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> BudgetListEnvelope:
     statuses = await list_caller_budgets(
@@ -48,7 +55,7 @@ async def list_budgets(
 )
 async def create_budget(
     payload: BudgetCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> BudgetEnvelope:
     budget = await create_caller_budget(client, principal.user_id, payload)
@@ -62,7 +69,7 @@ async def create_budget(
 async def update_budget(
     budget_id: UUID,
     payload: BudgetUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> BudgetEnvelope:
     budget = await update_caller_budget(client, principal.user_id, budget_id, payload)
@@ -79,7 +86,7 @@ async def update_budget(
 )
 async def delete_budget(
     budget_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await delete_caller_budget(client, principal.user_id, budget_id)

@@ -24,7 +24,7 @@ export async function runForecastAction(
   }
   if (outcome.shouldRevalidate) {
     revalidatePath("/forecast");
-    revalidatePath("/");
+    revalidatePath("/dashboard");
   }
   return result;
 }

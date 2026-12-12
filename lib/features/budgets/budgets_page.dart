@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/sakuva_theme.dart';
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -12,11 +14,15 @@ class BudgetsPage extends StatefulWidget {
     required this.api,
     this.controller,
     this.onNavigateToSettings,
+    this.onNavigateToWhatIf,
+    this.onNavigateToScenarioLab,
   });
 
   final SakuvaFinancialApi api;
   final BudgetsController? controller;
   final VoidCallback? onNavigateToSettings;
+  final VoidCallback? onNavigateToWhatIf;
+  final VoidCallback? onNavigateToScenarioLab;
 
   @override
   State<BudgetsPage> createState() => _BudgetsPageState();
@@ -78,6 +84,26 @@ class _BudgetsPageState extends State<BudgetsPage> {
     }
     if (mounted) {
       context.go('/app/settings');
+    }
+  }
+
+  void _goToWhatIf() {
+    if (widget.onNavigateToWhatIf != null) {
+      widget.onNavigateToWhatIf!();
+      return;
+    }
+    if (mounted) {
+      context.push('/app/what-if');
+    }
+  }
+
+  void _goToScenarioLab() {
+    if (widget.onNavigateToScenarioLab != null) {
+      widget.onNavigateToScenarioLab!();
+      return;
+    }
+    if (mounted) {
+      context.push('/app/scenario-lab');
     }
   }
 
@@ -199,33 +225,33 @@ class _BudgetsPageState extends State<BudgetsPage> {
             budgets.isEmpty;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Anggaran',
-                      style: theme.textTheme.headlineSmall,
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Anggaran',
+                        style: theme.textTheme.headlineSmall,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('budgets_refresh_button'),
-                    tooltip: 'Muat ulang anggaran',
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
+                    IconButton(
+                      key: const Key('budgets_refresh_button'),
+                      tooltip: 'Muat ulang anggaran',
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      onPressed: _activeController.isSubmitting
+                          ? null
+                          : _activeController.refresh,
+                      icon: const Icon(Icons.refresh),
                     ),
-                    onPressed: _activeController.isSubmitting
-                        ? null
-                        : _activeController.refresh,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 4),
               Text(
                 'Tetapkan batas pengeluaran sebagai panduan ramah untuk menjaga ritme uang saku Anda.',
@@ -242,6 +268,50 @@ class _BudgetsPageState extends State<BudgetsPage> {
                     : () => _showBudgetDialog(),
                 icon: const Icon(Icons.add),
                 label: const Text('Tambah Anggaran'),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('budgets_what_if_cta'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 46),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                      ),
+                      onPressed: _goToWhatIf,
+                      icon: const Icon(Icons.calculate_outlined, size: 18),
+                      label: const Text(
+                        'Simulasi What If?',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('budgets_scenario_lab_cta'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 46),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                      ),
+                      onPressed: _goToScenarioLab,
+                      icon: const Icon(Icons.explore_outlined, size: 18),
+                      label: const Text(
+                        'Scenario Lab',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               if (_activeController.mutationErrorMessage != null) ...<Widget>[
@@ -346,6 +416,7 @@ class _BudgetsPageState extends State<BudgetsPage> {
               else
                 ...budgets.map((status) => _buildBudgetCard(context, status)),
             ],
+          ),
           ),
         );
       },
@@ -490,7 +561,36 @@ class _BudgetsPageState extends State<BudgetsPage> {
 
     final utilization = status.utilization!;
     final utilizationPercent = (utilization * 100).round();
-    final isExceeded = utilization > 1.0;
+    final budgetAmount = status.budgetAmount ?? 0;
+    final remaining = budgetAmount - status.actualExpense;
+    final isExceeded = budgetAmount > 0 && utilization >= 1.0;
+    final isWarning = !isExceeded && budgetAmount > 0 && utilization >= 0.8;
+    final semantic = SakuvaTheme.semanticOf(context);
+    final Color barColor = isExceeded
+        ? semantic.danger
+        : isWarning
+        ? SakuvaTheme.warmAmber
+        : SakuvaTheme.freshMint;
+    final Color pillBg = isExceeded
+        ? semantic.dangerSoft
+        : isWarning
+        ? semantic.warningSoft
+        : semantic.successSoft;
+    final Color pillFg = isExceeded
+        ? semantic.dangerSoftForeground
+        : isWarning
+        ? semantic.warningSoftForeground
+        : semantic.successSoftForeground;
+    final String statusText = isExceeded
+        ? 'Melewati batas'
+        : isWarning
+        ? 'Mendekati batas'
+        : 'Terkendali';
+    final IconData statusIcon = isExceeded
+        ? Icons.error_outline
+        : isWarning
+        ? Icons.warning_amber_rounded
+        : Icons.check_circle_outline;
 
     return Card(
       key: Key('budget_card_${status.id}'),
@@ -503,6 +603,8 @@ class _BudgetsPageState extends State<BudgetsPage> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                SakuvaCategoryAvatar(categoryName: title),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,43 +614,62 @@ class _BudgetsPageState extends State<BudgetsPage> {
                         const SizedBox(height: 2),
                         Text(periodName, style: theme.textTheme.bodySmall),
                       ],
+                      const SizedBox(height: 4),
+                      SakuvaStatusPill(
+                        label: statusText,
+                        backgroundColor: pillBg,
+                        foregroundColor: pillFg,
+                        icon: statusIcon,
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '$utilizationPercent%',
-                  style: theme.textTheme.titleMedium?.copyWith(
+                  style: SakuvaTheme.tabularNumStyle(
+                    theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                     color: isExceeded ? colorScheme.error : colorScheme.primary,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(
-              value: utilization.clamp(0.0, 1.0),
-              color: isExceeded ? colorScheme.error : colorScheme.primary,
-              backgroundColor: colorScheme.surfaceContainerHighest,
+            const SizedBox(height: 12),
+            SakuvaRoundedProgressBar(
+              value: utilization,
+              color: barColor,
+              backgroundColor: semantic.surfaceMuted,
             ),
             const SizedBox(height: 10),
-            Text(
-              '${RupiahFormatter.format(status.actualExpense)} dari ${RupiahFormatter.format(status.budgetAmount!)}',
-              style: theme.textTheme.bodyMedium,
-            ),
-            if (isExceeded) ...<Widget>[
-              const SizedBox(height: 4),
-              Text(
-                'Pengeluaran telah melewati batas anggaran yang ditetapkan.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '${RupiahFormatter.format(status.actualExpense)} dari ${RupiahFormatter.format(status.budgetAmount!)}',
+                        style: SakuvaTheme.tabularNumStyle(
+                          theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (remaining >= 0) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          'Sisa ${RupiahFormatter.format(remaining)}',
+                          style: SakuvaTheme.tabularNumStyle(
+                            theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
                 IconButton(
                   key: Key('budget_edit_${status.id}'),
                   tooltip: 'Edit anggaran',
@@ -559,7 +680,7 @@ class _BudgetsPageState extends State<BudgetsPage> {
                   onPressed: _activeController.isSubmitting
                       ? null
                       : () => _showBudgetDialog(existing: status),
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const Icon(Icons.edit_outlined, size: 20),
                 ),
                 IconButton(
                   key: Key('budget_delete_${status.id}'),
@@ -571,10 +692,19 @@ class _BudgetsPageState extends State<BudgetsPage> {
                   onPressed: _activeController.isSubmitting
                       ? null
                       : () => _confirmAndDelete(status),
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Icons.delete_outline, size: 20),
                 ),
               ],
             ),
+            if (isExceeded) ...<Widget>[
+              const SizedBox(height: 6),
+              Text(
+                'Pengeluaran telah melewati batas anggaran yang ditetapkan.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.error,
+                ),
+              ),
+            ],
           ],
         ),
       ),

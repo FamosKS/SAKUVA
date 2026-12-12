@@ -4,9 +4,13 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    get_principal,
+    require_admin_principal,
+)
 from app.core.auth import Principal
-from app.core.errors import ForbiddenError
 from app.core.postgrest import PostgRESTClient
 from app.schemas.admin import (
     AdminAggregateListEnvelope,
@@ -40,16 +44,7 @@ from app.services.admin import (
     update_admin_module,
 )
 
-router = APIRouter(tags=["Admin"])
-
-
-def require_admin_principal(
-    principal: Principal = Depends(get_principal),
-) -> Principal:
-    """Enforce trusted `app_metadata.role == 'admin'` authorization."""
-    if principal.role.strip().lower() != "admin":
-        raise ForbiddenError("Trusted admin role required")
-    return principal
+router = APIRouter(tags=["Admin"], dependencies=[Depends(require_admin_principal)])
 
 
 # ---------------------------------------------------------------------------

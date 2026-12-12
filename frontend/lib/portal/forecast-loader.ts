@@ -16,7 +16,10 @@ function isNotFoundApiError(error: unknown): boolean {
 export function loadForecastPageData(
   api: Pick<
     PortalApi,
-    "listPeriods" | "getLatestForecast" | "listForecastHistory"
+    | "listPeriods"
+    | "getLatestForecast"
+    | "listForecastHistory"
+    | "getContextualGuidance"
   >,
   rawPeriodId: string | undefined,
 ): Promise<ForecastPageData> {
@@ -25,6 +28,7 @@ export function loadForecastPageData(
       listPeriods: () => api.listPeriods(),
       getLatestForecast: (periodId) => api.getLatestForecast(periodId),
       listForecastHistory: (filters) => api.listForecastHistory(filters),
+      getContextualGuidance: (periodId) => api.getContextualGuidance(periodId),
       isNotFoundError: isNotFoundApiError,
       formatError: formatPortalError,
     },

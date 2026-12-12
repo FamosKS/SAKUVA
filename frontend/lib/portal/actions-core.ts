@@ -5,7 +5,7 @@ import {
 } from "../api/client";
 import {
   AuthenticationRequiredError,
-  requireUser,
+  requireStudent,
   type VerifiedIdentity,
 } from "../auth/guards";
 import {
@@ -100,7 +100,7 @@ async function verifyActionAuthentication(
   | { ok: false; result: PortalActionResult<never> }
 > {
   try {
-    const identity = await requireUser(ctx.authClient);
+    const identity = await requireStudent(ctx.authClient);
     const fastApiClient = createServerFastApiClient(
       ctx.authClient,
       ctx.apiBaseUrl,

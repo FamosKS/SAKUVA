@@ -1,5 +1,9 @@
 import { isValidUuid } from "./forms";
-import type { Forecast, Period } from "../../schemas/financial";
+import type {
+  ContextualGuidanceItem,
+  Forecast,
+  Period,
+} from "../../schemas/financial";
 
 export type ForecastPageLoaderDeps = {
   listPeriods(): Promise<Period[]>;
@@ -9,6 +13,7 @@ export type ForecastPageLoaderDeps = {
     page?: number;
     pageSize?: number;
   }): Promise<Forecast[]>;
+  getContextualGuidance?(periodId?: string): Promise<ContextualGuidanceItem[]>;
   isNotFoundError(error: unknown): boolean;
   formatError(error: unknown): string;
 };
@@ -18,6 +23,7 @@ export type ForecastPageData = {
   selectedPeriod: Period | null;
   latestForecast: Forecast | null;
   history: Forecast[];
+  contextualGuidance?: ContextualGuidanceItem[];
   loadError: string | null;
 };
 
@@ -37,6 +43,7 @@ export async function loadForecastPageDataCore(
   let selectedPeriod: Period | null = null;
   let latestForecast: Forecast | null = null;
   let history: Forecast[] = [];
+  let contextualGuidance: ContextualGuidanceItem[] = [];
   let loadError: string | null = null;
 
   try {
@@ -50,7 +57,7 @@ export async function loadForecastPageDataCore(
       null;
 
     if (selectedPeriod) {
-      const [latestResult, historyResult] = await Promise.all([
+      const [latestResult, historyResult, guidanceResult] = await Promise.all([
         deps.getLatestForecast(selectedPeriod.id).catch((error: unknown) => {
           if (deps.isNotFoundError(error)) {
             return null;
@@ -62,9 +69,15 @@ export async function loadForecastPageDataCore(
           page: 1,
           pageSize: 20,
         }),
+        deps.getContextualGuidance
+          ? deps
+              .getContextualGuidance(selectedPeriod.id)
+              .catch(() => [] as ContextualGuidanceItem[])
+          : Promise.resolve([] as ContextualGuidanceItem[]),
       ]);
       latestForecast = latestResult;
       history = historyResult;
+      contextualGuidance = guidanceResult;
     }
   } catch (error) {
     loadError = deps.formatError(error);
@@ -75,6 +88,7 @@ export async function loadForecastPageDataCore(
     selectedPeriod,
     latestForecast,
     history,
+    ...(deps.getContextualGuidance ? { contextualGuidance } : {}),
     loadError,
   };
 }

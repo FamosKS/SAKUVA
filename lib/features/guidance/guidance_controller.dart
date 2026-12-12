@@ -35,6 +35,12 @@ class GuidanceController extends ChangeNotifier {
   List<LearningModuleItem> _modules = const <LearningModuleItem>[];
   List<LearningProgressItem> _progress = const <LearningProgressItem>[];
   LessonDetailItem? _selectedLesson;
+  String? _expandedModuleId;
+  bool _isLoadingModuleLessons = false;
+  int _moduleLessonsLoadId = 0;
+  final Map<String, List<ModuleLessonItem>> _moduleLessonsCache =
+      <String, List<ModuleLessonItem>>{};
+  String? _moduleLessonsErrorMessage;
 
   String? _loadErrorMessage;
   String? _lessonErrorMessage;
@@ -53,6 +59,11 @@ class GuidanceController extends ChangeNotifier {
   List<LearningModuleItem> get modules => _modules;
   List<LearningProgressItem> get progress => _progress;
   LessonDetailItem? get selectedLesson => _selectedLesson;
+  String? get expandedModuleId => _expandedModuleId;
+  bool get isLoadingModuleLessons => _isLoadingModuleLessons;
+  String? get moduleLessonsErrorMessage => _moduleLessonsErrorMessage;
+  List<ModuleLessonItem> lessonsForModule(String moduleId) =>
+      _moduleLessonsCache[moduleId] ?? const <ModuleLessonItem>[];
 
   String? get loadErrorMessage => _loadErrorMessage;
   String? get lessonErrorMessage => _lessonErrorMessage;
@@ -170,7 +181,37 @@ class GuidanceController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
+    final expandedId = _expandedModuleId;
+    _moduleLessonsCache.clear();
     await _loadGuidanceContent(periodId: _selectedPeriodId);
+    if (!_disposed && expandedId != null && _expandedModuleId == expandedId) {
+      await _reloadModuleLessons(expandedId);
+    }
+  }
+
+  Future<void> _reloadModuleLessons(String moduleId) async {
+    final int loadId = ++_moduleLessonsLoadId;
+    _isLoadingModuleLessons = true;
+    _moduleLessonsErrorMessage = null;
+    _notifySafe();
+    try {
+      final List<ModuleLessonItem> lessons = await _api.listModuleLessons(
+        moduleId,
+      );
+      if (_disposed || loadId != _moduleLessonsLoadId) {
+        return;
+      }
+      _moduleLessonsCache[moduleId] = lessons;
+      _isLoadingModuleLessons = false;
+      _notifySafe();
+    } catch (error) {
+      if (_disposed || loadId != _moduleLessonsLoadId) {
+        return;
+      }
+      _isLoadingModuleLessons = false;
+      _moduleLessonsErrorMessage = _formatError(error);
+      _notifySafe();
+    }
   }
 
   Future<void> _loadGuidanceContent({String? periodId}) async {
@@ -243,6 +284,48 @@ class GuidanceController extends ChangeNotifier {
     _notifySafe();
   }
 
+  Future<void> toggleModuleLessons(String moduleId) async {
+    if (_expandedModuleId == moduleId) {
+      _expandedModuleId = null;
+      _moduleLessonsErrorMessage = null;
+      _isLoadingModuleLessons = false;
+      _moduleLessonsLoadId += 1;
+      _notifySafe();
+      return;
+    }
+
+    _expandedModuleId = moduleId;
+    _moduleLessonsErrorMessage = null;
+    if (_moduleLessonsCache.containsKey(moduleId)) {
+      _isLoadingModuleLessons = false;
+      _notifySafe();
+      return;
+    }
+
+    final int loadId = ++_moduleLessonsLoadId;
+    _isLoadingModuleLessons = true;
+    _notifySafe();
+
+    try {
+      final List<ModuleLessonItem> lessons = await _api.listModuleLessons(
+        moduleId,
+      );
+      if (_disposed || loadId != _moduleLessonsLoadId) {
+        return;
+      }
+      _moduleLessonsCache[moduleId] = lessons;
+      _isLoadingModuleLessons = false;
+      _notifySafe();
+    } catch (error) {
+      if (_disposed || loadId != _moduleLessonsLoadId) {
+        return;
+      }
+      _isLoadingModuleLessons = false;
+      _moduleLessonsErrorMessage = _formatError(error);
+      _notifySafe();
+    }
+  }
+
   Future<void> markProgress({
     required String lessonId,
     required LearningCompletionStatus status,
@@ -285,6 +368,27 @@ class GuidanceController extends ChangeNotifier {
                 : item,
           )
           .toList(growable: false);
+      for (final entry in _moduleLessonsCache.entries.toList()) {
+        final bool hasLesson = entry.value.any(
+          (lesson) => lesson.id == updated.lessonId,
+        );
+        if (hasLesson) {
+          _moduleLessonsCache[entry.key] = entry.value
+              .map(
+                (lesson) => lesson.id == updated.lessonId
+                    ? ModuleLessonItem(
+                        id: lesson.id,
+                        moduleId: lesson.moduleId,
+                        title: lesson.title,
+                        sequenceNumber: lesson.sequenceNumber,
+                        actionTarget: lesson.actionTarget,
+                        completionStatus: updated.completionStatus,
+                      )
+                    : lesson,
+              )
+              .toList(growable: false);
+        }
+      }
       _mutatingLessonId = null;
       _feedbackMessage =
           updated.completionStatus == LearningCompletionStatus.completed

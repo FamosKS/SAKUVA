@@ -216,6 +216,8 @@ async def _fetch_mappings_for_lessons(
     }
     if len(lesson_ids) == 1:
         params["lesson_id"] = f"eq.{lesson_ids[0]}"
+    else:
+        params["lesson_id"] = f"in.({','.join(str(lid) for lid in lesson_ids)})"
 
     response = await client.get("/guidance_context_mappings", params=params)
     try:

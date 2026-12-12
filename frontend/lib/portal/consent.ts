@@ -100,10 +100,15 @@ export function isValidIsoTimestamp(value: string): boolean {
 
 export function isValidConsentRecordData(record: ConsentRecord): boolean {
   return (
+    typeof record.id === "string" &&
     record.id.trim().length > 0 &&
+    typeof record.consent_type === "string" &&
     record.consent_type.trim().length > 0 &&
+    typeof record.status === "string" &&
     record.status.trim().length > 0 &&
-    record.policy_version.trim().length > 0 &&
+    typeof record.policy_version === "string" &&
+    record.policy_version.trim() === CONSENT_POLICY_VERSION &&
+    typeof record.recorded_at === "string" &&
     isValidIsoTimestamp(record.recorded_at)
   );
 }

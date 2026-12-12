@@ -192,3 +192,79 @@ test("formatPortalError maps 404 and 409 conflicts to non-judgmental Indonesian 
   );
   assert.equal(notFoundMsg.includes("periode keuangan"), true);
 });
+
+test("loadConsentGateForApi parallelizes profile and page-1 consents while preserving fail-closed error distinctions", async () => {
+  let active = 0;
+  let maxConcurrent = 0;
+  const concurrentFetcher = async (url) => {
+    active += 1;
+    maxConcurrent = Math.max(maxConcurrent, active);
+    await new Promise((r) => setTimeout(r, 15));
+    active -= 1;
+    const parsed = new URL(url);
+    if (parsed.pathname === "/api/v1/profile") {
+      return jsonResponse({
+        success: true,
+        message: "ok",
+        data: {
+          id: USER_ID,
+          display_name: "Dira",
+          education_level: "Mahasiswa",
+          age_group: "18-20",
+          created_at: "2026-11-01T00:00:00Z",
+        },
+      });
+    }
+    if (parsed.pathname === "/api/v1/consents") {
+      return jsonResponse({
+        success: true,
+        message: "ok",
+        data: [
+          {
+            id: "00000000-0000-4000-8000-000000000101",
+            consent_type: "privacy_notice",
+            status: "accepted",
+            policy_version: "1.0",
+            recorded_at: "2026-11-24T00:00:00Z",
+          },
+        ],
+      });
+    }
+    throw new Error(`Unexpected URL ${url}`);
+  };
+
+  const okApi = createPortalApi(
+    createServerFastApiClient(createVerifiedAuthClient(), BASE_URL, concurrentFetcher),
+  );
+  const okLoaded = await loadConsentGateForApi(okApi);
+  assert.equal(maxConcurrent, 2);
+  assert.equal(okLoaded.gate.isSatisfied, true);
+
+  // ProfileNotFoundApiError still fails closed to missing_profile (not api_error)
+  const notFoundApi = createPortalApi(
+    createServerFastApiClient(createVerifiedAuthClient(), BASE_URL, async (url) => {
+      const parsed = new URL(url);
+      if (parsed.pathname === "/api/v1/profile") {
+        return jsonResponse(
+          { success: false, message: "Profile not found", error_code: "PROFILE_NOT_FOUND" },
+          404,
+        );
+      }
+      return jsonResponse({ success: true, message: "ok", data: [] });
+    }),
+  );
+  const notFoundLoaded = await loadConsentGateForApi(notFoundApi);
+  assert.equal(notFoundLoaded.profile, null);
+  assert.equal(notFoundLoaded.gate.isSatisfied, false);
+  assert.equal(notFoundLoaded.gate.failureReason, "profile_missing");
+
+  // Profile 500 still fails closed to api_error
+  const errorApi = createPortalApi(
+    createServerFastApiClient(createVerifiedAuthClient(), BASE_URL, async () =>
+      jsonResponse({ success: false, message: "boom", error_code: "API_ERROR" }, 500),
+    ),
+  );
+  const errorLoaded = await loadConsentGateForApi(errorApi);
+  assert.equal(errorLoaded.gate.isSatisfied, false);
+  assert.equal(errorLoaded.gate.failureReason, "api_error");
+});

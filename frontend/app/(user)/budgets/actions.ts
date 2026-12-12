@@ -13,7 +13,7 @@ import { getServerActionContext } from "@/lib/portal/server";
 
 function revalidateBudgetViews() {
   revalidatePath("/budgets");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 function redirectWithFeedback(result: PortalActionResult): never {

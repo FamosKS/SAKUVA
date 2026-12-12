@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CategoryManagementList } from "@/components/portal/category-management-list";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,10 +84,10 @@ export default async function SettingsPage({
   return (
     <main className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-sakuva-dark">
+        <h1 className="text-[1.875rem] font-bold leading-[1.2] tracking-tight text-foreground sm:text-[2.25rem]">
           Pengaturan Profil, Periode &amp; Kategori
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Sesuaikan profil akun, rentang periode uang saku, serta kategori
           pemasukan dan pengeluaran Anda.
         </p>
@@ -355,77 +356,11 @@ export default async function SettingsPage({
             </div>
           </form>
 
-          {categories.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada kategori terdaftar.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {categories.map((category) => (
-                <div
-                  key={category.id}
-                  className="flex flex-col gap-2 rounded-lg border border-border p-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-foreground">
-                      {category.name}
-                    </span>
-                    <div className="flex gap-2">
-                      <Badge variant="outline">
-                        {category.transaction_type}
-                      </Badge>
-                      <Badge
-                        variant={category.is_active ? "secondary" : "accent"}
-                      >
-                        {category.is_active ? "Aktif" : "Nonaktif"}
-                      </Badge>
-                    </div>
-                  </div>
-                  <form
-                    action={updateCategoryAction}
-                    className="grid gap-2 sm:grid-cols-3"
-                  >
-                    <input
-                      type="hidden"
-                      name="category_id"
-                      value={category.id}
-                    />
-                    <Input
-                      name="name"
-                      aria-label="Nama kategori"
-                      defaultValue={category.name}
-                      required
-                    />
-                    <Select
-                      name="transaction_type"
-                      aria-label="Jenis kategori"
-                      defaultValue={category.transaction_type}
-                    >
-                      <option value="EXPENSE">EXPENSE</option>
-                      <option value="INCOME">INCOME</option>
-                    </Select>
-                    <div className="flex gap-2">
-                      <Button type="submit" variant="outline" size="sm">
-                        Perbarui
-                      </Button>
-                    </div>
-                  </form>
-                  {category.is_active ? (
-                    <form action={deleteCategoryAction}>
-                      <input
-                        type="hidden"
-                        name="category_id"
-                        value={category.id}
-                      />
-                      <Button type="submit" variant="destructive" size="sm">
-                        Nonaktifkan
-                      </Button>
-                    </form>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          )}
+          <CategoryManagementList
+            categories={categories}
+            updateCategoryAction={updateCategoryAction}
+            deleteCategoryAction={deleteCategoryAction}
+          />
         </CardContent>
       </Card>
     </main>

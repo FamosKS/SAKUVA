@@ -1,5 +1,6 @@
 import '../../../core/network/api_error.dart';
 import '../../../core/network/sakuva_api_client.dart';
+import '../../health_check/health_check_models.dart';
 import '../models/financial_models.dart';
 
 /// Flat, direct wrapper over [SakuvaApiClient] covering all PH-02 endpoints.
@@ -711,6 +712,13 @@ class SakuvaFinancialApi {
     return parseListEnvelope(json, LearningModuleItem.fromJson);
   }
 
+  Future<List<ModuleLessonItem>> listModuleLessons(String moduleId) async {
+    final json = await _client.getJson(
+      '/api/v1/learning/modules/$moduleId/lessons',
+    );
+    return parseListEnvelope(json, ModuleLessonItem.fromJson);
+  }
+
   Future<List<ContextualGuidanceItem>> getContextualGuidance({
     String? periodId,
   }) async {
@@ -762,5 +770,23 @@ class SakuvaFinancialApi {
       },
     );
     return parseListEnvelope(json, LearningProgressItem.fromJson);
+  }
+
+  // Financial Health Check — Plan 022 Read-Only Explainable MVP
+  Future<HealthCheckResult> getHealthCheck({
+    String? periodId,
+    String? asOfDate,
+  }) async {
+    final json = await _client.getJson(
+      '/api/v1/intelligence/health-check',
+      queryParameters: <String, String>{
+        'period_id': ?periodId,
+        'as_of_date': ?asOfDate,
+      },
+    );
+    return parseSuccessEnvelope(
+      json,
+      (data) => HealthCheckResult.fromJson(_asMap(data)),
+    );
   }
 }

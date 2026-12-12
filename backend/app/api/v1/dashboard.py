@@ -3,7 +3,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.dashboard import (
@@ -18,7 +22,10 @@ from app.services.dashboard import (
     get_caller_dashboard_trends,
 )
 
-router = APIRouter(tags=["Dashboard"])
+router = APIRouter(
+    tags=["Dashboard"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get(
@@ -28,7 +35,7 @@ router = APIRouter(tags=["Dashboard"])
 )
 async def get_dashboard_summary(
     period_id: UUID | None = Query(default=None),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> DashboardSummaryEnvelope:
     summary = await get_caller_dashboard_summary(
@@ -49,7 +56,7 @@ async def get_dashboard_categories(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> CategoryExpenseListEnvelope:
     categories = await get_caller_dashboard_categories(
@@ -72,7 +79,7 @@ async def get_dashboard_trends(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> TrendPointListEnvelope:
     trends = await get_caller_dashboard_trends(

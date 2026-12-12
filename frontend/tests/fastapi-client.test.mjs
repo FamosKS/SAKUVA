@@ -5,10 +5,12 @@ import {
   FastApiError,
   ProfileNotFoundApiError,
   createServerFastApiClient,
+  createVerifiedFastApiClient,
   getFastApiBaseUrl,
   getMeForCurrentSession,
   getMeForVerifiedSession,
   requestFastApiForVerifiedSession,
+  verifyAccessTokenSnapshot,
 } from "../lib/api/client.ts";
 import {
   isBudgetListEnvelope,
@@ -614,4 +616,114 @@ test("createServerFastApiClient takes fresh verified token snapshots per call an
 
   assert.deepEqual(verifiedTokens, ["snap-1", "snap-2"]);
   assert.deepEqual(authHeaders, ["Bearer snap-1", "Bearer snap-2"]);
+});
+
+test("verifyAccessTokenSnapshot normalizes app_metadata.role and fails closed on invalid or unknown roles", async () => {
+  const clientForClaims = (claims) => ({
+    auth: {
+      getClaims: async () => ({ data: { claims }, error: null }),
+    },
+  });
+
+  const adminUpper = await verifyAccessTokenSnapshot(
+    clientForClaims({
+      sub: "admin-1",
+      app_metadata: { role: " Admin " },
+      user_metadata: { role: "user" },
+    }),
+    "tok-admin",
+  );
+  assert.equal(adminUpper.role, "admin");
+
+  const studentUpper = await verifyAccessTokenSnapshot(
+    clientForClaims({
+      sub: "user-1",
+      app_metadata: { role: " USER " },
+      user_metadata: { role: "admin" },
+    }),
+    "tok-user",
+  );
+  assert.equal(studentUpper.role, "user");
+
+  const roleless = await verifyAccessTokenSnapshot(
+    clientForClaims({
+      sub: "user-2",
+      app_metadata: { provider: "email" },
+      user_metadata: { role: "admin" },
+    }),
+    "tok-roleless",
+  );
+  assert.equal(roleless.role, "user");
+
+  const fetchCalls = [];
+  for (const badMetadata of [
+    null,
+    { role: "" },
+    { role: "   " },
+    { role: "superadmin" },
+    { role: null },
+  ]) {
+    await assert.rejects(
+      () =>
+        requestFastApiForVerifiedSession(
+          clientForClaims({
+            sub: "bad-1",
+            app_metadata: badMetadata,
+            user_metadata: { role: "admin" },
+          }),
+          "tok-bad",
+          "https://api.example.test",
+          { method: "GET", path: "/api/v1/me" },
+          responseFor(fetchCalls),
+        ),
+      /Unable to verify access token/,
+    );
+  }
+  assert.deepEqual(fetchCalls, []);
+});
+
+test("createVerifiedFastApiClient reuses a request-scoped verified caller safely with isolation and fail-closed guards", async () => {
+  const requests = [];
+  const fetcher = async (url, init) => {
+    await new Promise((resolve) =>
+      setTimeout(resolve, init.headers.Authorization.endsWith("alpha") ? 10 : 1),
+    );
+    return responseFor(requests)(url, init);
+  };
+
+  const clientA = createVerifiedFastApiClient(
+    { accessToken: "jwt-alpha", subject: "user-a", role: "user" },
+    "https://api.example.test",
+    fetcher,
+  );
+  const clientB = createVerifiedFastApiClient(
+    { accessToken: "jwt-beta", subject: "user-b", role: "user" },
+    "https://api.example.test",
+    fetcher,
+  );
+
+  await Promise.all([
+    clientA.get("/api/v1/me"),
+    clientB.get("/api/v1/me"),
+    clientA.get("/api/v1/me"),
+  ]);
+
+  assert.equal(requests.length, 3);
+  assert.deepEqual(
+    requests.map((r) => r.authorization).sort(),
+    ["Bearer jwt-alpha", "Bearer jwt-alpha", "Bearer jwt-beta"],
+  );
+  for (const r of requests) {
+    assert.equal(r.cache, "no-store");
+  }
+
+  const invalidClient = createVerifiedFastApiClient(
+    { accessToken: "", subject: "user-a", role: "user" },
+    "https://api.example.test",
+    fetcher,
+  );
+  await assert.rejects(
+    () => invalidClient.get("/api/v1/me"),
+    /Unable to verify access token/,
+  );
 });

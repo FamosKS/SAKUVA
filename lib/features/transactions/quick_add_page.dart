@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -195,11 +196,11 @@ class _QuickAddPageState extends State<QuickAddPage> {
         final suggestions = _activeController.templateSuggestions;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text('Catat Cepat', style: theme.textTheme.headlineSmall),
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text('Catat Cepat', style: theme.textTheme.headlineSmall),
               const SizedBox(height: 6),
               Text(
                 'Masukkan nominal dan kategori pengeluaran, lalu konfirmasi '
@@ -430,6 +431,7 @@ class _QuickAddPageState extends State<QuickAddPage> {
                 ),
               ),
             ],
+          ),
           ),
         );
       },

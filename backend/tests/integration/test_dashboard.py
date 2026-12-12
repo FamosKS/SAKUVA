@@ -202,8 +202,8 @@ class DashboardEndpointTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"/api/v1/dashboard/trends?period_id={period_a}").status_code, 404)
 
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={period_a}").status_code, 404)
-        self.assertEqual(self.client.get("/api/v1/dashboard/summary").json()["data"]["total_expense"], 0)
+        self.assertEqual(self.client.get(f"/api/v1/dashboard/summary?period_id={period_a}").status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/dashboard/summary").status_code, 403)
 
         # Fail closed (409) if corrupted state has both detail expense and daily summary on 2026-11-02
         self._act_as(USER_A)

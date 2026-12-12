@@ -21,6 +21,7 @@ import {
   isExpenseListEnvelope,
   isForecastEnvelope,
   isForecastListEnvelope,
+  isHealthCheckEnvelope,
   isIncomeEnvelope,
   isIncomeListEnvelope,
   isInsightEnvelope,
@@ -29,6 +30,7 @@ import {
   isLearningProgressEnvelope,
   isLearningProgressListEnvelope,
   isLessonDetailEnvelope,
+  isModuleLessonListEnvelope,
   isPeriodEnvelope,
   isPeriodListEnvelope,
   isProfileEnvelope,
@@ -56,6 +58,7 @@ import {
   type ExpenseTransaction,
   type Forecast,
   type ForecastRunRequest,
+  type HealthCheckResult,
   type IncomeTransaction,
   type Insight,
   type InsightStatusUpdate,
@@ -63,6 +66,7 @@ import {
   type LearningProgress,
   type LearningProgressWrite,
   type LessonDetail,
+  type ModuleLesson,
   type Period,
   type PeriodCreate,
   type PeriodUpdate,
@@ -527,6 +531,16 @@ export function createPortalApi(client: ServerFastApiClient) {
       return response.data;
     },
 
+    async listModuleLessons(moduleId: string): Promise<ModuleLesson[]> {
+      const response = await client.get(
+        `/api/v1/learning/modules/${moduleId}/lessons`,
+        {
+          validate: isModuleLessonListEnvelope,
+        },
+      );
+      return response.data;
+    },
+
     async getContextualGuidance(
       periodId?: string,
     ): Promise<ContextualGuidanceItem[]> {
@@ -566,6 +580,20 @@ export function createPortalApi(client: ServerFastApiClient) {
       });
       return response.data;
     },
+
+    // Financial Health Check — Plan 022 Read-Only Explainable MVP
+    async getHealthCheck(
+      filters: { periodId?: string; asOfDate?: string } = {},
+    ): Promise<HealthCheckResult> {
+      const response = await client.get("/api/v1/intelligence/health-check", {
+        query: {
+          period_id: filters.periodId,
+          as_of_date: filters.asOfDate,
+        },
+        validate: isHealthCheckEnvelope,
+      });
+      return response.data;
+    },
   };
 }
 
@@ -578,16 +606,24 @@ export type LoadedConsentGate = {
 };
 
 /**
- * Loads profile and consent history sequentially (max 5 pages of 100) and
- * evaluates the fail-closed consent gate without JS timestamp re-sorting.
+ * Loads profile and page 1 of consent history concurrently (continuing
+ * sequential pagination up to max 5 pages of 100 when required consents remain
+ * unresolved) and evaluates the fail-closed consent gate without JS timestamp
+ * re-sorting.
  */
 export async function loadConsentGateForApi(
   api: PortalApi,
 ): Promise<LoadedConsentGate> {
+  const [profileOutcome, firstConsentsOutcome] = await Promise.allSettled([
+    api.getProfile(),
+    api.listConsents(1, CONSENT_PAGE_SIZE),
+  ]);
+
   let profile: Profile | null = null;
-  try {
-    profile = await api.getProfile();
-  } catch (error) {
+  if (profileOutcome.status === "fulfilled") {
+    profile = profileOutcome.value;
+  } else {
+    const error = profileOutcome.reason;
     if (error instanceof ProfileNotFoundApiError) {
       profile = null;
     } else if (
@@ -613,34 +649,34 @@ export async function loadConsentGateForApi(
   const seenTypes = new Set<string>();
   let truncated = false;
 
-  try {
-    for (let page = 1; page <= MAX_CONSENT_PAGES; page += 1) {
-      const batch = await api.listConsents(page, CONSENT_PAGE_SIZE);
-      for (const record of batch) {
-        if (!isValidConsentRecordData(record)) {
-          return {
-            profile,
-            consents: collected,
-            gate: evaluateConsentGateFailClosed("invalid_data", profile),
-          };
-        }
-        collected.push(record);
-        seenTypes.add(record.consent_type.trim().toLowerCase());
+  const processBatch = (
+    batch: ConsentRecord[],
+    page: number,
+  ): { stop: boolean; invalid: boolean } => {
+    for (const record of batch) {
+      if (!isValidConsentRecordData(record)) {
+        return { stop: true, invalid: true };
       }
-
-      const resolvedRequired =
-        seenTypes.has("privacy_notice") &&
-        (!requiresGuardian || seenTypes.has("guardian_acknowledgement"));
-
-      if (batch.length < CONSENT_PAGE_SIZE || resolvedRequired) {
-        break;
-      }
-
-      if (page === MAX_CONSENT_PAGES) {
-        truncated = true;
-      }
+      collected.push(record);
+      seenTypes.add(record.consent_type.trim().toLowerCase());
     }
-  } catch (error) {
+
+    const resolvedRequired =
+      seenTypes.has("privacy_notice") &&
+      (!requiresGuardian || seenTypes.has("guardian_acknowledgement"));
+
+    if (batch.length < CONSENT_PAGE_SIZE || resolvedRequired) {
+      return { stop: true, invalid: false };
+    }
+
+    if (page === MAX_CONSENT_PAGES) {
+      truncated = true;
+    }
+    return { stop: false, invalid: false };
+  };
+
+  if (firstConsentsOutcome.status === "rejected") {
+    const error = firstConsentsOutcome.reason;
     const reason =
       error instanceof FastApiError && error.errorCode === "INVALID_RESPONSE"
         ? "invalid_data"
@@ -650,6 +686,44 @@ export async function loadConsentGateForApi(
       consents: collected,
       gate: evaluateConsentGateFailClosed(reason, profile),
     };
+  }
+
+  const firstResult = processBatch(firstConsentsOutcome.value, 1);
+  if (firstResult.invalid) {
+    return {
+      profile,
+      consents: collected,
+      gate: evaluateConsentGateFailClosed("invalid_data", profile),
+    };
+  }
+
+  if (!firstResult.stop) {
+    try {
+      for (let page = 2; page <= MAX_CONSENT_PAGES; page += 1) {
+        const batch = await api.listConsents(page, CONSENT_PAGE_SIZE);
+        const pageResult = processBatch(batch, page);
+        if (pageResult.invalid) {
+          return {
+            profile,
+            consents: collected,
+            gate: evaluateConsentGateFailClosed("invalid_data", profile),
+          };
+        }
+        if (pageResult.stop) {
+          break;
+        }
+      }
+    } catch (error) {
+      const reason =
+        error instanceof FastApiError && error.errorCode === "INVALID_RESPONSE"
+          ? "invalid_data"
+          : "api_error";
+      return {
+        profile,
+        consents: collected,
+        gate: evaluateConsentGateFailClosed(reason, profile),
+      };
+    }
   }
 
   return {

@@ -18,6 +18,7 @@ export function loadGuidancePageData(
     PortalApi,
     | "listPeriods"
     | "listLearningModules"
+    | "listModuleLessons"
     | "getContextualGuidance"
     | "listLearningProgress"
     | "getLearningLesson"
@@ -29,6 +30,7 @@ export function loadGuidancePageData(
     {
       listPeriods: () => api.listPeriods(),
       listLearningModules: () => api.listLearningModules(),
+      listModuleLessons: (moduleId) => api.listModuleLessons(moduleId),
       getContextualGuidance: (periodId) => api.getContextualGuidance(periodId),
       listLearningProgress: () => api.listLearningProgress(),
       getLearningLesson: (lessonId) => api.getLearningLesson(lessonId),

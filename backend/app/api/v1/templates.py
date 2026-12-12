@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.pagination import PaginationParams
@@ -20,13 +24,16 @@ from app.services.templates import (
     update_caller_template,
 )
 
-router = APIRouter(tags=["Transactions"])
+router = APIRouter(
+    tags=["Transactions"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/transaction-templates", response_model=TemplateListEnvelope)
 async def list_transaction_templates(
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> TemplateListEnvelope:
     templates = await list_caller_templates(client, principal.user_id, pagination)
@@ -39,7 +46,7 @@ async def list_transaction_templates(
 @router.get("/transaction-templates/suggestions", response_model=TemplateListEnvelope)
 async def suggest_transaction_templates(
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> TemplateListEnvelope:
     suggestions = await list_caller_template_suggestions(client, principal.user_id, pagination)
@@ -56,7 +63,7 @@ async def suggest_transaction_templates(
 )
 async def create_transaction_template(
     payload: TemplateCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> TemplateEnvelope:
     template = await create_caller_template(client, principal.user_id, payload)
@@ -70,7 +77,7 @@ async def create_transaction_template(
 async def update_transaction_template(
     template_id: UUID,
     payload: TemplateUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> TemplateEnvelope:
     template = await update_caller_template(client, principal.user_id, template_id, payload)
@@ -87,7 +94,7 @@ async def update_transaction_template(
 )
 async def delete_transaction_template(
     template_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await delete_caller_template(client, principal.user_id, template_id)

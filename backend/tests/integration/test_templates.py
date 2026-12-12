@@ -204,8 +204,8 @@ class TemplatesEndpointTests(unittest.TestCase):
 
         # Admin has zero access to personal templates
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/transaction-templates").json()["data"], [])
-        self.assertEqual(self.client.get("/api/v1/transaction-templates/suggestions").json()["data"], [])
+        self.assertEqual(self.client.get("/api/v1/transaction-templates").status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/transaction-templates/suggestions").status_code, 403)
 
         # Hard delete owned template -> 204, row removed, second delete -> 404
         self._act_as(USER_A)

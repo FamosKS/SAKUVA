@@ -207,13 +207,7 @@ void main() {
         navBar.destinations
             .map((Widget w) => (w as NavigationDestination).label)
             .toList(),
-        <String>[
-          'Dashboard',
-          'Transaksi',
-          'Anggaran',
-          'Tracking',
-          'Pengaturan',
-        ],
+        <String>['Beranda', 'Transaksi', 'Anggaran', 'Insight', 'Profil'],
       );
     },
   );

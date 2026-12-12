@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/sakuva_theme.dart';
+import '../../app/widgets/sakuva_ui.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
 import 'insights_controller.dart';
@@ -13,12 +15,25 @@ class InsightsPage extends StatefulWidget {
     this.controller,
     this.initialPeriodId,
     this.onNavigateToGuidance,
+    this.onNavigateToHealthCheck,
   });
 
   final SakuvaFinancialApi api;
   final InsightsController? controller;
   final String? initialPeriodId;
   final VoidCallback? onNavigateToGuidance;
+  final VoidCallback? onNavigateToHealthCheck;
+
+  void _openHealthCheck(BuildContext context, String? periodId) {
+    if (onNavigateToHealthCheck != null) {
+      onNavigateToHealthCheck!();
+      return;
+    }
+    final String route = periodId != null
+        ? '/app/health-check?period_id=${Uri.encodeQueryComponent(periodId)}'
+        : '/app/health-check';
+    GoRouter.of(context).push(route);
+  }
 
   @override
   State<InsightsPage> createState() => _InsightsPageState();
@@ -103,28 +118,28 @@ class _InsightsPageState extends State<InsightsPage> {
         partitioned = partitionInsights(_activeController.insights);
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Ritme Saku',
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Wawasan pola pengeluaran berbasis aturan yang dapat dijelaskan.',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Ritme Saku',
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Kenali pola pengeluaran, siapkan langkah berbasis aturan yang dapat dijelaskan.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   IconButton(
                     key: const Key('insights_refresh_button'),
                     tooltip: 'Muat ulang wawasan',
@@ -212,15 +227,70 @@ class _InsightsPageState extends State<InsightsPage> {
                         : 'Analisis Ritme Saku',
                   ),
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  key: const Key('insights_guidance_cta'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 44),
+                const SizedBox(height: 10),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: colorScheme.primary.withValues(alpha: 0.22),
+                    ),
                   ),
-                  onPressed: _goToGuidance,
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: const Text('Buka Panduan Saku Kontekstual'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(
+                          'Belajar dari Pola Ritme Saku',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Buka panduan singkat yang disesuaikan dengan pola pengeluaran aktif pada periode ini.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          key: const Key('insights_guidance_cta'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 44),
+                          ),
+                          onPressed: _goToGuidance,
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: const Text('Buka Panduan Saku Kontekstual'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: OutlinedButton.icon(
+                      key: const Key('insights_health_check_cta'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
+                      onPressed: () => widget._openHealthCheck(
+                        context,
+                        _activeController.selectedPeriodId,
+                      ),
+                      icon: const Icon(Icons.health_and_safety_outlined),
+                      label: const Text('Buka Cek Kesehatan Keuangan'),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -379,6 +449,7 @@ class _InsightsPageState extends State<InsightsPage> {
                 ],
               ],
             ],
+          ),
           ),
         );
       },
@@ -548,9 +619,20 @@ class _InsightCard extends StatelessWidget {
       BehaviorInsightStatus.dismissed => Icons.do_not_disturb_on_outlined,
     };
 
+    final SakuvaSemanticColors semantic = SakuvaTheme.semanticOf(context);
+    final Color accentColor = isCritical
+        ? semantic.danger
+        : isWarning
+        ? SakuvaTheme.warmAmber
+        : semantic.success;
+
     return Card(
       key: Key('insight_card_${insight.id}'),
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: accentColor, width: 4)),
+        ),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

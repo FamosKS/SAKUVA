@@ -20,6 +20,7 @@ from app.api.v1.consents import router as consents_router
 from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.expenses import router as expenses_router
 from app.api.v1.forecast import router as forecast_router
+from app.api.v1.health_check import router as health_check_router
 from app.api.v1.incomes import router as incomes_router
 from app.api.v1.learning import router as learning_router
 from app.api.v1.me import router as me_router
@@ -30,6 +31,7 @@ from app.api.v1.tracking import router as tracking_router
 from app.core.auth import JWTVerifier
 from app.core.config import parse_cors_origins
 from app.core.errors import DomainError
+from app.core.postgrest import create_shared_postgrest_http_client
 from app.repositories.profiles import ProfileNotFoundError
 from app.schemas.common import ErrorEnvelope
 
@@ -97,7 +99,13 @@ def create_app(
     async def lifespan(_: FastAPI):
         settings = get_settings()
         application.state.jwt_verifier = JWTVerifier(settings)
-        yield
+        shared_postgrest_client = create_shared_postgrest_http_client(settings)
+        application.state.postgrest_http_client = shared_postgrest_client
+        try:
+            yield
+        finally:
+            await shared_postgrest_client.aclose()
+            application.state.postgrest_http_client = None
 
     application = FastAPI(
         title="SAKUVA API",
@@ -181,6 +189,10 @@ def create_app(
         ).model_dump()
         return JSONResponse(status_code=422, content=body)
 
+    @application.get("/health", include_in_schema=False)
+    async def health_check() -> dict[str, str]:
+        return {"status": "ok"}
+
     application.include_router(me_router, prefix="/api/v1")
     application.include_router(profile_router, prefix="/api/v1")
     application.include_router(consents_router, prefix="/api/v1")
@@ -193,6 +205,7 @@ def create_app(
     application.include_router(dashboard_router, prefix="/api/v1")
     application.include_router(tracking_router, prefix="/api/v1")
     application.include_router(behavior_router, prefix="/api/v1")
+    application.include_router(health_check_router, prefix="/api/v1")
     application.include_router(forecast_router, prefix="/api/v1")
     application.include_router(learning_router, prefix="/api/v1")
     application.include_router(admin_router, prefix="/api/v1")

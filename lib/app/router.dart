@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'theme/sakuva_theme.dart';
+import 'widgets/sakuva_ui.dart';
+
 import '../features/auth/auth_state.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
@@ -10,13 +13,16 @@ import '../features/dashboard/dashboard_page.dart';
 import '../features/financial/data/sakuva_financial_api.dart';
 import '../features/forecast/forecast_page.dart';
 import '../features/guidance/guidance_page.dart';
+import '../features/health_check/health_check_page.dart';
 import '../features/insights/insights_page.dart';
 import '../features/profile/consent_gate.dart';
 import '../features/profile/onboarding_page.dart';
 import '../features/profile/settings_page.dart';
+import '../features/scenario_lab/scenario_lab_page.dart';
 import '../features/tracking/tracking_page.dart';
 import '../features/transactions/quick_add_page.dart';
 import '../features/transactions/transactions_page.dart';
+import '../features/what_if/what_if_page.dart';
 
 String? authRedirect(AuthStatus status, String location) {
   final bool isAuthRoute = location == '/login' || location == '/register';
@@ -75,32 +81,52 @@ String? consentRedirect({
   return '/app/onboarding';
 }
 
-const List<({String path, String label, IconData icon})>
-_shellDestinations = <({String path, String label, IconData icon})>[
-  (path: '/app', label: 'Dashboard', icon: Icons.dashboard_outlined),
-  (
-    path: '/app/transactions',
-    label: 'Transaksi',
-    icon: Icons.receipt_long_outlined,
-  ),
-  (
-    path: '/app/budgets',
-    label: 'Anggaran',
-    icon: Icons.account_balance_wallet_outlined,
-  ),
-  (path: '/app/tracking', label: 'Tracking', icon: Icons.fact_check_outlined),
-  (path: '/app/settings', label: 'Pengaturan', icon: Icons.settings_outlined),
-];
+const List<({String path, String label, IconData icon, IconData selectedIcon})>
+_shellDestinations =
+    <({String path, String label, IconData icon, IconData selectedIcon})>[
+      (
+        path: '/app',
+        label: 'Beranda',
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+      ),
+      (
+        path: '/app/transactions',
+        label: 'Transaksi',
+        icon: Icons.swap_horiz_rounded,
+        selectedIcon: Icons.swap_horiz_rounded,
+      ),
+      (
+        path: '/app/budgets',
+        label: 'Anggaran',
+        icon: Icons.pie_chart_outline_rounded,
+        selectedIcon: Icons.pie_chart_rounded,
+      ),
+      (
+        path: '/app/insights',
+        label: 'Insight',
+        icon: Icons.bar_chart_rounded,
+        selectedIcon: Icons.bar_chart_rounded,
+      ),
+      (
+        path: '/app/settings',
+        label: 'Profil',
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
+      ),
+    ];
 
 int _selectedDestinationIndex(String location) {
   if (location.startsWith('/app/transactions') ||
       location.startsWith('/app/quick-add')) {
     return 1;
   }
-  if (location.startsWith('/app/budgets')) {
+  if (location.startsWith('/app/budgets') ||
+      location.startsWith('/app/what-if') ||
+      location.startsWith('/app/scenario-lab')) {
     return 2;
   }
-  if (location.startsWith('/app/tracking')) {
+  if (location.startsWith('/app/insights')) {
     return 3;
   }
   if (location.startsWith('/app/settings')) {
@@ -188,12 +214,12 @@ class _AppShellScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SAKUVA'),
+        title: const SakuvaBrandMark(showWordmark: true),
         actions: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: 12),
             child: OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(88, 44)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(84, 44)),
               onPressed: () {
                 session.signOut();
               },
@@ -202,21 +228,64 @@ class _AppShellScaffold extends StatelessWidget {
           ),
         ],
       ),
-      body: body,
+      body: SafeArea(top: false, child: body),
       bottomNavigationBar: showNavBar
-          ? NavigationBar(
-              selectedIndex: _selectedDestinationIndex(location),
-              onDestinationSelected: (int index) {
-                context.go(_shellDestinations[index].path);
-              },
-              destinations: _shellDestinations
-                  .map(
-                    (dest) => NavigationDestination(
-                      icon: Icon(dest.icon),
-                      label: dest.label,
+          ? Builder(
+              builder: (BuildContext context) {
+                final double screenWidth = MediaQuery.sizeOf(context).width;
+                final bool isNarrow = screenWidth < 400;
+                final NavigationBarThemeData baseNavTheme = Theme.of(context)
+                    .navigationBarTheme;
+                return DecoratedBox(
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: SakuvaTheme.border, width: 1),
                     ),
-                  )
-                  .toList(),
+                  ),
+                  child: NavigationBarTheme(
+                    data: baseNavTheme.copyWith(
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                      labelTextStyle: isNarrow
+                          ? WidgetStateProperty.resolveWith<TextStyle>((
+                              states,
+                            ) {
+                              final bool selected = states.contains(
+                                WidgetState.selected,
+                              );
+                              return TextStyle(
+                                fontFamily: SakuvaTheme.fontFamily,
+                                fontSize: 10.5,
+                                height: 14 / 10.5,
+                                letterSpacing: -0.25,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? SakuvaTheme.deepForest
+                                    : SakuvaTheme.mutedForeground,
+                                overflow: TextOverflow.ellipsis,
+                              );
+                            })
+                          : baseNavTheme.labelTextStyle,
+                    ),
+                    child: NavigationBar(
+                      selectedIndex: _selectedDestinationIndex(location),
+                      onDestinationSelected: (int index) {
+                        context.go(_shellDestinations[index].path);
+                      },
+                      destinations: _shellDestinations
+                          .map(
+                            (dest) => NavigationDestination(
+                              icon: Icon(dest.icon),
+                              selectedIcon: Icon(dest.selectedIcon),
+                              label: dest.label,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                );
+              },
             )
           : null,
     );
@@ -279,8 +348,25 @@ GoRouter createAppRouter(
     routes: <RouteBase>[
       GoRoute(
         path: '/auth/loading',
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        builder: (context, state) => const Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SakuvaBrandMark(showWordmark: true, size: 36),
+                    SizedBox(height: 20),
+                    CircularProgressIndicator(),
+                    SizedBox(height: 14),
+                    Text('Menyiapkan sesi SAKUVA...'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: '/login',
@@ -325,6 +411,18 @@ GoRouter createAppRouter(
                 : const _StageOneRouteSlot(
                     title: 'Ritme Saku',
                     subtitle: 'Wawasan pola pengeluaran berbasis aturan.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/health-check',
+            builder: (context, state) => financialApi != null
+                ? HealthCheckPage(
+                    api: financialApi,
+                    initialPeriodId: state.uri.queryParameters['period_id'],
+                  )
+                : const _StageOneRouteSlot(
+                    title: 'Cek Kesehatan Keuangan',
+                    subtitle: 'Evaluasi kebiasaan uang saku secara transparan dan hanya-baca.',
                   ),
           ),
           GoRoute(
@@ -389,6 +487,22 @@ GoRouter createAppRouter(
                     title: 'Anggaran',
                     subtitle: 'Pengelolaan anggaran periode dan kategori.',
                   ),
+          ),
+          GoRoute(
+            path: '/app/what-if',
+            builder: (context, state) => financialApi != null
+                ? WhatIfPage(
+                    api: financialApi,
+                    initialPeriodId: state.uri.queryParameters['period_id'],
+                  )
+                : const _StageOneRouteSlot(
+                    title: 'Simulasi What If?',
+                    subtitle: 'Uji dampak keputusan keuangan secara simulasi sebelum bertindak.',
+                  ),
+          ),
+          GoRoute(
+            path: '/app/scenario-lab',
+            builder: (context, state) => const ScenarioLabPage(),
           ),
           GoRoute(
             path: '/app/tracking',

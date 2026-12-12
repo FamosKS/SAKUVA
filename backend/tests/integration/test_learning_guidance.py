@@ -316,10 +316,50 @@ def test_admin_denied_on_personal_contextual_and_progress_endpoints() -> None:
     admin_client = _make_client(store, user_id=ADMIN_ID, role="admin")
 
     for method, url in [
+        ("GET", "/api/v1/learning/modules"),
+        ("GET", f"/api/v1/learning/modules/{MOD_PUB}/lessons"),
         ("GET", "/api/v1/learning/contextual"),
+        ("GET", f"/api/v1/learning/lessons/{LESSON_BUDGET}"),
         ("POST", f"/api/v1/learning/lessons/{LESSON_BUDGET}/complete"),
         ("GET", "/api/v1/learning/progress"),
     ]:
         res = admin_client.request(method, url)
         assert res.status_code == 403
         assert res.json()["error_code"] == "FORBIDDEN"
+
+
+def test_module_lessons_endpoint_returns_ordered_lessons_with_caller_progress_and_404_for_unpublished() -> None:
+    store = _seed_store()
+    client_a = _make_client(store, user_id=USER_A, role="user")
+    client_b = _make_client(store, user_id=USER_B, role="user")
+
+    # User A marks LESSON_BUDGET completed; User B has no progress
+    done = client_a.post(
+        f"/api/v1/learning/lessons/{LESSON_BUDGET}/complete",
+        json={"completion_status": "completed"},
+    )
+    assert done.status_code == 200
+
+    res_a = client_a.get(f"/api/v1/learning/modules/{MOD_PUB}/lessons")
+    assert res_a.status_code == 200
+    items_a = res_a.json()["data"]
+    assert len(items_a) >= 2
+    assert [item["sequence_number"] for item in items_a] == sorted(
+        item["sequence_number"] for item in items_a
+    )
+    by_id_a = {item["id"]: item for item in items_a}
+    assert by_id_a[LESSON_BUDGET]["completion_status"] == "completed"
+    assert by_id_a[LESSON_TRACKING]["completion_status"] is None
+
+    # Caller-specific progress: User B sees None for LESSON_BUDGET
+    res_b = client_b.get(f"/api/v1/learning/modules/{MOD_PUB}/lessons")
+    assert res_b.status_code == 200
+    by_id_b = {item["id"]: item for item in res_b.json()["data"]}
+    assert by_id_b[LESSON_BUDGET]["completion_status"] is None
+
+    # Unpublished and missing modules return 404
+    assert client_a.get(f"/api/v1/learning/modules/{MOD_DRAFT}/lessons").status_code == 404
+    assert (
+        client_a.get("/api/v1/learning/modules/99999999-0000-4000-8000-000000000099/lessons").status_code
+        == 404
+    )

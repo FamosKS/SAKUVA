@@ -329,7 +329,9 @@ def test_ws6_openapi_contract_achieves_full_65_of_65_parity_with_429_and_422() -
             if method.lower() in ("get", "post", "put", "patch", "delete"):
                 runtime_ops.add((_normalize_path(path), method.lower()))
 
-    assert len(contract_ops) == 65
+    assert len(contract_ops) == 67
     missing = contract_ops - runtime_ops
     assert missing == set(), f"Missing OpenAPI operations in FastAPI runtime: {missing}"
+    extra = runtime_ops - contract_ops
+    assert extra == set(), f"Undocumented FastAPI runtime operations missing in OpenAPI: {extra}"
 

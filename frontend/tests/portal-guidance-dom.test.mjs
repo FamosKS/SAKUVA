@@ -266,6 +266,56 @@ test("GuidanceWorkspace renders selected lesson detail, empty state, and error s
   assert.ok(container.querySelector('a[href="/budgets"]'));
 });
 
+test("GuidanceWorkspace detail panel hides redundant buttons monotonically when read or completed", () => {
+  const lesson = {
+    id: LESSON_BUDGET,
+    module_id: MODULE_ID,
+    title: "Menata Ulang Anggaran Saat Batas Tercapai",
+    content: "Isi lengkap panduan menata anggaran harian.",
+    sequence_number: 1,
+    action_target: "FORECAST",
+    context_mappings: [],
+  };
+
+  const completedView = render(
+    React.createElement(GuidanceWorkspace, {
+      periods: [samplePeriod()],
+      selectedPeriod: samplePeriod(),
+      contextualGuidance: [],
+      modules: [],
+      progress: [
+        {
+          lesson_id: LESSON_BUDGET,
+          completion_status: "completed",
+          completed_at: "2026-11-24T12:00:00+00:00",
+        },
+      ],
+      selectedLesson: lesson,
+      lessonNotFound: false,
+      loadError: null,
+      recordProgressAction: async () => ({
+        ok: true,
+        message: "ok",
+        data: null,
+      }),
+    }),
+  );
+
+  assert.equal(
+    completedView.queryByRole("button", { name: /Tandai Dibaca/i }),
+    null,
+  );
+  assert.equal(
+    completedView.queryByRole("button", { name: /Tandai Selesai/i }),
+    null,
+  );
+  assert.ok(
+    completedView.container.querySelector(
+      `a[href="/forecast?period_id=${PERIOD_ID}"]`,
+    ),
+  );
+});
+
 test("InsightsWorkspace and ForecastWorkspace render non-breaking contextual guidance entry points", () => {
   const items = sampleContextualItems();
   const insightsView = render(
@@ -304,6 +354,45 @@ test("InsightsWorkspace and ForecastWorkspace render non-breaking contextual gui
   assert.ok(
     forecastView.container.querySelector(
       `a[href="/guidance?period_id=${PERIOD_ID}&lesson=${LESSON_TRACKING}"]`,
+    ),
+  );
+});
+
+test("GuidanceWorkspace renders browsable published module lessons when contextual guidance is empty", () => {
+  const { getByText, container } = render(
+    React.createElement(GuidanceWorkspace, {
+      periods: [samplePeriod()],
+      selectedPeriod: samplePeriod(),
+      contextualGuidance: [],
+      modules: sampleModules(),
+      moduleLessonsByModuleId: {
+        [MODULE_ID]: [
+          {
+            id: LESSON_BUDGET,
+            module_id: MODULE_ID,
+            title: "Evaluasi Batas 100%",
+            sequence_number: 1,
+            action_target: "BUDGETS",
+            completion_status: "read",
+          },
+        ],
+      },
+      progress: [],
+      selectedLesson: null,
+      lessonNotFound: false,
+      loadError: null,
+      recordProgressAction: async () => ({
+        ok: false,
+        code: "API_ERROR",
+        error: "error",
+      }),
+    }),
+  );
+
+  assert.ok(getByText("1. Evaluasi Batas 100%"));
+  assert.ok(
+    container.querySelector(
+      `a[href="/guidance?period_id=${PERIOD_ID}&lesson=${LESSON_BUDGET}"]`,
     ),
   );
 });

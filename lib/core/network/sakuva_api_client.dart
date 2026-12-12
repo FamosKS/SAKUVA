@@ -2,28 +2,43 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../features/auth/auth_state.dart';
 import '../config/api_config.dart';
 import 'api_error.dart';
 
 typedef AccessTokenProvider = String? Function();
+typedef AccessTokenRefresher = Future<SessionRefreshResult> Function();
+typedef LocalSessionCleaner = Future<void> Function();
 
 /// Request-scoped HTTP client for SAKUVA FastAPI `/api/v1/*` endpoints.
 ///
 /// Reads a fresh caller JWT from [tokenProvider] on every request, refuses
-/// missing/empty tokens before invoking [http.Client], and holds zero mutable
-/// shared authorization headers.
+/// missing/empty tokens before invoking [http.Client], holds zero mutable
+/// shared authorization headers, and supports at most one coordinated token
+/// refresh + safe idempotent retry (`GET`, `HEAD`, `OPTIONS`) on HTTP 401.
 class SakuvaApiClient {
   SakuvaApiClient({
     required this._config,
     required this._tokenProvider,
+    this._tokenRefresher,
+    this._onTerminalAuthFailure,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client(),
        _ownsClient = httpClient == null;
 
+  static const Set<String> _safeRetryMethods = <String>{
+    'GET',
+    'HEAD',
+    'OPTIONS',
+  };
+
   final ApiConfig _config;
   final AccessTokenProvider _tokenProvider;
+  final AccessTokenRefresher? _tokenRefresher;
+  final LocalSessionCleaner? _onTerminalAuthFailure;
   final http.Client _httpClient;
   final bool _ownsClient;
+  Future<SessionRefreshResult>? _inFlightRefresh;
 
   Future<Map<String, dynamic>> getJson(
     String path, {
@@ -101,6 +116,54 @@ class SakuvaApiClient {
     return token;
   }
 
+  Future<SessionRefreshResult> _coordinateRefresh({
+    required String failedToken,
+  }) async {
+    final existing = _inFlightRefresh;
+    if (existing != null) {
+      return existing;
+    }
+
+    final latestToken = _tokenProvider()?.trim();
+    if (latestToken != null &&
+        latestToken.isNotEmpty &&
+        latestToken != failedToken) {
+      return SessionRefreshResult(
+        outcome: SessionRefreshOutcome.refreshed,
+        accessToken: latestToken,
+      );
+    }
+
+    final refresher = _tokenRefresher;
+    if (refresher == null) {
+      return const SessionRefreshResult(
+        outcome: SessionRefreshOutcome.unavailable,
+      );
+    }
+
+    final future = refresher();
+    _inFlightRefresh = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(_inFlightRefresh, future)) {
+        _inFlightRefresh = null;
+      }
+    }
+  }
+
+  Future<void> _clearLocalSessionSafely() async {
+    final cleaner = _onTerminalAuthFailure;
+    if (cleaner == null) {
+      return;
+    }
+    try {
+      await cleaner();
+    } catch (_) {
+      // Preserve the original HTTP 401 failure if local cleanup throws.
+    }
+  }
+
   Future<Map<String, dynamic>> _sendJson(
     String method,
     String path, {
@@ -126,9 +189,11 @@ class SakuvaApiClient {
     Map<String, Object?>? body,
     Map<String, String>? queryParameters,
     required bool expectNoContent,
+    bool isRetry = false,
+    String? overrideAccessToken,
   }) async {
     final uri = _buildUri(path, queryParameters);
-    final accessToken = _requireFreshToken();
+    final accessToken = overrideAccessToken ?? _requireFreshToken();
 
     final headers = <String, String>{
       'Authorization': 'Bearer $accessToken',
@@ -149,6 +214,37 @@ class SakuvaApiClient {
       rethrow;
     } catch (_) {
       throw const NetworkApiException();
+    }
+
+    if (response.statusCode == 401 && !isRetry && _tokenRefresher != null) {
+      final refreshResult = await _coordinateRefresh(failedToken: accessToken);
+      switch (refreshResult.outcome) {
+        case SessionRefreshOutcome.refreshed:
+          final freshToken =
+              refreshResult.accessToken?.trim().isNotEmpty == true
+              ? refreshResult.accessToken!.trim()
+              : _tokenProvider()?.trim();
+          final bool canRetrySafely = _safeRetryMethods.contains(
+            method.toUpperCase(),
+          );
+          if (canRetrySafely && freshToken != null && freshToken.isNotEmpty) {
+            return _sendRaw(
+              method,
+              path,
+              body: body,
+              queryParameters: queryParameters,
+              expectNoContent: expectNoContent,
+              isRetry: true,
+              overrideAccessToken: freshToken,
+            );
+          }
+        case SessionRefreshOutcome.retryableNetworkError:
+          throw const NetworkApiException();
+        case SessionRefreshOutcome.invalidSession:
+          await _clearLocalSessionSafely();
+        case SessionRefreshOutcome.unavailable:
+          break;
+      }
     }
 
     if (response.statusCode == 204 && expectNoContent) {

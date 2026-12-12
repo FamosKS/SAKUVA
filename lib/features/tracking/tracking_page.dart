@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -139,19 +140,19 @@ class _TrackingPageState extends State<TrackingPage> {
             tracking != null;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Tracking Harian',
-                      style: theme.textTheme.headlineSmall,
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Tracking Harian',
+                        style: theme.textTheme.headlineSmall,
+                      ),
                     ),
-                  ),
                   IconButton(
                     key: const Key('tracking_refresh_button'),
                     tooltip: 'Muat ulang tracking harian',
@@ -245,6 +246,7 @@ class _TrackingPageState extends State<TrackingPage> {
                 ],
               ],
             ],
+          ),
           ),
         );
       },

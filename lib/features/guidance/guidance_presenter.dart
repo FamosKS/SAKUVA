@@ -4,7 +4,13 @@ typedef GuidanceActionRoute = ({String route, String label});
 
 /// Maps an allowlisted F5-01 `action_target` to its internal Flutter `GoRouter`
 /// path and Indonesian CTA label. Never resolves external URLs.
-GuidanceActionRoute? resolveGuidanceActionRoute(GuidanceActionTarget target) {
+GuidanceActionRoute? resolveGuidanceActionRoute(
+  GuidanceActionTarget target, {
+  String? periodId,
+}) {
+  final String encodedPeriod = periodId != null && periodId.trim().isNotEmpty
+      ? '?period_id=${Uri.encodeQueryComponent(periodId.trim())}'
+      : '';
   return switch (target) {
     GuidanceActionTarget.budgets => (
       route: '/app/budgets',
@@ -19,11 +25,11 @@ GuidanceActionRoute? resolveGuidanceActionRoute(GuidanceActionTarget target) {
       label: 'Buka Transaksi',
     ),
     GuidanceActionTarget.forecast => (
-      route: '/app/forecast',
+      route: '/app/forecast$encodedPeriod',
       label: 'Buka Prediksi Saku',
     ),
     GuidanceActionTarget.insights => (
-      route: '/app/insights',
+      route: '/app/insights$encodedPeriod',
       label: 'Buka Ritme Saku',
     ),
     GuidanceActionTarget.none => null,

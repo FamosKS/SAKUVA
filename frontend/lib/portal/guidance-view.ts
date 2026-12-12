@@ -42,11 +42,23 @@ const ACTION_TARGET_MAP: Record<ActionTarget, ActionTargetLink | null> = {
  */
 export function resolveActionTarget(
   target: ActionTarget | string,
+  periodId?: string | null,
 ): ActionTargetLink | null {
-  if (Object.prototype.hasOwnProperty.call(ACTION_TARGET_MAP, target)) {
-    return ACTION_TARGET_MAP[target as ActionTarget];
+  if (!Object.prototype.hasOwnProperty.call(ACTION_TARGET_MAP, target)) {
+    return null;
   }
-  return null;
+  const base = ACTION_TARGET_MAP[target as ActionTarget];
+  if (!base) {
+    return null;
+  }
+  const trimmedPeriod = periodId?.trim();
+  if (trimmedPeriod && (target === "FORECAST" || target === "INSIGHTS")) {
+    return {
+      href: `${base.href}?period_id=${encodeURIComponent(trimmedPeriod)}`,
+      label: base.label,
+    };
+  }
+  return base;
 }
 
 export function getContextMeta(

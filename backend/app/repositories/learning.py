@@ -126,6 +126,62 @@ async def list_published_lessons(client: PostgRESTClient) -> list[PublishedLesso
     return lessons
 
 
+async def list_published_module_lessons(
+    client: PostgRESTClient,
+    module_id: UUID,
+) -> list[PublishedLessonRecord]:
+    mod_resp = await client.get(
+        "/learning_modules",
+        params={
+            "select": "id",
+            "id": f"eq.{module_id}",
+            "is_published": "eq.true",
+        },
+    )
+    try:
+        mod_rows = mod_resp.json()
+    finally:
+        await mod_resp.aclose()
+    if not isinstance(mod_rows, list):
+        raise UpstreamUnavailableError()
+    if not mod_rows:
+        raise NotFoundError("Learning module not found")
+
+    response = await client.get(
+        "/lessons",
+        params={
+            "select": _LESSON_SELECT,
+            "module_id": f"eq.{module_id}",
+            "order": "sequence_number.asc,id.asc",
+        },
+    )
+    try:
+        rows = response.json()
+    finally:
+        await response.aclose()
+    if not isinstance(rows, list):
+        raise UpstreamUnavailableError()
+
+    lessons: list[PublishedLessonRecord] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        action_target = str(row.get("action_target") or "NONE").strip().upper()
+        if action_target not in ALLOWED_ACTION_TARGETS:
+            action_target = "NONE"
+        lessons.append(
+            PublishedLessonRecord(
+                id=UUID(str(row["id"])),
+                module_id=UUID(str(row["module_id"])),
+                title=str(row["title"]),
+                content=str(row["content"]),
+                sequence_number=int(row["sequence_number"]),
+                action_target=action_target,
+            )
+        )
+    return lessons
+
+
 async def list_context_mappings(
     client: PostgRESTClient,
     *,

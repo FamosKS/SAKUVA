@@ -4,15 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative w-full rounded-xl border p-4 text-sm",
+  "relative w-full rounded-2xl border p-4 text-[15px]",
   {
     variants: {
       variant: {
         default: "border-border bg-card text-foreground",
-        info: "border-sakuva-mint bg-secondary text-sakuva-dark",
-        warning: "border-sakuva-amber bg-sakuva-amber/15 text-sakuva-dark",
+        info: "border-info/25 bg-info-soft text-info-soft-foreground",
+        success: "border-success/25 bg-success-soft text-success-soft-foreground",
+        warning: "border-warning/30 bg-warning-soft text-warning-soft-foreground",
         destructive:
-          "border-destructive/40 bg-destructive/10 text-destructive",
+          "border-danger/30 bg-danger-soft text-danger-soft-foreground",
       },
     },
     defaultVariants: {
@@ -42,7 +43,7 @@ export function Alert({
 export function AlertTitle({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
-      className={cn("mb-1 font-semibold leading-none tracking-tight", className)}
+      className={cn("mb-1 text-base font-semibold leading-snug tracking-tight", className)}
       {...props}
     />
   );
@@ -52,7 +53,7 @@ export function AlertDescription({
   className,
   ...props
 }: ComponentProps<"div">) {
-  return <div className={cn("text-sm leading-relaxed", className)} {...props} />;
+  return <div className={cn("text-[15px] leading-relaxed", className)} {...props} />;
 }
 
 export { alertVariants };

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/sakuva_theme.dart';
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -554,80 +556,181 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return ListenableBuilder(
       listenable: _activeController,
       builder: (context, _) {
+        final int loadedIncomeTotal = _activeController.incomes.fold<int>(
+          0,
+          (sum, item) => sum + item.amount,
+        );
+        final int loadedExpenseTotal = _activeController.expenses.fold<int>(
+          0,
+          (sum, item) => sum + item.amount,
+        );
+        final semantic = SakuvaTheme.semanticOf(context);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Transaksi',
-                      style: theme.textTheme.headlineSmall,
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text('Transaksi', style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Catatan kecil, gambaran besar.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      key: const Key('transactions_quick_add_cta'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
+                      onPressed: _goToQuickAdd,
+                      icon: const Icon(Icons.flash_on_outlined),
+                      label: const Text('Catat Cepat'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  key: const Key('transactions_summary_card'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Pemasukan',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    RupiahFormatter.format(loadedIncomeTotal),
+                                    style: SakuvaTheme.tabularNumStyle(
+                                      theme.textTheme.titleLarge,
+                                      color: semantic.success,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          VerticalDivider(
+                            width: 24,
+                            thickness: 1,
+                            color: semantic.border,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Pengeluaran',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    RupiahFormatter.format(loadedExpenseTotal),
+                                    style: SakuvaTheme.tabularNumStyle(
+                                      theme.textTheme.titleLarge,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  FilledButton.icon(
-                    key: const Key('transactions_quick_add_cta'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(128, 44),
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<_TransactionsTab>(
+                  showSelectedIcon: false,
+                  style: ButtonStyle(
+                    padding: WidgetStateProperty.all(
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                     ),
-                    onPressed: _goToQuickAdd,
-                    icon: const Icon(Icons.flash_on_outlined),
-                    label: const Text('Catat Cepat'),
                   ),
+                  segments: const <ButtonSegment<_TransactionsTab>>[
+                    ButtonSegment<_TransactionsTab>(
+                      value: _TransactionsTab.expenses,
+                      label: Text(
+                        'Pengeluaran',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ButtonSegment<_TransactionsTab>(
+                      value: _TransactionsTab.incomes,
+                      label: Text(
+                        'Pemasukan',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ButtonSegment<_TransactionsTab>(
+                      value: _TransactionsTab.templates,
+                      label: Text(
+                        'Template',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  selected: <_TransactionsTab>{_selectedTab},
+                  onSelectionChanged: (selection) {
+                    setState(() {
+                      _selectedTab = selection.first;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                if (_activeController.mutationErrorMessage != null) ...<Widget>[
+                  _TransactionsBanner(
+                    message: _activeController.mutationErrorMessage!,
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                  ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-              const SizedBox(height: 12),
-              SegmentedButton<_TransactionsTab>(
-                segments: const <ButtonSegment<_TransactionsTab>>[
-                  ButtonSegment<_TransactionsTab>(
-                    value: _TransactionsTab.expenses,
-                    label: Text('Pengeluaran'),
+                if (_activeController.mutationSuccessMessage !=
+                    null) ...<Widget>[
+                  _TransactionsBanner(
+                    message: _activeController.mutationSuccessMessage!,
+                    backgroundColor: colorScheme.secondaryContainer,
+                    foregroundColor: colorScheme.onSecondaryContainer,
                   ),
-                  ButtonSegment<_TransactionsTab>(
-                    value: _TransactionsTab.incomes,
-                    label: Text('Pemasukan'),
-                  ),
-                  ButtonSegment<_TransactionsTab>(
-                    value: _TransactionsTab.templates,
-                    label: Text('Template'),
-                  ),
+                  const SizedBox(height: 12),
                 ],
-                selected: <_TransactionsTab>{_selectedTab},
-                onSelectionChanged: (selection) {
-                  setState(() {
-                    _selectedTab = selection.first;
-                  });
+                if (_selectedTab != _TransactionsTab.templates) ...<Widget>[
+                  _buildFilterCard(context),
+                  const SizedBox(height: 12),
+                ],
+                switch (_selectedTab) {
+                  _TransactionsTab.expenses => _buildExpensesSection(context),
+                  _TransactionsTab.incomes => _buildIncomesSection(context),
+                  _TransactionsTab.templates => _buildTemplatesSection(context),
                 },
-              ),
-              const SizedBox(height: 12),
-              if (_activeController.mutationErrorMessage != null) ...<Widget>[
-                _TransactionsBanner(
-                  message: _activeController.mutationErrorMessage!,
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                ),
-                const SizedBox(height: 12),
               ],
-              if (_activeController.mutationSuccessMessage != null) ...<Widget>[
-                _TransactionsBanner(
-                  message: _activeController.mutationSuccessMessage!,
-                  backgroundColor: colorScheme.secondaryContainer,
-                  foregroundColor: colorScheme.onSecondaryContainer,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_selectedTab != _TransactionsTab.templates) ...<Widget>[
-                _buildFilterCard(context),
-                const SizedBox(height: 12),
-              ],
-              switch (_selectedTab) {
-                _TransactionsTab.expenses => _buildExpensesSection(context),
-                _TransactionsTab.incomes => _buildIncomesSection(context),
-                _TransactionsTab.templates => _buildTemplatesSection(context),
-              },
-            ],
+            ),
           ),
         );
       },
@@ -684,7 +787,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     key: const Key('transactions_filter_start'),
                     controller: _startDateFilterController,
                     decoration: const InputDecoration(
-                      labelText: 'Dari (YYYY-MM-DD)',
+                      labelText: 'Dari',
+                      hintText: 'YYYY-MM-DD',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -695,7 +799,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     key: const Key('transactions_filter_end'),
                     controller: _endDateFilterController,
                     decoration: const InputDecoration(
-                      labelText: 'Sampai (YYYY-MM-DD)',
+                      labelText: 'Sampai',
+                      hintText: 'YYYY-MM-DD',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -764,45 +869,85 @@ class _TransactionsPageState extends State<TransactionsPage> {
             final categoryName = _activeController.categoryNameById(
               expense.categoryId,
             );
+            final hasNote = expense.note != null && expense.note!.isNotEmpty;
             return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text(RupiahFormatter.format(expense.amount)),
-                subtitle: Text(
-                  expense.note != null && expense.note!.isNotEmpty
-                      ? '$categoryName • ${expense.transactionDate}\n${expense.note}'
-                      : '$categoryName • ${expense.transactionDate}',
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    IconButton(
-                      tooltip: 'Edit pengeluaran',
-                      constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
-                      ),
-                      onPressed: _activeController.isSubmitting
-                          ? null
-                          : () => _showEditExpenseDialog(expense),
-                      icon: const Icon(Icons.edit_outlined),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        SakuvaCategoryAvatar(categoryName: categoryName),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                hasNote ? expense.note! : categoryName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '$categoryName • ${expense.transactionDate}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          RupiahFormatter.format(expense.amount),
+                          style: SakuvaTheme.tabularNumStyle(
+                            Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: 'Hapus pengeluaran',
-                      constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
-                      ),
-                      onPressed: _activeController.isSubmitting
-                          ? null
-                          : () => _confirmAndDelete(
-                              title: 'Hapus Pengeluaran',
-                              content:
-                                  'Catatan pengeluaran ${RupiahFormatter.format(expense.amount)} akan dihapus.',
-                              onDelete: () =>
-                                  _activeController.deleteExpense(expense.id),
-                            ),
-                      icon: const Icon(Icons.delete_outline),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: 'Edit pengeluaran',
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                          onPressed: _activeController.isSubmitting
+                              ? null
+                              : () => _showEditExpenseDialog(expense),
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                        ),
+                        IconButton(
+                          tooltip: 'Hapus pengeluaran',
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                          onPressed: _activeController.isSubmitting
+                              ? null
+                              : () => _confirmAndDelete(
+                                  title: 'Hapus Pengeluaran',
+                                  content:
+                                      'Catatan pengeluaran ${RupiahFormatter.format(expense.amount)} akan dihapus.',
+                                  onDelete: () => _activeController
+                                      .deleteExpense(expense.id),
+                                ),
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -880,47 +1025,90 @@ class _TransactionsPageState extends State<TransactionsPage> {
             final categoryName = _activeController.categoryNameById(
               income.categoryId,
             );
+            final hasNote = income.note != null && income.note!.isNotEmpty;
+            final semantic = SakuvaTheme.semanticOf(context);
             return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text(
-                  RupiahFormatter.format(income.amount, showPlus: true),
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                subtitle: Text(
-                  income.note != null && income.note!.isNotEmpty
-                      ? '$categoryName • ${income.transactionDate}\n${income.note}'
-                      : '$categoryName • ${income.transactionDate}',
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    IconButton(
-                      tooltip: 'Edit pemasukan',
-                      constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
-                      ),
-                      onPressed: _activeController.isSubmitting
-                          ? null
-                          : () => _showIncomeDialog(existing: income),
-                      icon: const Icon(Icons.edit_outlined),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        SakuvaCategoryAvatar(
+                          categoryName: categoryName,
+                          isIncome: true,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                hasNote ? income.note! : categoryName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '$categoryName • ${income.transactionDate}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          RupiahFormatter.format(income.amount, showPlus: true),
+                          style: SakuvaTheme.tabularNumStyle(
+                            Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                            color: semantic.success,
+                          ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: 'Hapus pemasukan',
-                      constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
-                      ),
-                      onPressed: _activeController.isSubmitting
-                          ? null
-                          : () => _confirmAndDelete(
-                              title: 'Hapus Pemasukan',
-                              content:
-                                  'Catatan pemasukan ${RupiahFormatter.format(income.amount)} akan dihapus.',
-                              onDelete: () =>
-                                  _activeController.deleteIncome(income.id),
-                            ),
-                      icon: const Icon(Icons.delete_outline),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: 'Edit pemasukan',
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                          onPressed: _activeController.isSubmitting
+                              ? null
+                              : () => _showIncomeDialog(existing: income),
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                        ),
+                        IconButton(
+                          tooltip: 'Hapus pemasukan',
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                          onPressed: _activeController.isSubmitting
+                              ? null
+                              : () => _confirmAndDelete(
+                                  title: 'Hapus Pemasukan',
+                                  content:
+                                      'Catatan pemasukan ${RupiahFormatter.format(income.amount)} akan dihapus.',
+                                  onDelete: () =>
+                                      _activeController.deleteIncome(income.id),
+                                ),
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                        ),
+                      ],
                     ),
                   ],
                 ),

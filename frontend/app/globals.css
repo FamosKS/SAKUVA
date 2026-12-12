@@ -1,43 +1,86 @@
 @import "tailwindcss";
 
 :root {
-  /* Locked SAKUVA brand HEX tokens */
+  /* Locked SAKUVA brand anchor primitives */
   --deep-forest: #143D35;
   --fresh-mint: #64D8A3;
   --warm-amber: #F2B95E;
   --dark-neutral: #172B27;
 
-  /* Semantic design tokens */
+  /* SAKUVA Design System v1.0 — Light theme semantic tokens */
   --surface: #F7F9F7;
   --surface-elevated: #FFFFFF;
+  --surface-muted: #EEF3F0;
+  --surface-inverse: #143D35;
+  --surface-inverse-foreground: #FFFFFF;
   --text: #172B27;
-  --text-muted: #4A5F5A;
-  --border-subtle: #D5E0DC;
-  --focus: #143D35;
+  --text-muted: #52665F;
+  --border-subtle: #DFE8E2;
+  --border-strong: #B7C7BD;
+  --input-outline: #71877B;
+  --focus: #237A5D;
+
+  /* Semantic status tokens */
+  --success: #16794A;
+  --success-foreground: #FFFFFF;
+  --success-soft: #EAF7EF;
+  --success-soft-foreground: #14532D;
+  --warning: #A16207;
+  --warning-foreground: #FFFFFF;
+  --warning-soft: #FFF6E5;
+  --warning-soft-foreground: #7C3E00;
+  --danger: #B42318;
+  --danger-foreground: #FFFFFF;
+  --danger-soft: #FEECEB;
+  --danger-soft-foreground: #8A1C13;
+  --info: #175CD3;
+  --info-foreground: #FFFFFF;
+  --info-soft: #EFF6FF;
+  --info-soft-foreground: #1849A9;
   --error: #B3261E;
 
-  /* shadcn/ui semantic CSS variables mapped to SAKUVA palette */
+  /* Semantic chart tokens */
+  --chart-actual: #143D35;
+  --chart-projection: #A16207;
+  --chart-income: #2874A6;
+  --chart-expense: #B42318;
+  --chart-savings: #654DA8;
+  --chart-budget: #71877B;
+
+  /* shadcn/ui semantic CSS variables mapped to SAKUVA Design System v1.0 */
   --background: var(--surface);
   --foreground: var(--text);
   --card: var(--surface-elevated);
   --card-foreground: var(--text);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--text);
   --primary: var(--deep-forest);
+  --primary-hover: #0F302A;
+  --primary-active: #0B2722;
   --primary-foreground: #FFFFFF;
-  --secondary: #E7F7EF;
+  --secondary: #E2F6EB;
+  --secondary-hover: #D2EFDF;
   --secondary-foreground: var(--deep-forest);
-  --muted: #EDF2F0;
+  --muted: var(--surface-muted);
   --muted-foreground: var(--text-muted);
-  --accent: var(--warm-amber);
-  --accent-foreground: var(--dark-neutral);
-  --destructive: var(--error);
-  --destructive-foreground: #FFFFFF;
+  --accent: #FFF2D8;
+  --accent-foreground: #4A3510;
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-foreground);
   --border: var(--border-subtle);
-  --input: var(--border-subtle);
+  --input: var(--input-outline);
   --ring: var(--focus);
   --radius: 0.75rem;
+
+  /* Motion curve & elevation tokens */
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-sakuva-sm: 0 1px 2px 0 rgb(20 61 53 / 5%);
+  --shadow-sakuva-md: 0 8px 24px -8px rgb(20 61 53 / 12%), 0 2px 6px -2px rgb(20 61 53 / 6%);
 }
 
 @theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
   --color-sakuva-forest: var(--deep-forest);
   --color-sakuva-mint: var(--fresh-mint);
   --color-sakuva-amber: var(--warm-amber);
@@ -47,9 +90,17 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-inverse-foreground: var(--surface-inverse-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -58,13 +109,41 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+
+  --color-chart-actual: var(--chart-actual);
+  --color-chart-projection: var(--chart-projection);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-savings: var(--chart-savings);
+  --color-chart-budget: var(--chart-budget);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: 1rem;
+  --radius-dialog: 1.25rem;
+  --radius-panel: 1.5rem;
 }
 
 @layer base {
@@ -73,53 +152,143 @@
     border-color: var(--border);
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
   body {
     margin: 0;
-    background: var(--surface);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
   button,
   a {
     min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
+  .sakuva-number {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .sakuva-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
   .app-shell-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 20px;
-    padding: 14px 24px;
-    background: var(--deep-forest);
-    color: var(--surface-elevated);
+    gap: 10px 16px;
+    min-height: 64px;
+    padding: 12px 16px;
+    background: var(--card);
+    color: var(--foreground);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-shell-sidebar {
+    background: var(--card);
+    border-right: 1px solid var(--border);
   }
 
   .app-shell-main {
-    max-width: 1080px;
-    margin: 24px auto;
-    padding: 24px;
-    background: var(--surface-elevated);
-    border-radius: 12px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .app-shell-header {
+      padding: 12px 24px;
+    }
+
+    .app-shell-main {
+      padding: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .app-shell-main {
+      padding: 24px 32px;
+    }
   }
 
   .auth-shell-main {
-    max-width: 720px;
-    margin: 32px auto;
+    width: 100%;
+    max-width: 460px;
+    margin: 40px auto;
     padding: 24px;
-    background: var(--surface-elevated);
-    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .auth-shell-main {
+      margin: 64px auto;
+      padding: 32px;
+    }
   }
 
   .alert-error {
-    color: var(--error);
+    color: var(--danger-soft-foreground);
+    background: var(--danger-soft);
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 }

@@ -17,7 +17,7 @@ import { getServerActionContext } from "@/lib/portal/server";
 
 function revalidateSettingsViews() {
   revalidatePath("/settings");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/transactions");
   revalidatePath("/budgets");
   revalidatePath("/tracking");

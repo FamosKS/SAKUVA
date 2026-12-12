@@ -1,0 +1,53 @@
+Urutan langkah yang saya rekomendasikan
+1. Tahap 1 — Functional verification PH-05
+   
+   Prioritaskan verifikasi alur:
+   - Insight atau kondisi keuangan memunculkan panduan yang sesuai.
+   - Pengguna dapat membuka dan membaca panduan.
+   - Status read dan completed tersimpan di database.
+   - Tombol tindakan mengarahkan pengguna ke fitur SAKUVA yang tepat.
+   - Tidak ada kuis, skor, atau quiz-gated progression.
+   Sebagian besar alur ini sebenarnya sudah lulus UAT Android pada Infinix X6833B dan verifikasi SSR Web.
+2. Tahap 2 — Tutup kekurangan verifikasi integrasi
+   
+   Lakukan local full-stack smoke verification yang sebelumnya belum dilaksanakan untuk menguji Stage 1B dan Stage 2 bersama-sama:
+   - Supabase lokal.
+   - FastAPI.
+   - Next.js User Portal.
+   - Next.js Admin Portal.
+   - RLS, caller JWT, dan immutable audit.
+   Ini penting karena pengujian masing-masing komponen yang lulus belum otomatis membuktikan seluruh integrasi berjalan baik.
+3. Tahap 3 — Selesaikan dan terima PH-05
+   
+   Tinjau hasil Stage 2 PASS WITH LIMITATIONS dan pastikan batas pekerjaan yang belum selesai tercatat dengan benar.
+   
+   WS-5, WS-6, dan WS-7 tidak perlu dipaksakan masuk ke demo apabila bukan fungsi utama yang akan didemonstrasikan. Ketiganya memiliki gerbang tersendiri:
+   - WS-5: P5-D06.
+   - WS-6: C-02.
+   - WS-7: C-01 dan otorisasi destruktif terpisah.
+4. Tahap 4 — UI/UX refinement
+   
+   Setelah fungsi utama terverifikasi, baru lakukan penyempurnaan:
+   - Tampilan Dashboard dan CTA Belajar dari Pola.
+   - Halaman katalog dan detail panduan.
+   - Kartu contextual guidance pada Insights dan Forecast.
+   - Navigasi, typography, spacing, warna, dan hierarki informasi.
+   - Responsivitas portal web.
+   Fokusnya memperbaiki pengalaman penggunaan, bukan menambahkan fitur baru.
+5. Tahap 5 — Regression dan demo readiness
+   
+   Uji ulang fungsi setelah perubahan UI/UX, buat APK dan Web build, lalu lakukan rehearsal pada 6 Desember untuk presentasi 7 Desember.
+
+Jadwal kerja yang disarankan
+Tanggal	Prioritas
+2–3 Desember	Functional verification dan integrasi PH-05
+3–4 Desember	UI/UX refinement
+5 Desember	Regression testing dan perbaikan temuan kritis
+6 Desember	Demo rehearsal
+7 Desember	Presentasi SAKUVA
+
+Baiklah, pokoknya aku tidak mau kita hanya terhenti progres hanya dengan mengurus dokumen, pokoknya aku memberi aturan kepadamu:
+
+1. Kalau buat dokumen wajib 1 x revisi sampai tuntas setelah itu baru eksekusi prompt
+2. Kalau hasilnya kurang, perbaiki eksekusi, dan langsung buatkan laporan hasil
+3. Setelah laporan hasil sudah kamu anggap bagus, langsung mulai ke langkah berikutnya dengan kembali ke aturan no 1

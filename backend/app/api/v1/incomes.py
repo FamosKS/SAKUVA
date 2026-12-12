@@ -3,7 +3,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.pagination import PaginationParams
@@ -21,7 +25,10 @@ from app.services.transactions import (
     update_caller_income,
 )
 
-router = APIRouter(tags=["Transactions"])
+router = APIRouter(
+    tags=["Transactions"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/incomes", response_model=IncomeListEnvelope)
@@ -30,7 +37,7 @@ async def list_incomes(
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> IncomeListEnvelope:
     incomes = await list_caller_incomes(
@@ -54,7 +61,7 @@ async def list_incomes(
 )
 async def create_income(
     payload: TransactionCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> IncomeEnvelope:
     income = await create_caller_income(client, principal.user_id, payload)
@@ -67,7 +74,7 @@ async def create_income(
 @router.get("/incomes/{income_id}", response_model=IncomeEnvelope)
 async def get_income(
     income_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> IncomeEnvelope:
     income = await get_caller_income(client, principal.user_id, income_id)
@@ -81,7 +88,7 @@ async def get_income(
 async def update_income(
     income_id: UUID,
     payload: TransactionUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> IncomeEnvelope:
     income = await update_caller_income(client, principal.user_id, income_id, payload)
@@ -98,7 +105,7 @@ async def update_income(
 )
 async def delete_income(
     income_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await delete_caller_income(client, principal.user_id, income_id)

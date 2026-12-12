@@ -23,7 +23,7 @@ export async function saveProfileAndConsentAction(
 
   if (result.ok) {
     revalidatePath("/onboarding");
-    revalidatePath("/");
+    revalidatePath("/dashboard");
     revalidatePath("/settings");
   }
 
@@ -42,10 +42,10 @@ export async function createInitialPeriodAction(
   }
 
   if (result.ok) {
-    revalidatePath("/");
+    revalidatePath("/dashboard");
     revalidatePath("/onboarding");
     revalidatePath("/settings");
-    redirect("/");
+    redirect("/dashboard");
   }
 
   return result;

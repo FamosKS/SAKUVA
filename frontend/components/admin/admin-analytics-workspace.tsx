@@ -36,8 +36,10 @@ function AggregateMetricCard({ item }: { item: AdminAggregate }) {
         data-suppressed="true"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold text-sakuva-dark">{meta.label}</h3>
-          <Badge variant="accent" className="gap-1">
+          <h3 className="min-w-0 text-sm font-semibold text-sakuva-dark">
+            {meta.label}
+          </h3>
+          <Badge variant="accent" className="shrink-0 gap-1">
             <Lock className="h-3 w-3" aria-hidden="true" />
             {suppression.badgeLabel}
           </Badge>
@@ -64,13 +66,15 @@ function AggregateMetricCard({ item }: { item: AdminAggregate }) {
       data-suppressed="false"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold text-sakuva-dark">{meta.label}</h3>
-        <Badge variant="secondary">
+        <h3 className="min-w-0 text-sm font-semibold text-sakuva-dark">
+          {meta.label}
+        </h3>
+        <Badge variant="secondary" className="shrink-0">
           Kohort n = {item.cohort_size ?? "—"}
         </Badge>
       </div>
       <div className="flex items-baseline gap-1.5">
-        <span className="text-2xl font-bold tracking-tight text-sakuva-forest">
+        <span className="text-2xl font-bold tracking-tight tabular-nums text-sakuva-forest">
           {formattedValue}
         </span>
         <span className="text-xs font-medium text-muted-foreground">

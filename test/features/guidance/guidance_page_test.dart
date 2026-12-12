@@ -319,6 +319,16 @@ void main() {
         postedProgress.map((item) => item['completion_status']).toList(),
         <String>['read', 'completed'],
       );
+      // Monotonic Detail Panduan UI: completed hides redundant buttons and renders badge
+      expect(find.byKey(const Key('guidance_detail_mark_read')), findsNothing);
+      expect(
+        find.byKey(const Key('guidance_detail_mark_complete')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('guidance_detail_completed_badge')),
+        findsOneWidget,
+      );
     },
   );
 
@@ -350,4 +360,87 @@ void main() {
     expect(find.byKey(const Key('guidance_load_error_banner')), findsOneWidget);
     expect(find.text('Coba Lagi'), findsOneWidget);
   });
+
+  testWidgets(
+    'GuidancePage expands published module lessons and opens lesson detail without contextual triggers',
+    (tester) async {
+      const String modId = '90000000-0000-4000-8000-000000000001';
+      const String lessonId = 'a0000000-0000-4000-8000-000000000001';
+      final SakuvaFinancialApi api = _buildApi((request) async {
+        final String path = request.url.path;
+        if (path == '/api/v1/periods') {
+          return _jsonOk(const <Object?>[]);
+        }
+        if (path == '/api/v1/learning/contextual' ||
+            path == '/api/v1/learning/progress') {
+          return _jsonOk(const <Object?>[]);
+        }
+        if (path == '/api/v1/learning/modules') {
+          return _jsonOk(<Object?>[
+            <String, Object?>{
+              'id': modId,
+              'title': 'Strategi Anggaran',
+              'description': 'Materi dasar anggaran.',
+              'is_published': true,
+              'created_at': '2026-12-01T00:00:00Z',
+            },
+          ]);
+        }
+        if (path == '/api/v1/learning/modules/$modId/lessons') {
+          return _jsonOk(<Object?>[
+            <String, Object?>{
+              'id': lessonId,
+              'module_id': modId,
+              'title': 'Evaluasi Batas 100%',
+              'sequence_number': 1,
+              'action_target': 'BUDGETS',
+              'completion_status': 'read',
+            },
+          ]);
+        }
+        if (path == '/api/v1/learning/lessons/$lessonId') {
+          return _jsonOk(<String, Object?>{
+            'id': lessonId,
+            'module_id': modId,
+            'title': 'Evaluasi Batas 100%',
+            'content': 'Konten detail evaluasi anggaran.',
+            'sequence_number': 1,
+            'action_target': 'BUDGETS',
+            'context_mappings': const <Object?>[],
+          });
+        }
+        return _jsonOk(const <Object?>[]);
+      });
+
+      await tester.pumpWidget(_wrap(GuidancePage(api: api)));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('guidance_empty_contextual')),
+        findsOneWidget,
+      );
+      final Finder toggleBtn = find.byKey(
+        const Key(
+          'guidance_module_toggle_90000000-0000-4000-8000-000000000001',
+        ),
+      );
+      await tester.ensureVisible(toggleBtn);
+      await tester.tap(toggleBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('1. Evaluasi Batas 100%'), findsOneWidget);
+
+      final Finder openBtn = find.byKey(
+        const Key(
+          'guidance_module_lesson_open_a0000000-0000-4000-8000-000000000001',
+        ),
+      );
+      await tester.ensureVisible(openBtn);
+      await tester.tap(openBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('guidance_detail_card')), findsOneWidget);
+      expect(find.text('Konten detail evaluasi anggaran.'), findsOneWidget);
+    },
+  );
 }

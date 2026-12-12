@@ -309,8 +309,8 @@ class IncomesEndpointTests(unittest.TestCase):
 
         # Admin has zero access to personal income records
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/incomes").json()["data"], [])
-        self.assertEqual(self.client.get(f"/api/v1/incomes/{inc1_id}").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/incomes").status_code, 403)
+        self.assertEqual(self.client.get(f"/api/v1/incomes/{inc1_id}").status_code, 403)
 
         # Owner deletes income -> 204, second delete -> 404
         self._act_as(USER_A)

@@ -1,6 +1,13 @@
 import 'package:flutter/foundation.dart';
 
-class MissingSupabaseConfiguration implements Exception {}
+class MissingSupabaseConfiguration implements Exception {
+  const MissingSupabaseConfiguration([this.code = 'SUPABASE_CONFIG_INVALID']);
+
+  final String code;
+
+  @override
+  String toString() => 'MissingSupabaseConfiguration($code)';
+}
 
 /// Validates and holds SAKUVA's Supabase client configuration (`D-03`).
 ///
@@ -36,7 +43,7 @@ class SupabaseConfig {
     final normalizedUrl = url.trim().replaceFirst(RegExp(r'/+$'), '');
     final normalizedKey = publishableKey.trim();
     if (normalizedUrl.isEmpty || normalizedKey.isEmpty) {
-      throw MissingSupabaseConfiguration();
+      throw const MissingSupabaseConfiguration('SUPABASE_DEFINE_MISSING');
     }
 
     // Compile-time release/non-debug guard: in release/profile builds,
@@ -51,7 +58,9 @@ class SupabaseConfig {
     if (allowLocalLoopbackHttp &&
         (effectiveReleaseBuild ||
             !_overrideEnvironments.contains(normalizedEnv))) {
-      throw MissingSupabaseConfiguration();
+      throw const MissingSupabaseConfiguration(
+        'SUPABASE_RELEASE_LOOPBACK_FORBIDDEN',
+      );
     }
 
     final Uri? uri = Uri.tryParse(normalizedUrl);
@@ -61,7 +70,7 @@ class SupabaseConfig {
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||
         uri.hasFragment) {
-      throw MissingSupabaseConfiguration();
+      throw const MissingSupabaseConfiguration('SUPABASE_URL_INVALID');
     }
 
     final String scheme = uri.scheme.toLowerCase();
@@ -81,10 +90,10 @@ class SupabaseConfig {
           publishableKey: normalizedKey,
         );
       }
-      throw MissingSupabaseConfiguration();
+      throw const MissingSupabaseConfiguration('SUPABASE_HTTPS_REQUIRED');
     }
 
-    throw MissingSupabaseConfiguration();
+    throw const MissingSupabaseConfiguration('SUPABASE_HTTPS_REQUIRED');
   }
 
   factory SupabaseConfig.fromDartDefines() {

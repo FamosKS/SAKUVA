@@ -80,7 +80,8 @@ export function AdminAuditViewer({
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Setiap tindakan pembuatan, pembaruan, publikasi, atau pengarsipan di
-            CMS Panduan akan muncul otomatis di sini.
+            CMS Panduan maupun pembaruan Aturan Perilaku akan muncul otomatis di
+            sini.
           </p>
         </div>
       ) : null}

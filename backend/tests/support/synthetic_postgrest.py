@@ -169,6 +169,9 @@ def _matches_filter(value: Any, expr: str) -> bool:
         return str(value) >= expr[4:]
     if expr == "is.null":
         return value is None
+    if expr.startswith("in.(") and expr.endswith(")"):
+        allowed = {item.strip() for item in expr[4:-1].split(",") if item.strip()}
+        return value is not None and str(value) in allowed
     raise ValueError(f"Unsupported synthetic filter: {expr}")
 
 

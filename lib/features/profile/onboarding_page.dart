@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/widgets/sakuva_ui.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import 'consent_gate.dart';
 import 'onboarding_controller.dart';
@@ -166,14 +167,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
             _activeController.isRefreshingConsent;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                'Onboarding & Persetujuan',
-                style: theme.textTheme.headlineSmall,
-              ),
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Onboarding & Persetujuan',
+                  style: theme.textTheme.headlineSmall,
+                ),
               const SizedBox(height: 6),
               Text(
                 'Lengkapi profil singkat dan persetujuan privasi agar Anda '
@@ -491,6 +492,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 ),
               ],
             ],
+          ),
           ),
         );
       },

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/sakuva_theme.dart';
+import '../../app/widgets/sakuva_ui.dart';
 import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
@@ -139,93 +141,128 @@ class _ForecastPageState extends State<ForecastPage> {
         final ForecastResult? latest = _activeController.latestForecast;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _buildHeader(theme, colorScheme),
-              const SizedBox(height: 12),
-              if (_activeController.periodsErrorMessage != null) ...<Widget>[
-                _ErrorBannerCard(
-                  key: const Key('forecast_periods_error'),
-                  title: 'Gagal Memuat Periode',
-                  message: _activeController.periodsErrorMessage!,
-                  onRetry: _activeController.loadInitial,
-                ),
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _buildHeader(theme, colorScheme),
                 const SizedBox(height: 12),
-              ],
-              if (_activeController.isLoadingPeriods && periods.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else if (_activeController.hasNoPeriod)
-                _buildEmptyPeriodsCard(theme)
-              else if (selectedPeriod != null) ...<Widget>[
-                _buildControlsCard(theme, periods, selectedPeriod),
-                const SizedBox(height: 12),
-                if (_activeController.feedbackMessage != null) ...<Widget>[
-                  _FeedbackBannerCard(
-                    key: const Key('forecast_feedback_banner'),
-                    title: 'Prediksi Diperbarui',
-                    message: _activeController.feedbackMessage!,
-                    isError: false,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_activeController.runErrorMessage != null) ...<Widget>[
-                  _FeedbackBannerCard(
-                    key: const Key('forecast_run_error_banner'),
-                    title: 'Prediksi Belum Berhasil',
-                    message: _activeController.runErrorMessage!,
-                    isError: true,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_activeController.forecastErrorMessage != null) ...<Widget>[
+                if (_activeController.periodsErrorMessage != null) ...<Widget>[
                   _ErrorBannerCard(
-                    key: const Key('forecast_load_error'),
-                    title: 'Gagal Memuat Prediksi Saku',
-                    message: _activeController.forecastErrorMessage!,
-                    onRetry: _activeController.refresh,
+                    key: const Key('forecast_periods_error'),
+                    title: 'Gagal Memuat Periode',
+                    message: _activeController.periodsErrorMessage!,
+                    onRetry: _activeController.loadInitial,
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (_activeController.isLoadingForecast && latest == null)
+                if (_activeController.isLoadingPeriods && periods.isEmpty)
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: CircularProgressIndicator(),
                     ),
                   )
-                else if (latest != null) ...<Widget>[
-                  _ActualFinancialCard(
-                    forecast: latest,
-                    selectedPeriod: selectedPeriod,
-                  ),
+                else if (_activeController.hasNoPeriod)
+                  _buildEmptyPeriodsCard(theme)
+                else if (selectedPeriod != null) ...<Widget>[
+                  _buildControlsCard(theme, periods, selectedPeriod),
                   const SizedBox(height: 12),
-                  _ForecastEstimateCard(forecast: latest),
-                ] else if (_activeController.forecastErrorMessage == null)
-                  _buildEmptyForecastCard(theme),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('forecast_guidance_cta'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 44),
+                  if (_activeController.feedbackMessage != null) ...<Widget>[
+                    _FeedbackBannerCard(
+                      key: const Key('forecast_feedback_banner'),
+                      title: 'Prediksi Diperbarui',
+                      message: _activeController.feedbackMessage!,
+                      isError: false,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_activeController.runErrorMessage != null) ...<Widget>[
+                    _FeedbackBannerCard(
+                      key: const Key('forecast_run_error_banner'),
+                      title: 'Prediksi Belum Berhasil',
+                      message: _activeController.runErrorMessage!,
+                      isError: true,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_activeController.forecastErrorMessage !=
+                      null) ...<Widget>[
+                    _ErrorBannerCard(
+                      key: const Key('forecast_load_error'),
+                      title: 'Gagal Memuat Prediksi Saku',
+                      message: _activeController.forecastErrorMessage!,
+                      onRetry: _activeController.refresh,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_activeController.isLoadingForecast && latest == null)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
+                  else if (latest != null) ...<Widget>[
+                    _ActualFinancialCard(
+                      forecast: latest,
+                      selectedPeriod: selectedPeriod,
+                    ),
+                    const SizedBox(height: 12),
+                    _ForecastEstimateCard(forecast: latest),
+                  ] else if (_activeController.forecastErrorMessage == null)
+                    _buildEmptyForecastCard(theme),
+                  const SizedBox(height: 12),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colorScheme.primary.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Belajar dari Pola Prediksi Saku',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Pelajari cara menjaga kelengkapan catatan harian dan membaca estimasi proyeksi dengan tenang.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            key: const Key('forecast_guidance_cta'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 44),
+                            ),
+                            onPressed: _goToGuidance,
+                            icon: const Icon(Icons.menu_book_outlined),
+                            label: const Text('Buka Panduan Saku Kontekstual'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  onPressed: _goToGuidance,
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: const Text('Buka Panduan Saku Kontekstual'),
-                ),
-                const SizedBox(height: 16),
-                _ForecastHistorySection(
-                  history: _activeController.history,
-                  hasLoadError: _activeController.forecastErrorMessage != null,
-                ),
+                  const SizedBox(height: 16),
+                  _ForecastHistorySection(
+                    history: _activeController.history,
+                    hasLoadError:
+                        _activeController.forecastErrorMessage != null,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },
@@ -343,34 +380,44 @@ class _ForecastPageState extends State<ForecastPage> {
                     },
             ),
             const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text('Tanggal Acuan', style: theme.textTheme.labelMedium),
                       const SizedBox(height: 2),
                       Text(
                         _activeController.asOfDate,
                         key: const Key('forecast_as_of_date_value'),
-                        style: theme.textTheme.titleSmall,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: SakuvaTheme.tabularNumStyle(
+                          theme.textTheme.titleSmall,
+                        ),
                       ),
                     ],
                   ),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('forecast_pick_date_button'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(120, 44),
+                  OutlinedButton.icon(
+                    key: const Key('forecast_pick_date_button'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(120, 44),
+                    ),
+                    onPressed: _activeController.isRunningForecast
+                        ? null
+                        : () => _pickAsOfDate(selectedPeriod),
+                    icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                    label: const Text('Ubah Tanggal'),
                   ),
-                  onPressed: _activeController.isRunningForecast
-                      ? null
-                      : () => _pickAsOfDate(selectedPeriod),
-                  icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                  label: const Text('Ubah Tanggal'),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

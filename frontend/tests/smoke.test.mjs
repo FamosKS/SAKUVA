@@ -10,11 +10,13 @@ const frontendRoot = resolve(import.meta.dirname, "..");
 test("Next.js foundation exposes user, admin, and shell entry points", () => {
   for (const relativePath of [
     "app/layout.tsx",
+    "app/page.tsx",
     "app/(user)/layout.tsx",
-    "app/(user)/page.tsx",
+    "app/(user)/dashboard/page.tsx",
     "app/admin/layout.tsx",
     "app/admin/page.tsx",
     "app/login/page.tsx",
+    "app/register/page.tsx",
     "components/app-shell.tsx",
     "components/auth-shell.tsx",
   ]) {
@@ -106,7 +108,7 @@ test("PH-02F user portal routes, Safe-to-Spend placeholder, and admin isolation 
   }
 
   for (const pagePath of [
-    "app/(user)/page.tsx",
+    "app/(user)/dashboard/page.tsx",
     "app/(user)/onboarding/page.tsx",
     "app/(user)/transactions/page.tsx",
     "app/(user)/budgets/page.tsx",
@@ -122,7 +124,7 @@ test("PH-02F user portal routes, Safe-to-Spend placeholder, and admin isolation 
   }
 
   const dashboard = readFileSync(
-    resolve(frontendRoot, "app/(user)/page.tsx"),
+    resolve(frontendRoot, "app/(user)/dashboard/page.tsx"),
     "utf8",
   );
   assert.equal(
@@ -513,4 +515,23 @@ test("PH-05 Admin governance routes (WS-3, WS-4, WS-5, WS-6) and isolation invar
     true,
     "WS-5 Admin Rule Editor Server Action must exist",
   );
+});
+
+test("User and Admin route groups provide graceful error boundaries and layout fault guards", () => {
+  for (const relativePath of [
+    "app/(user)/error.tsx",
+    "app/admin/error.tsx",
+  ]) {
+    const fullPath = resolve(frontendRoot, relativePath);
+    assert.equal(existsSync(fullPath), true, `${relativePath} should exist`);
+    const source = readFileSync(fullPath, "utf8");
+    assert.equal(source.includes('role="alert"'), true, `${relativePath} should declare role="alert"`);
+    assert.equal(source.includes("reset"), true, `${relativePath} should provide retry reset action`);
+  }
+
+  const adminLayout = readFileSync(resolve(frontendRoot, "app/admin/layout.tsx"), "utf8");
+  assert.equal(adminLayout.includes("catch"), true, "app/admin/layout.tsx must catch non-auth errors gracefully");
+
+  const userLayout = readFileSync(resolve(frontendRoot, "app/(user)/layout.tsx"), "utf8");
+  assert.equal(userLayout.includes("catch"), true, "app/(user)/layout.tsx must catch non-auth errors gracefully");
 });

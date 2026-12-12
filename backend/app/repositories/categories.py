@@ -9,8 +9,19 @@ from app.core.postgrest import PostgRESTClient
 from app.schemas.categories import Category, CategoryCreate
 from app.schemas.pagination import PaginationParams
 
-_CATEGORY_PUBLIC_SELECT = "id,name,transaction_type,is_active"
 _CATEGORY_INTERNAL_SELECT = "id,user_id,name,transaction_type,is_active"
+
+
+def _to_category(raw: dict[str, Any]) -> Category:
+    return Category.model_validate(
+        {
+            "id": raw["id"],
+            "name": raw["name"],
+            "transaction_type": raw["transaction_type"],
+            "is_active": raw["is_active"],
+            "is_system": raw.get("user_id") is None,
+        }
+    )
 
 
 @dataclass(frozen=True)
@@ -29,7 +40,7 @@ async def list_active_categories(
         params={
             "is_active": "eq.true",
             "or": f"(user_id.is.null,user_id.eq.{user_id})",
-            "select": _CATEGORY_PUBLIC_SELECT,
+            "select": _CATEGORY_INTERNAL_SELECT,
             "order": "transaction_type.asc,name.asc,id.asc",
             "offset": str(pagination.offset),
             "limit": str(pagination.limit),
@@ -41,7 +52,7 @@ async def list_active_categories(
         await response.aclose()
     if not isinstance(rows, list):
         raise UpstreamUnavailableError()
-    return [Category.model_validate(row) for row in rows]
+    return [_to_category(row) for row in rows]
 
 
 async def get_category_record(
@@ -66,14 +77,7 @@ async def get_category_record(
     raw = rows[0]
     raw_owner = raw.get("user_id")
     owner_id = UUID(str(raw_owner)) if raw_owner is not None else None
-    category = Category.model_validate(
-        {
-            "id": raw["id"],
-            "name": raw["name"],
-            "transaction_type": raw["transaction_type"],
-            "is_active": raw["is_active"],
-        }
-    )
+    category = _to_category(raw)
     return CategoryRecordRow(category=category, owner_id=owner_id)
 
 
@@ -84,7 +88,7 @@ async def create_category(
 ) -> Category:
     response = await client.post(
         "/categories",
-        params={"select": _CATEGORY_PUBLIC_SELECT},
+        params={"select": _CATEGORY_INTERNAL_SELECT},
         json={
             "user_id": str(user_id),
             "name": payload.name,
@@ -99,7 +103,7 @@ async def create_category(
         await response.aclose()
     if not isinstance(rows, list) or not rows:
         raise UpstreamUnavailableError()
-    return Category.model_validate(rows[0])
+    return _to_category(rows[0])
 
 
 async def update_category(
@@ -113,7 +117,7 @@ async def update_category(
         params={
             "id": f"eq.{category_id}",
             "user_id": f"eq.{user_id}",
-            "select": _CATEGORY_PUBLIC_SELECT,
+            "select": _CATEGORY_INTERNAL_SELECT,
         },
         json=updates,
         prefer="return=representation",
@@ -124,7 +128,7 @@ async def update_category(
         await response.aclose()
     if not isinstance(rows, list) or not rows:
         raise NotFoundError("Category not found")
-    return Category.model_validate(rows[0])
+    return _to_category(rows[0])
 
 
 async def deactivate_category(

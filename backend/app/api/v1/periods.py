@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import get_pagination_params, get_postgrest_client, get_principal
+from app.api.deps import (
+    get_pagination_params,
+    get_postgrest_client,
+    require_student_principal,
+)
 from app.core.auth import Principal
 from app.core.postgrest import PostgRESTClient
 from app.schemas.pagination import PaginationParams
@@ -20,13 +24,16 @@ from app.services.periods import (
     update_caller_period,
 )
 
-router = APIRouter(tags=["Periods and categories"])
+router = APIRouter(
+    tags=["Periods and categories"],
+    dependencies=[Depends(require_student_principal)],
+)
 
 
 @router.get("/periods", response_model=PeriodListEnvelope)
 async def list_periods(
     pagination: PaginationParams = Depends(get_pagination_params),
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> PeriodListEnvelope:
     periods = await list_caller_periods(client, principal.user_id, pagination)
@@ -43,7 +50,7 @@ async def list_periods(
 )
 async def create_period(
     payload: PeriodCreate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> PeriodEnvelope:
     period = await create_caller_period(client, principal.user_id, payload)
@@ -56,7 +63,7 @@ async def create_period(
 @router.get("/periods/{period_id}", response_model=PeriodEnvelope)
 async def get_period(
     period_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> PeriodEnvelope:
     period = await get_caller_period(client, principal.user_id, period_id)
@@ -70,7 +77,7 @@ async def get_period(
 async def update_period(
     period_id: UUID,
     payload: PeriodUpdate,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> PeriodEnvelope:
     period = await update_caller_period(client, principal.user_id, period_id, payload)
@@ -87,7 +94,7 @@ async def update_period(
 )
 async def delete_period(
     period_id: UUID,
-    principal: Principal = Depends(get_principal),
+    principal: Principal = Depends(require_student_principal),
     client: PostgRESTClient = Depends(get_postgrest_client),
 ) -> Response:
     await delete_caller_period(client, principal.user_id, period_id)

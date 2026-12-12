@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-viewport="desktop">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAKUVA — Prototype What If? &amp; Scenario Lab (EXEC-001)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- Prototype Review Bar -->
+  <header class="proto-bar" aria-label="Kontrol review prototype EXEC-001">
+    <div class="proto-bar-inner">
+      <div class="proto-bar-brand">
+        <span class="proto-pill">EXEC-001 · WHAT IF? &amp; SCENARIO LAB</span>
+        <span class="proto-note">Shared Logical Simulation Engine · Data Ilustrasi In-Memory · Tanpa Transaksi Aktual</span>
+      </div>
+      <div class="proto-bar-controls">
+        <div class="segmented" role="group" aria-label="Pilih ukuran layar">
+          <button type="button" id="btn-vp-mobile" class="seg-btn" aria-pressed="false">Mobile (390px)</button>
+          <button type="button" id="btn-vp-desktop" class="seg-btn is-active" aria-pressed="true">Desktop (1280px)</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih tema warna">
+          <button type="button" id="btn-theme-light" class="seg-btn is-active" aria-pressed="true">Terang</button>
+          <button type="button" id="btn-theme-dark" class="seg-btn" aria-pressed="false">Gelap</button>
+        </div>
+        <button type="button" id="btn-reset-all" class="proto-action-btn">Reset Simulasi</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="proto-stage">
+    <div class="app-frame" id="app-frame">
+      <!-- Desktop 248px Sidebar -->
+      <aside class="web-sidebar" id="web-sidebar" aria-label="Navigasi utama SAKUVA">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <div class="brand-name">SAKUVA</div>
+            <div class="brand-tagline">Uangmu, Lebih Terarah.</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="Menu simulasi dan konteks"></nav>
+        <div class="sidebar-footer">
+          <span class="badge badge-info">Estimasi · Integer Rupiah</span>
+          <p class="caption-text">Simulasi bersifat lokal (in-memory) dan tidak mengubah saldo atau transaksi aktual SAKUVA.</p>
+        </div>
+      </aside>
+
+      <div class="app-column">
+        <header class="app-topbar" id="app-topbar"></header>
+        <main id="main-content" class="app-main" tabindex="-1" aria-live="polite"></main>
+        <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navigasi 5 tab mobile SAKUVA"></nav>
+      </div>
+    </div>
+  </div>
+
+  <div id="live-toast" class="live-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="simulation-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/widgets/sakuva_ui.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
 import 'guidance_controller.dart';
@@ -106,24 +107,24 @@ class _GuidancePageState extends State<GuidancePage> {
             _activeController.selectedLesson;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Panduan Saku',
-                          style: theme.textTheme.headlineSmall,
-                        ),
+          child: SakuvaPageFrame(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Panduan Saku',
+                            style: theme.textTheme.headlineSmall,
+                          ),
                         const SizedBox(height: 4),
                         Text(
-                          'Panduan finansial kontekstual yang disesuaikan dengan Ritme Saku dan Prediksi Saku untuk refleksi mandiri — bukan nasihat keuangan profesional.',
+                          'Panduan finansial kontekstual yang disesuaikan dengan Ritme Saku dan Prediksi Saku untuk refleksi mandiri, bukan nasihat keuangan profesional.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -291,34 +292,132 @@ class _GuidancePageState extends State<GuidancePage> {
                     ),
                   )
                 else
-                  ...modules.map(
-                    (mod) => Padding(
+                  ...modules.map((mod) {
+                    final bool isExpanded =
+                        _activeController.expandedModuleId == mod.id;
+                    final List<ModuleLessonItem> moduleLessons =
+                        _activeController.lessonsForModule(mod.id);
+                    return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Card(
+                        key: Key('guidance_module_${mod.id}'),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                              Text(
-                                mod.title,
-                                style: theme.textTheme.titleSmall,
+                              Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          mod.title,
+                                          style: theme.textTheme.titleSmall,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          mod.description ?? 'Panduan ringkas pengelolaan uang saku untuk pelajar.',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  OutlinedButton(
+                                    key: Key(
+                                      'guidance_module_toggle_${mod.id}',
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(96, 44),
+                                    ),
+                                    onPressed: () => _activeController
+                                        .toggleModuleLessons(mod.id),
+                                    child: Text(
+                                      isExpanded ? 'Tutup' : 'Lihat Materi',
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                mod.description ?? 'Panduan ringkas pengelolaan uang saku untuk pelajar.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
+                              if (isExpanded) ...<Widget>[
+                                const Divider(height: 20),
+                                if (_activeController.isLoadingModuleLessons)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                else if (_activeController
+                                        .moduleLessonsErrorMessage !=
+                                    null)
+                                  Text(
+                                    _activeController
+                                        .moduleLessonsErrorMessage!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.error,
+                                    ),
+                                  )
+                                else if (moduleLessons.isEmpty)
+                                  Text(
+                                    'Belum ada materi dalam modul ini.',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  )
+                                else
+                                  ...moduleLessons.map((lesson) {
+                                    final LearningCompletionStatus? status =
+                                        _activeController.statusForLesson(
+                                          lesson.id,
+                                          fallback: lesson.completionStatus,
+                                        );
+                                    return ListTile(
+                                      key: Key(
+                                        'guidance_module_lesson_${lesson.id}',
+                                      ),
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(
+                                        '${lesson.sequenceNumber}. ${lesson.title}',
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                      subtitle: Text(
+                                        completionStatusLabel(status),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                      trailing: TextButton(
+                                        key: Key(
+                                          'guidance_module_lesson_open_${lesson.id}',
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          minimumSize: const Size(64, 44),
+                                        ),
+                                        onPressed: () => _activeController
+                                            .openLesson(lesson.id),
+                                        child: const Text('Baca'),
+                                      ),
+                                    );
+                                  }),
+                              ],
                             ],
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
               ],
             ],
+          ),
           ),
         );
       },
@@ -531,12 +630,17 @@ class _GuidancePageState extends State<GuidancePage> {
     );
     final GuidanceActionRoute? actionRoute = resolveGuidanceActionRoute(
       lesson.actionTarget,
+      periodId: _activeController.selectedPeriodId,
     );
     final bool isBusy = _activeController.mutatingLessonId == lesson.id;
 
     return Card(
       key: const Key('guidance_detail_card'),
       color: colorScheme.secondary.withValues(alpha: 0.12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.28)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -549,6 +653,7 @@ class _GuidancePageState extends State<GuidancePage> {
                     'Detail Panduan',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -568,39 +673,67 @@ class _GuidancePageState extends State<GuidancePage> {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 10),
-            Text(lesson.content, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 12),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  lesson.content,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
+                ),
+              ),
+            ),
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: <Widget>[
-                OutlinedButton(
-                  key: const Key('guidance_detail_mark_read'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(120, 44),
+                if (status != LearningCompletionStatus.read &&
+                    status != LearningCompletionStatus.completed)
+                  OutlinedButton(
+                    key: const Key('guidance_detail_mark_read'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(120, 44),
+                    ),
+                    onPressed: isBusy
+                        ? null
+                        : () => _activeController.markProgress(
+                            lessonId: lesson.id,
+                            status: LearningCompletionStatus.read,
+                          ),
+                    child: Text(isBusy ? 'Menyimpan...' : 'Tandai Dibaca'),
                   ),
-                  onPressed: isBusy
-                      ? null
-                      : () => _activeController.markProgress(
-                          lessonId: lesson.id,
-                          status: LearningCompletionStatus.read,
-                        ),
-                  child: Text(isBusy ? 'Menyimpan...' : 'Tandai Dibaca'),
-                ),
-                FilledButton(
-                  key: const Key('guidance_detail_mark_complete'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(120, 44),
+                if (status != LearningCompletionStatus.completed)
+                  FilledButton(
+                    key: const Key('guidance_detail_mark_complete'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(120, 44),
+                    ),
+                    onPressed: isBusy
+                        ? null
+                        : () => _activeController.markProgress(
+                            lessonId: lesson.id,
+                            status: LearningCompletionStatus.completed,
+                          ),
+                    child: Text(isBusy ? 'Menyimpan...' : 'Tandai Selesai'),
+                  )
+                else
+                  Chip(
+                    key: const Key('guidance_detail_completed_badge'),
+                    avatar: Icon(
+                      Icons.check_circle_outline,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    label: const Text('Selesai dipelajari'),
                   ),
-                  onPressed: isBusy
-                      ? null
-                      : () => _activeController.markProgress(
-                          lessonId: lesson.id,
-                          status: LearningCompletionStatus.completed,
-                        ),
-                  child: Text(isBusy ? 'Menyimpan...' : 'Tandai Selesai'),
-                ),
                 if (actionRoute != null)
                   FilledButton.tonalIcon(
                     key: const Key('guidance_detail_action_target'),

@@ -1,5 +1,9 @@
 import { isValidUuid } from "./forms";
-import type { Insight, Period } from "../../schemas/financial";
+import type {
+  ContextualGuidanceItem,
+  Insight,
+  Period,
+} from "../../schemas/financial";
 
 export type InsightsPageLoaderDeps = {
   listPeriods(): Promise<Period[]>;
@@ -8,6 +12,7 @@ export type InsightsPageLoaderDeps = {
     page?: number;
     pageSize?: number;
   }): Promise<Insight[]>;
+  getContextualGuidance?(periodId?: string): Promise<ContextualGuidanceItem[]>;
   formatError(error: unknown): string;
 };
 
@@ -15,6 +20,7 @@ export type InsightsPageData = {
   periods: Period[];
   selectedPeriod: Period | null;
   insights: Insight[];
+  contextualGuidance?: ContextualGuidanceItem[];
   loadError: string | null;
 };
 
@@ -33,6 +39,7 @@ export async function loadInsightsPageDataCore(
   let periods: Period[] = [];
   let selectedPeriod: Period | null = null;
   let insights: Insight[] = [];
+  let contextualGuidance: ContextualGuidanceItem[] = [];
   let loadError: string | null = null;
 
   try {
@@ -46,11 +53,20 @@ export async function loadInsightsPageDataCore(
       null;
 
     if (selectedPeriod) {
-      insights = await deps.listInsights({
-        periodId: selectedPeriod.id,
-        page: 1,
-        pageSize: 50,
-      });
+      const [insightsResult, guidanceResult] = await Promise.all([
+        deps.listInsights({
+          periodId: selectedPeriod.id,
+          page: 1,
+          pageSize: 50,
+        }),
+        deps.getContextualGuidance
+          ? deps
+              .getContextualGuidance(selectedPeriod.id)
+              .catch(() => [] as ContextualGuidanceItem[])
+          : Promise.resolve([] as ContextualGuidanceItem[]),
+      ]);
+      insights = insightsResult;
+      contextualGuidance = guidanceResult;
     }
   } catch (error) {
     loadError = deps.formatError(error);
@@ -60,6 +76,7 @@ export async function loadInsightsPageDataCore(
     periods,
     selectedPeriod,
     insights,
+    ...(deps.getContextualGuidance ? { contextualGuidance } : {}),
     loadError,
   };
 }

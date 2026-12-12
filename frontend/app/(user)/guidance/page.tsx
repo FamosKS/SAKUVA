@@ -46,6 +46,7 @@ export default async function GuidancePage({
       selectedPeriod={data.selectedPeriod}
       contextualGuidance={data.contextualGuidance}
       modules={data.modules}
+      moduleLessonsByModuleId={data.moduleLessonsByModuleId}
       progress={data.progress}
       selectedLesson={data.selectedLesson}
       lessonNotFound={data.lessonNotFound}

@@ -300,8 +300,8 @@ class BudgetsEndpointTests(unittest.TestCase):
         self.assertEqual(self.client.delete(f"/api/v1/budgets/{food_budget_id}").status_code, 404)
 
         self._act_as(ADMIN_USER, role="admin")
-        self.assertEqual(self.client.get("/api/v1/budgets").json()["data"], [])
-        self.assertEqual(self.client.get(f"/api/v1/budgets?period_id={period_a}").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/budgets").status_code, 403)
+        self.assertEqual(self.client.get(f"/api/v1/budgets?period_id={period_a}").status_code, 403)
 
         # Owner deletes budget -> 204, second delete -> 404
         self._act_as(USER_A)

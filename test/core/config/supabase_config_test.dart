@@ -210,6 +210,84 @@ void main() {
           );
         }
       });
+
+      test(
+        'emits non-secret diagnostic codes without exposing keys or URLs',
+        () {
+          expect(
+            () => SupabaseConfig.validate(url: '', publishableKey: ''),
+            throwsA(
+              isA<MissingSupabaseConfiguration>()
+                  .having((e) => e.code, 'code', 'SUPABASE_DEFINE_MISSING')
+                  .having(
+                    (e) => e.toString(),
+                    'toString',
+                    'MissingSupabaseConfiguration(SUPABASE_DEFINE_MISSING)',
+                  ),
+            ),
+          );
+
+          expect(
+            () => SupabaseConfig.validate(
+              url: 'http://127.0.0.1:55421',
+              publishableKey: 'sensitive-placeholder-key',
+              environment: 'development',
+              allowLocalLoopbackHttp: true,
+              isReleaseBuildOverride: true,
+            ),
+            throwsA(
+              isA<MissingSupabaseConfiguration>()
+                  .having(
+                    (e) => e.code,
+                    'code',
+                    'SUPABASE_RELEASE_LOOPBACK_FORBIDDEN',
+                  )
+                  .having(
+                    (e) => e.toString(),
+                    'toString',
+                    isNot(contains('sensitive-placeholder-key')),
+                  )
+                  .having(
+                    (e) => e.toString(),
+                    'toString',
+                    isNot(contains('127.0.0.1')),
+                  ),
+            ),
+          );
+
+          expect(
+            () => SupabaseConfig.validate(
+              url: 'http://127.0.0.1:55421',
+              publishableKey: 'sensitive-placeholder-key',
+              isReleaseBuildOverride: true,
+            ),
+            throwsA(
+              isA<MissingSupabaseConfiguration>().having(
+                (e) => e.code,
+                'code',
+                'SUPABASE_HTTPS_REQUIRED',
+              ),
+            ),
+          );
+
+          expect(
+            () => SupabaseConfig.validate(
+              url: 'https://example.supabase.co?apikey=leak',
+              publishableKey: 'sensitive-placeholder-key',
+              isReleaseBuildOverride: true,
+            ),
+            throwsA(
+              isA<MissingSupabaseConfiguration>()
+                  .having((e) => e.code, 'code', 'SUPABASE_URL_INVALID')
+                  .having(
+                    (e) => e.toString(),
+                    'toString',
+                    isNot(contains('leak')),
+                  ),
+            ),
+          );
+        },
+      );
     },
   );
 }

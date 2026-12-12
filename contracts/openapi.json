@@ -3,7 +3,7 @@
   "info": {
     "title": "SAKUVA API",
     "version": "1.0.0",
-    "description": "SAKUVA domain API contract (OpenAPI 3.1.0; synchronized for PH-05 Wave 0 under Plan 014 Rev 1 \u2014 65 operations). Domain requests use a verified Supabase access token. The API derives ownership from the verified JWT sub and accesses user-owned data in a way that preserves database RLS. Quiz endpoints/schemas are removed (P5-D02 Option A); GET /learning/contextual is canonical (C-04); learning progress is strictly 'read'/'completed' (C-05); P5-D06 numeric min/max bounds remain NOT FINAL; Analytics Rate Limiting and Analytics Access Auditing gates remain DEFERRED."
+    "description": "SAKUVA domain API contract (OpenAPI 3.1.0; synchronized for PH-05 Wave 0 under Plan 014 Rev 1 plus Plan 022 Financial Health Check MVP \u2014 66 operations). Domain requests use a verified Supabase access token. The API derives ownership from the verified JWT sub and accesses user-owned data in a way that preserves database RLS. Quiz endpoints/schemas are removed (P5-D02 Option A); GET /learning/contextual is canonical (C-04); learning progress is strictly 'read'/'completed' (C-05); P5-D06 numeric min/max bounds remain NOT FINAL; Analytics Rate Limiting and Analytics Access Auditing gates remain DEFERRED."
   },
   "servers": [
     {
@@ -1246,6 +1246,50 @@
         }
       }
     },
+    "/intelligence/health-check": {
+      "get": {
+        "operationId": "getFinancialHealthCheck",
+        "tags": [
+          "Insights"
+        ],
+        "summary": "Evaluate stateless, read-only Financial Health Check",
+        "description": "Evaluates a deterministic, read-only Financial Health Check (HEALTH_CHECK_V1) for the authenticated non-admin caller using an exhaustive four-state Data Readiness model (UNKNOWN, INSUFFICIENT, LIMITED, SUFFICIENT). Suppresses overall_score on UNKNOWN and INSUFFICIENT while exposing factual FINANCIAL_CONSISTENCY coverage on INSUFFICIENT, enforces fail-closed HTTP 409 on daily source conflicts, and preserves request-scoped RLS.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PeriodIdFilter"
+          },
+          {
+            "name": "as_of_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HealthCheck"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
     "/forecast/run": {
       "post": {
         "operationId": "runForecast",
@@ -1403,6 +1447,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         }
       }
@@ -1961,6 +2008,40 @@
           }
         }
       }
+    },
+    "/learning/modules/{module_id}/lessons": {
+      "get": {
+        "operationId": "listLearningModuleLessons",
+        "tags": [
+          "Learning"
+        ],
+        "summary": "List published lessons for a published learning module with caller progress",
+        "parameters": [
+          {
+            "name": "module_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ModuleLessonList"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2389,6 +2470,16 @@
           }
         }
       },
+      "HealthCheck": {
+        "description": "Stateless, read-only Financial Health Check evaluation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HealthCheckEnvelope"
+            }
+          }
+        }
+      },
       "AdminAuditLogList": {
         "description": "Administrative audit records.",
         "content": {
@@ -2515,6 +2606,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/BehaviorRuleListEnvelope"
+            }
+          }
+        }
+      },
+      "ModuleLessonList": {
+        "description": "Published lessons for a published module with caller completion status",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ModuleLessonListEnvelope"
             }
           }
         }
@@ -4967,6 +5068,416 @@
           "LAST_30_DAYS"
         ],
         "description": "Coarse fixed Asia/Jakarta reporting window for admin aggregate analytics (C-02)."
+      },
+      "HealthCheckReadinessStatus": {
+        "type": "string",
+        "enum": [
+          "UNKNOWN",
+          "INSUFFICIENT",
+          "LIMITED",
+          "SUFFICIENT"
+        ]
+      },
+      "HealthCheckIndicatorKey": {
+        "type": "string",
+        "enum": [
+          "FINANCIAL_CONSISTENCY",
+          "SPENDING_AWARENESS",
+          "BUDGET_DISCIPLINE",
+          "SAVING_HABIT",
+          "EMERGENCY_READINESS"
+        ]
+      },
+      "HealthCheckIndicatorStatus": {
+        "type": "string",
+        "enum": [
+          "EVALUATED",
+          "UNAVAILABLE",
+          "INSUFFICIENT_DATA",
+          "NOT_CONFIGURED",
+          "UNAVAILABLE_NO_INCOME_BASELINE",
+          "NO_EXPENSE_BASELINE"
+        ]
+      },
+      "HealthCheckActionTarget": {
+        "type": "string",
+        "enum": [
+          "TRACKING",
+          "BUDGETS",
+          "TRANSACTIONS",
+          "FORECAST",
+          "INSIGHTS",
+          "GUIDANCE",
+          "WHAT_IF",
+          "SCENARIO_LAB",
+          "NONE"
+        ]
+      },
+      "HealthCheckRecommendationPriority": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "HealthCheckScoreBand": {
+        "type": "string",
+        "enum": [
+          "Kebiasaan Terjaga Baik",
+          "Cukup Terarah",
+          "Perlu Penyesuaian Ringan",
+          "Fokus Membangun Dasar"
+        ]
+      },
+      "HealthCheckIndicator": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "status",
+          "metric_unit",
+          "metric_label",
+          "explanation",
+          "formula_basis"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/HealthCheckIndicatorKey"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HealthCheckIndicatorStatus"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effective_weight": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metric_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metric_unit": {
+            "type": "string"
+          },
+          "metric_label": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "formula_basis": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HealthCheckRecommendation": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "action_target",
+          "priority"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "action_target": {
+            "$ref": "#/components/schemas/HealthCheckActionTarget"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/HealthCheckRecommendationPriority"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HealthCheckResult": {
+        "type": "object",
+        "required": [
+          "algorithm_version",
+          "as_of_date",
+          "readiness_status",
+          "confirmed_days",
+          "elapsed_days",
+          "detail_confirmed_days",
+          "summary_confirmed_days",
+          "unconfirmed_days",
+          "score_suppressed",
+          "has_limitation_banner",
+          "summary_explanation",
+          "indicators",
+          "limitations",
+          "recommendations"
+        ],
+        "properties": {
+          "algorithm_version": {
+            "type": "string",
+            "const": "HEALTH_CHECK_V1"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation_start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation_end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readiness_status": {
+            "$ref": "#/components/schemas/HealthCheckReadinessStatus"
+          },
+          "confirmed_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "elapsed_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "detail_confirmed_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary_confirmed_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unconfirmed_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overall_score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score_band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HealthCheckScoreBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score_suppressed": {
+            "type": "boolean"
+          },
+          "has_limitation_banner": {
+            "type": "boolean"
+          },
+          "suppression_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary_explanation": {
+            "type": "string"
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthCheckIndicator"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthCheckRecommendation"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HealthCheckEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/HealthCheckResult"
+              }
+            }
+          }
+        ]
+      },
+      "ModuleLessonItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "module_id",
+          "title",
+          "sequence_number",
+          "action_target",
+          "completion_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "module_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sequence_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action_target": {
+            "type": "string",
+            "enum": [
+              "BUDGETS",
+              "TRACKING",
+              "TRANSACTIONS",
+              "FORECAST",
+              "INSIGHTS",
+              "NONE"
+            ]
+          },
+          "completion_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "read",
+              "completed",
+              null
+            ]
+          }
+        }
+      },
+      "ModuleLessonListEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModuleLessonItem"
+            }
+          }
+        }
       }
     }
   }

@@ -17,6 +17,7 @@ class Category(BaseModel):
     name: str
     transaction_type: CategoryTransactionType
     is_active: bool
+    is_system: bool = False
 
 
 class CategoryCreate(BaseModel):

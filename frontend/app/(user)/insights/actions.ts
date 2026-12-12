@@ -14,7 +14,7 @@ import type { Insight } from "@/schemas/financial";
 
 function revalidateInsightViews() {
   revalidatePath("/insights");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 export async function analyzeBehaviorAction(

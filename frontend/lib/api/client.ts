@@ -1,3 +1,4 @@
+import { resolveTrustedRole, type AppRole } from "../auth/guards";
 import {
   isApiErrorEnvelope,
   isIdentityEnvelope,
@@ -49,7 +50,7 @@ export type Fetcher = (
 export type VerifiedCaller = {
   accessToken: string;
   subject: string;
-  role: "user" | "admin";
+  role: AppRole;
 };
 
 export type FastApiRequestOptions<T> = {
@@ -158,14 +159,15 @@ export async function verifyAccessTokenSnapshot(
     throw new Error("Unable to verify access token.");
   }
 
+  const role = resolveTrustedRole(data.claims.app_metadata);
+  if (role === null) {
+    throw new Error("Unable to verify access token.");
+  }
+
   return {
     accessToken,
     subject: data.claims.sub,
-    role:
-      isRecord(data.claims.app_metadata) &&
-        data.claims.app_metadata.role === "admin"
-        ? "admin"
-        : "user",
+    role,
   };
 }
 
@@ -190,15 +192,16 @@ async function snapshotCurrentAccessToken(
   return accessTokenSnapshot;
 }
 
-export async function requestFastApiForVerifiedSession<T>(
-  authClient: TokenAuthClient,
-  accessTokenSnapshot: string,
+export async function requestFastApiWithVerifiedCaller<T>(
+  caller: VerifiedCaller,
   apiBaseUrl: string,
   options: FastApiRequestOptions<T>,
   fetcher: Fetcher = fetch,
 ): Promise<T> {
+  if (!caller.accessToken || !caller.subject) {
+    throw new Error("Unable to verify access token.");
+  }
   const url = buildApiUrl(apiBaseUrl, options.path, options.query);
-  const caller = await verifyAccessTokenSnapshot(authClient, accessTokenSnapshot);
   const method: HttpMethod = options.method ?? "GET";
 
   const headers: FastApiFetchInit["headers"] = {
@@ -272,6 +275,132 @@ export async function requestFastApiForVerifiedSession<T>(
   }
 
   return parsedBody as T;
+}
+
+export async function requestFastApiForVerifiedSession<T>(
+  authClient: TokenAuthClient,
+  accessTokenSnapshot: string,
+  apiBaseUrl: string,
+  options: FastApiRequestOptions<T>,
+  fetcher: Fetcher = fetch,
+): Promise<T> {
+  buildApiUrl(apiBaseUrl, options.path, options.query);
+  const caller = await verifyAccessTokenSnapshot(authClient, accessTokenSnapshot);
+  return requestFastApiWithVerifiedCaller(caller, apiBaseUrl, options, fetcher);
+}
+
+export async function resolveVerifiedCurrentCaller(
+  authClient: TokenAuthClient,
+): Promise<VerifiedCaller> {
+  const accessTokenSnapshot = await snapshotCurrentAccessToken(authClient);
+  return verifyAccessTokenSnapshot(authClient, accessTokenSnapshot);
+}
+
+export function createVerifiedFastApiClient(
+  caller: VerifiedCaller,
+  apiBaseUrl: string = getFastApiBaseUrl(),
+  fetcher: Fetcher = fetch,
+) {
+  return {
+    get<T>(
+      path: string,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiWithVerifiedCaller(
+        caller,
+        apiBaseUrl,
+        {
+          method: "GET",
+          path,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    post<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiWithVerifiedCaller(
+        caller,
+        apiBaseUrl,
+        {
+          method: "POST",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    put<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiWithVerifiedCaller(
+        caller,
+        apiBaseUrl,
+        {
+          method: "PUT",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    patch<T>(
+      path: string,
+      body: unknown,
+      options?: {
+        query?: QueryParams;
+        validate?: (value: unknown) => value is T;
+      },
+    ): Promise<T> {
+      return requestFastApiWithVerifiedCaller(
+        caller,
+        apiBaseUrl,
+        {
+          method: "PATCH",
+          path,
+          body,
+          query: options?.query,
+          validate: options?.validate,
+        },
+        fetcher,
+      );
+    },
+    delete(
+      path: string,
+      options?: { query?: QueryParams },
+    ): Promise<void> {
+      return requestFastApiWithVerifiedCaller<void>(
+        caller,
+        apiBaseUrl,
+        {
+          method: "DELETE",
+          path,
+          query: options?.query,
+          expectNoContent: true,
+        },
+        fetcher,
+      );
+    },
+  };
 }
 
 export async function requestFastApiForCurrentSession<T>(

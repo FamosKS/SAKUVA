@@ -19,7 +19,7 @@ import { getServerActionContext } from "@/lib/portal/server";
 
 function revalidateTransactionViews() {
   revalidatePath("/transactions");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/budgets");
   revalidatePath("/tracking");
 }

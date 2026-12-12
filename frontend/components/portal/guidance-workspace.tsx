@@ -33,6 +33,7 @@ import type {
   LearningModule,
   LearningProgress,
   LessonDetail,
+  ModuleLesson,
   Period,
 } from "@/schemas/financial";
 
@@ -41,6 +42,7 @@ type GuidanceWorkspaceProps = {
   selectedPeriod: Period | null;
   contextualGuidance: ContextualGuidanceItem[];
   modules: LearningModule[];
+  moduleLessonsByModuleId?: Record<string, ModuleLesson[]>;
   progress: LearningProgress[];
   selectedLesson: LessonDetail | null;
   lessonNotFound: boolean;
@@ -69,6 +71,7 @@ export function GuidanceWorkspace({
   selectedPeriod,
   contextualGuidance,
   modules,
+  moduleLessonsByModuleId = {},
   progress,
   selectedLesson,
   lessonNotFound,
@@ -113,20 +116,20 @@ export function GuidanceWorkspace({
           <p className="text-sm leading-relaxed text-muted-foreground">
             Pelajari langkah praktis pengelolaan uang saku yang disesuaikan
             dengan hasil Ritme Saku dan Prediksi Saku milikmu. Konten ini
-            bersifat edukatif untuk refleksi mandiri — bukan nasihat keuangan
+            bersifat edukatif untuk refleksi mandiri, bukan nasihat keuangan
             profesional.
           </p>
         </div>
 
         {periods.length > 0 && selectedPeriod ? (
           <form method="get" className="flex flex-wrap items-end gap-2">
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <Label htmlFor="guidance-period-select">Periode Acuan</Label>
               <Select
                 id="guidance-period-select"
                 name="period_id"
                 defaultValue={selectedPeriod.id}
-                className="min-w-52"
+                className="min-w-52 max-w-full"
               >
                 {periods.map((period) => (
                   <option key={period.id} value={period.id}>
@@ -220,6 +223,7 @@ export function GuidanceWorkspace({
             const statusMeta = getCompletionStatusMeta(lessonStatus);
             const actionLink = resolveActionTarget(
               selectedLesson.action_target,
+              selectedPeriod?.id ?? null,
             );
             const moduleTitle = moduleTitleById.get(selectedLesson.module_id);
             const closeHref = buildGuidanceHref({
@@ -278,54 +282,63 @@ export function GuidanceWorkspace({
                   </div>
                 ) : null}
 
-                <div className="whitespace-pre-line rounded-lg border border-border bg-card p-4 text-sm leading-relaxed text-foreground">
-                  {selectedLesson.content}
+                <div className="whitespace-pre-line rounded-lg border border-border bg-card p-5 text-sm leading-7 text-foreground">
+                  <div className="max-w-prose">{selectedLesson.content}</div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <form action={progressFormAction}>
-                      <input
-                        type="hidden"
-                        name="lesson_id"
-                        value={selectedLesson.id}
-                      />
-                      <input
-                        type="hidden"
-                        name="completion_status"
-                        value="read"
-                      />
-                      <Button
-                        type="submit"
-                        variant="outline"
-                        disabled={progressPending}
-                        aria-busy={progressPending}
-                      >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                        {progressPending ? "Menyimpan..." : "Tandai Dibaca"}
-                      </Button>
-                    </form>
+                    {lessonStatus !== "read" && lessonStatus !== "completed" ? (
+                      <form action={progressFormAction}>
+                        <input
+                          type="hidden"
+                          name="lesson_id"
+                          value={selectedLesson.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="completion_status"
+                          value="read"
+                        />
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          disabled={progressPending}
+                          aria-busy={progressPending}
+                        >
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                          {progressPending ? "Menyimpan..." : "Tandai Dibaca"}
+                        </Button>
+                      </form>
+                    ) : null}
 
-                    <form action={progressFormAction}>
-                      <input
-                        type="hidden"
-                        name="lesson_id"
-                        value={selectedLesson.id}
-                      />
-                      <input
-                        type="hidden"
-                        name="completion_status"
-                        value="completed"
-                      />
-                      <Button
-                        type="submit"
-                        disabled={progressPending}
-                        aria-busy={progressPending}
-                      >
+                    {lessonStatus !== "completed" ? (
+                      <form action={progressFormAction}>
+                        <input
+                          type="hidden"
+                          name="lesson_id"
+                          value={selectedLesson.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="completion_status"
+                          value="completed"
+                        />
+                        <Button
+                          type="submit"
+                          disabled={progressPending}
+                          aria-busy={progressPending}
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          {progressPending ? "Menyimpan..." : "Tandai Selesai"}
+                        </Button>
+                      </form>
+                    ) : (
+                      <span className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-sakuva-mint/15 px-3 py-2 text-xs font-semibold text-sakuva-forest">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                        {progressPending ? "Menyimpan..." : "Tandai Selesai"}
-                      </Button>
-                    </form>
+                        Selesai dipelajari
+                      </span>
+                    )}
                   </div>
 
                   {actionLink ? (
@@ -544,26 +557,71 @@ export function GuidanceWorkspace({
 
         {modules.length > 0 ? (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {modules.map((mod) => (
-              <article
-                key={mod.id}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold text-sakuva-dark">
-                    {mod.title}
-                  </h3>
-                  <Badge variant="secondary">Terpublikasi</Badge>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {mod.description ??
-                    "Panduan ringkas pengelolaan keuangan pribadi untuk pelajar."}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Diperbarui {formatGuidanceTimestamp(mod.created_at)}
-                </p>
-              </article>
-            ))}
+            {modules.map((mod) => {
+              const moduleLessons = moduleLessonsByModuleId[mod.id] ?? [];
+              return (
+                <article
+                  key={mod.id}
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-semibold text-sakuva-dark">
+                      {mod.title}
+                    </h3>
+                    <Badge variant="secondary">Terpublikasi</Badge>
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {mod.description ??
+                      "Panduan ringkas pengelolaan keuangan pribadi untuk pelajar."}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Diperbarui {formatGuidanceTimestamp(mod.created_at)}
+                  </p>
+                  {moduleLessons.length > 0 ? (
+                    <ul className="flex flex-col gap-2 border-t border-border pt-3">
+                      {moduleLessons.map((lesson) => {
+                        const effectiveStatus = resolveLessonStatus(
+                          lesson.id,
+                          lesson.completion_status,
+                        );
+                        const statusMeta =
+                          getCompletionStatusMeta(effectiveStatus);
+                        const lessonHref = buildGuidanceHref({
+                          periodId: selectedPeriod?.id ?? null,
+                          lessonId: lesson.id,
+                        });
+                        return (
+                          <li
+                            key={lesson.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2"
+                          >
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <span className="text-sm font-medium text-sakuva-dark">
+                                {lesson.sequence_number}. {lesson.title}
+                              </span>
+                              <Badge variant={statusMeta.variant}>
+                                {statusMeta.label}
+                              </Badge>
+                            </div>
+                            <Link
+                              href={lessonHref}
+                              prefetch={false}
+                              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-sakuva-forest/40 bg-card px-3 py-1.5 text-xs font-semibold text-sakuva-forest no-underline hover:bg-sakuva-mint/10"
+                            >
+                              <BookOpen
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Baca
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
         ) : null}
       </section>

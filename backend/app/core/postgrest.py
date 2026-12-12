@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import ssl
 from typing import Any
 
 import httpx
@@ -10,6 +11,48 @@ from app.core.errors import DomainValidationError, UpstreamUnavailableError, map
 
 _RPC_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _RESERVED_HEADER_NAMES = frozenset({"authorization", "apikey"})
+_DEFAULT_POSTGREST_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
+_DEFAULT_POSTGREST_LIMITS = httpx.Limits(
+    max_connections=100,
+    max_keepalive_connections=20,
+    keepalive_expiry=30.0,
+)
+_SHARED_SSL_CONTEXT: ssl.SSLContext | None = None
+
+
+def _get_default_ssl_context() -> ssl.SSLContext:
+    """Return a pre-initialized default SSLContext to avoid repeated CA-store blocking."""
+    global _SHARED_SSL_CONTEXT
+    if _SHARED_SSL_CONTEXT is None:
+        _SHARED_SSL_CONTEXT = ssl.create_default_context()
+    return _SHARED_SSL_CONTEXT
+
+
+def create_shared_postgrest_http_client(
+    settings: Settings,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> httpx.AsyncClient:
+    """Create a lifespan-managed shared HTTPX pool with NO caller Authorization header."""
+    client_kwargs: dict[str, Any] = {
+        "base_url": settings.resolved_postgrest_url,
+        "headers": {
+            "apikey": settings.supabase_publishable_key.get_secret_value(),
+        },
+        "timeout": _DEFAULT_POSTGREST_TIMEOUT,
+    }
+    if transport is not None:
+        client_kwargs["transport"] = transport
+    else:
+        client_kwargs["verify"] = _get_default_ssl_context()
+        client_kwargs["limits"] = _DEFAULT_POSTGREST_LIMITS
+    return httpx.AsyncClient(**client_kwargs)
+
+
+def _assert_no_shared_authorization_header(client: httpx.AsyncClient) -> None:
+    if any(key.lower() == "authorization" for key in client.headers.keys()):
+        raise ValueError(
+            "Shared PostgREST HTTP client must never store caller Authorization headers"
+        )
 
 
 class PostgRESTClient:
@@ -20,29 +63,49 @@ class PostgRESTClient:
         settings: Settings,
         access_token: str,
         transport: httpx.AsyncBaseTransport | None = None,
+        shared_client: httpx.AsyncClient | None = None,
     ) -> None:
-        self._client = httpx.AsyncClient(
-            base_url=settings.resolved_postgrest_url,
-            headers={
-                "apikey": settings.supabase_publishable_key.get_secret_value(),
-                "Authorization": f"Bearer {access_token}",
-            },
-            transport=transport,
-        )
+        self._access_token = access_token
+        self._closed = False
+        if shared_client is not None:
+            _assert_no_shared_authorization_header(shared_client)
+            self._client = shared_client
+            self._owns_client = False
+        else:
+            client_kwargs: dict[str, Any] = {
+                "base_url": settings.resolved_postgrest_url,
+                "headers": {
+                    "apikey": settings.supabase_publishable_key.get_secret_value(),
+                },
+                "timeout": _DEFAULT_POSTGREST_TIMEOUT,
+            }
+            if transport is not None:
+                client_kwargs["transport"] = transport
+            else:
+                client_kwargs["verify"] = _get_default_ssl_context()
+            self._client = httpx.AsyncClient(**client_kwargs)
+            self._owns_client = True
 
     async def __aenter__(self) -> "PostgRESTClient":
         return self
 
     async def __aexit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
-        await self._client.aclose()
+        self._closed = True
+        self._access_token = ""
+        if self._owns_client:
+            await self._client.aclose()
 
     def _build_headers(
         self,
         *,
         prefer: str | None = None,
         extra_headers: dict[str, str] | None = None,
-    ) -> dict[str, str] | None:
-        headers: dict[str, str] = {}
+    ) -> dict[str, str]:
+        if self._closed or self._client.is_closed:
+            raise RuntimeError("PostgRESTClient is closed")
+        headers: dict[str, str] = {
+            "Authorization": f"Bearer {self._access_token}",
+        }
         if extra_headers:
             for key, value in extra_headers.items():
                 if key.lower() in _RESERVED_HEADER_NAMES:
@@ -50,7 +113,7 @@ class PostgRESTClient:
                 headers[key] = value
         if prefer:
             headers["Prefer"] = prefer
-        return headers or None
+        return headers
 
     async def _request(
         self,
@@ -192,4 +255,4 @@ class PostgRESTClient:
 
     @property
     def is_closed(self) -> bool:
-        return self._client.is_closed
+        return self._closed or self._client.is_closed

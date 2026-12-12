@@ -654,3 +654,39 @@ test("SEC-06 & SEC-07: Settings age_group transition to under-18 is rejected bef
   assert.equal(allowed.ok, true);
   assert.equal(putCallsWhenAccepted, 1);
 });
+
+test("SEC-08: admin and unknown-role sessions are rejected by student Server Actions with 0 fetcher calls", async () => {
+  for (const role of ["admin", " ADMIN ", "superadmin", ""]) {
+    let calls = 0;
+    const ctx = {
+      authClient: {
+        auth: {
+          async getUser() {
+            return {
+              data: { user: { id: USER_ID, app_metadata: { role } } },
+              error: null,
+            };
+          },
+          async getSession() {
+            return { data: { session: { access_token: "role-jwt" } }, error: null };
+          },
+          async getClaims() {
+            return {
+              data: { claims: { sub: USER_ID, app_metadata: { role } } },
+              error: null,
+            };
+          },
+        },
+      },
+      apiBaseUrl: BASE_URL,
+      fetcher: async () => {
+        calls += 1;
+        throw new Error(`should never fetch for role=${role}`);
+      },
+    };
+
+    const res = await executeCreateExpense(ctx, buildExpenseForm());
+    assert.equal(res.ok, false, `role=${role}`);
+    assert.equal(calls, 0, `role=${role}`);
+  }
+});

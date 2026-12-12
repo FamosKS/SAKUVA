@@ -1,0 +1,650 @@
+> **Task Mode:** Limited Document-Only Dependency Diagram Correction & Consistency Re-Audit (`PH-02H-Closeout` Revision 8 — Presented Directly in Response)
+> **Repository Access & Command Execution:** None. Zero repository files accessed, opened, read, created, modified, replaced, renamed, or deleted; zero shell, PowerShell, Python, Git, test, build, server, Docker, database, or network operations executed.
+> **Currently Approved & Governing Plan:** `PH-02H-Closeout` Revision 2 ([plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md)).
+> **Proposed Draft Status:** `DRAFT — AWAITING PROJECT OWNER APPROVAL` (`Implementation Authorization: NOT GRANTED`; `Closeout Execution Authorization: NOT GRANTED`; `Repository Modification Authorization: NOT GRANTED`).
+
+---
+
+# Deliverable A — Complete Corrected Document (`PH-02H-Closeout` Revision 8 — DRAFT)
+
+# PH-02H-Closeout Revision 8 — DRAFT
+## SAKUVA — PH-02H Cross-Stack Integration Verification, Security Audit, CP-05 Closure & PH-02 Closeout Execution Plan (Revision 8 — DRAFT)
+
+---
+
+## 1. Document Metadata and Revision History
+
+| Field | Value |
+| --- | --- |
+| **Plan ID** | `PH-02H-Closeout` |
+| **Plan Revision** | `Revision 8 (DRAFT)` |
+| **Status** | `DRAFT — AWAITING PROJECT OWNER APPROVAL` |
+| **Implementation Authorization** | `NOT GRANTED` |
+| **Closeout Execution Authorization** | `NOT GRANTED` |
+| **Repository Modification Authorization** | `NOT GRANTED` |
+| **Currently Approved & Governing Revision** | `Revision 2` ([plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md)) |
+| **Immediately Preceding Draft** | `Revision 7 (DRAFT — unapproved)` |
+| **Earlier Unapproved Drafts** | `Revision 6 (DRAFT — unapproved)`; `Revision 5 (DRAFT — unapproved)`; `Revision 4 (DRAFT — unapproved)`; `Revision 3 (DRAFT — unapproved)` ([plans/PH-02H-cross-stack-verification-and-closeout-execution-plan-revision-3-DRAFT.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-execution-plan-revision-3-DRAFT.md)) |
+| **Parent Governance Documents** | `Plan 001` Revision 2 ([plans/001-plan-approval-governance.md](file:///d:/Flutter/sakuva/plans/001-plan-approval-governance.md)); `Plan 011` Revision 2 ([plans/011-ph02-core-financial-management.md](file:///d:/Flutter/sakuva/plans/011-ph02-core-financial-management.md)); `Plan 010` ([plans/010-ph01-stabilization-verification-checkpoint.md](file:///d:/Flutter/sakuva/plans/010-ph01-stabilization-verification-checkpoint.md)) |
+| **Decision Authority** | Project Owner |
+| **Prepared Date** | `2026-11-25` (Document-only draft revised exclusively from supplied Revision 7 draft source; not written to repository) |
+| **Historical Drafting-Time Repository Baseline (Not Revalidated for Revision 8)** | Recorded during Revision 4 preparation only: branch `feature/f1-03-database-foundation`, commit `72a8537`, `139` working-tree entries (including pre-existing unstaged deletion `D frontend/.env.example`). **Not a guaranteed current state**; must be independently revalidated before any future, explicitly authorized repository operation. |
+
+### Revision History
+
+| Revision | Status | Summary of Scope / Changes |
+| --- | --- | --- |
+| **Revision 1** | Superseded | Initial `PH-02H` cross-stack verification, security audit, `CP-05`, and `PH-02` closeout execution plan draft. |
+| **Revision 2** | **APPROVED — CURRENTLY GOVERNING** | Approved baseline execution plan with 10-row verification matrix, `DEC-PH02H-01` through `DEC-PH02H-03`, and 3-file closeout documentation allowlist. Execution reached `BLOCKED` on Row 4 (Local Uvicorn `401` Probe) after Row 2 passed on Owner Host PowerShell. |
+| **Revision 3 (DRAFT)** | Unapproved Draft | Proposed `DEC-PH02H-04` (PH-02H-scoped Row 4 waiver), recorded Row 2 Owner Host PowerShell results, and expanded closeout documentation reconciliation to include `PH-02H` Report Revision 2. Owner review identified findings `C-01` through `C-06`. |
+| **Revision 4 (DRAFT)** | Unapproved Draft | Addressed `C-01` through `C-06`: dual-layer Row 4 waiver dependency, authoritative status-mapping table, 4-tier evidence taxonomy and Row 2 footer boundary, 6-status definitions, 4-document closeout allowlist with per-file restrictions, 6-row Authorization Matrix, and neutral Decision Register. Owner review identified findings `C-07` through `C-10`. |
+| **Revision 5 (DRAFT)** | Unapproved Draft | Addressed `C-07` through `C-11` and Section 8 single-domain status separation: classified `DEC-PH02H-05` Option A as `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS` (`C-07`); separated Row 2 technical `PASS` from `DEC-PH02H-07` closeout sufficiency (`PENDING_OWNER_CONFIRMATION`) and classified missing pytest footers as `UNPRESERVED / UNAVAILABLE` (`C-08`); separated all four status domains and left Stage 2B-4 report classification unassigned pending `DEC-PH02H-10` (`C-09`); qualified the historical Revision 4 repository baseline (`C-10`); and separated Plan Content Approval, `DEC-PH02H-09` File Placement Decision, and Repository Write Authorization into an 8-row Authorization Matrix (`C-11`). Owner review identified Section 11.1 track coupling and Row 7 self-dependency. |
+| **Revision 6 (DRAFT)** | Unapproved Draft | Rewrote Section 11.1 into independent Track A (four-document closeout) and Track B (plan-file storage) and removed the direct `DEC-PH02H-08` self-dependency from Authorization Matrix Row 7. Owner review identified a remaining indirect circular dependency in `DEC-PH02H-06` wording. |
+| **Revision 7 (DRAFT)** | Unapproved Draft (Immediately Preceding Draft) | Eliminated the indirect circular dependency between `DEC-PH02H-06` and Authorization Matrix Row 7 and separated the four stages of `DEC-PH02H-06` (status selection, Track A authorization, actual completion/verification, and conditional status application). Owner review identified a single inconsistency in Deliverable C's dependency diagram, which visually depicted `Row 2` as a direct prerequisite of `DEC-PH02H-06` instead of an indirect prerequisite via `Row 5 (DEC-PH02H-04)`. |
+| **Revision 8 (DRAFT)** | **`DRAFT — AWAITING PROJECT OWNER APPROVAL`** | Limited semantic-preserving correction resolving the Revision 7 Deliverable C dependency diagram inconsistency: depicts `Row 2 → Row 5 (DEC-PH02H-04)` directly, depicts only `Row 5 (DEC-PH02H-04)` and `Row 6 (DEC-PH02H-05)` as direct prerequisites of `DEC-PH02H-06` (with `Row 2 → DEC-PH02H-06` explicitly indirect via `Row 5`), explicitly depicts all six direct prerequisites of `Row 7` in 1:1 agreement with the Direct Dependency List, adds minimal wording alignment in Section 13 Row 5 confirming `Row 2 → Row 5` activation under Revision 8, and updates draft revision identifiers consistently to Revision 8 while preserving all Revision 7 substantive controls unchanged. |
+
+---
+
+## 2. Purpose, Scope, and Non-Goals
+
+### 2.1 Purpose
+
+`PH-02H-Closeout` Revision 8 defines the proposed governance, verification-reconciliation, security-boundary, and documentation-closeout framework required to close:
+
+1. **Checkpoint `CP-05`** (Cross-Stack Integration Verification & Security Audit), and
+2. **Phase 2 (`PH-02`)** Core Financial Management closeout documentation,
+
+in a manner that accurately reflects executed verification evidence, preserves every security and architecture invariant, and explicitly resolves the governance dependency created by deferring Verification Row 4 (Local Uvicorn `401` Probe on `127.0.0.1:8016`).
+
+### 2.2 Proposed Scope (Effective Only If Explicitly Approved)
+
+If and only if all required Project Owner decisions in Section 14 and all prerequisite governance layers in Sections 7, 11.1 (Track A), and 13 are explicitly satisfied:
+
+1. Reconcile all verified, historically carried-forward, corroborating, and deferred evidence for `PH-02H`.
+2. Record the formally approved disposition of Verification Row 4 (`WAIVED_BY_OWNER` strictly scoped to `PH-02H`, contingent on dual-layer approval).
+3. Produce or update strictly the authorized closeout documentation artifacts listed in Section 10, adhering to every per-file edit restriction and protection boundary.
+4. Preserve all untouched repository changes, security constraints, and deferred pre-pilot/post-`PH-02` items without expanding product or runtime scope.
+
+*(Separately and independently, storing Revision 8 itself in the repository is governed exclusively by Section 11.1 Track B and Authorization Matrix Rows 2–4.)*
+
+### 2.3 Explicit Non-Goals
+
+This revision explicitly does **NOT** authorize or include:
+
+- Any modification to production application code (`backend/app/`, `frontend/src/`, `lib/`), database schema/migrations (`supabase/migrations/`), OpenAPI contracts (`contracts/openapi.json`), or environment/dependency configuration (`backend/app/core/config.py`, `.env*`, `pubspec.*`, `package*.json`).
+- Any weakening, loopback exemption, or bypass of `Plan 010` `D-08` or `AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"` in [backend/app/core/config.py](file:///d:/Flutter/sakuva/backend/app/core/config.py#L6).
+- Any waiver of live Uvicorn/HTTP server verification for `PH-03` or any subsequent phase.
+- Any Git commit, push, branch mutation, remote Supabase migration (`P11-O05`), production/remote deployment (`P11-O07`), or external network connection.
+- Any re-execution of tests, local servers, Docker containers, or builds unless separately and explicitly authorized by the Project Owner.
+- Any modification of `Plan 001`, `Plan 010`, or previously closed historical milestone reports (`CP-01` through `CP-04`, `PH-02G` Stage 2B-1 through Stage 2B-3).
+
+---
+
+## 3. Governing Documents and Authority Hierarchy
+
+All terms in this plan are subordinate to the SAKUVA repository documentation hierarchy. In the event of conflict between documents, work must stop and escalate to the Project Owner; lower-tier plans cannot silently override or amend higher-tier governing documents, nor invent governance powers not established by the governing documents.
+
+| Priority | Governing Document | Authoritative Role & Specific Citations Relevant to `PH-02H` |
+| --- | --- | --- |
+| **1** | [AGENTS.md](file:///d:/Flutter/sakuva/AGENTS.md) & [plans/001-plan-approval-governance.md](file:///d:/Flutter/sakuva/plans/001-plan-approval-governance.md) (`Plan 001` Rev 2) | Plan approval governance: exact Plan ID & revision approval scope (`L81`); canonical plan lifecycle statuses (`L92–L102`, including `COMPLETED` at `L99`); material changes to scope or acceptance criteria require formal revision & explicit re-approval (`L129–L140`); operational authorizations are separate from plan approval. **Governance-authority determination (`C-07`):** The supplied `Plan 001` provisions (`L81`, `L129–L140`) do **not** establish authority for an inline exception overriding a parent plan's acceptance criteria or Definition of Done without formal revision. Project Owner confirmation alone does not create governance authority not established by the governing documents; accordingly, `DEC-PH02H-05` Option A is classified **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`**. |
+| **2** | [docs/BRD.md](file:///d:/Flutter/sakuva/docs/BRD.md), [docs/PRD.md](file:///d:/Flutter/sakuva/docs/PRD.md), [docs/ARCHITECTURE_TECH_STACK_SAKUVA_v1.2.md](file:///d:/Flutter/sakuva/docs/ARCHITECTURE_TECH_STACK_SAKUVA_v1.2.md), [docs/TDD.md](file:///d:/Flutter/sakuva/docs/TDD.md) | Product requirements, locked modular-monolith architecture, security/RLS/JWT invariants, financial-calculation rules, and MVP boundaries. |
+| **3** | [plans/010-ph01-stabilization-verification-checkpoint.md](file:///d:/Flutter/sakuva/plans/010-ph01-stabilization-verification-checkpoint.md) (`Plan 010`) | Security decision **`D-08`** (`L357–L358`, `L673`, `L685`, `L696`): keeps `AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"` strictly locked in [backend/app/core/config.py](file:///d:/Flutter/sakuva/backend/app/core/config.py#L6) (`L6`, `L94–L135`) with loopback allowed only for `POSTGREST_URL` (`L130`), not `SUPABASE_URL`/`SUPABASE_JWKS_URL`/`SUPABASE_ISSUER`. |
+| **4** | [plans/011-ph02-core-financial-management.md](file:///d:/Flutter/sakuva/plans/011-ph02-core-financial-management.md) (`Plan 011` Rev 2) | Parent phase plan for `PH-02`: **`L445`** (`PH-02H` AC3 requiring `Uvicorn probe`); **`L544` & `L549`** (Phase 2 DoD requiring all final mandatory suites including `local Uvicorn probe`); **`L530–L539`** operational ledger (`P11-O05 = NOT_AUTHORIZED`, `P11-O07 = NOT_AUTHORIZED`); **`P11-D08`** under-18 legal/institutional consent gate; `CP-01`–`CP-04` execution logs (`L589–L744`). |
+| **5** | [docs/DEVELOPMENT_ROADMAP.md](file:///d:/Flutter/sakuva/docs/DEVELOPMENT_ROADMAP.md) | Canonical roadmap tracking and lifecycle status vocabulary (`L31–L36`: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `COMPLETED`); historical `2026-11-23` Uvicorn probe records (`L202–L227`). |
+| **6** | [plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md) (`PH-02H-Closeout` Rev 2) | Currently approved and governing child execution plan for `PH-02H` until and unless Revision 8 is explicitly approved by the Project Owner. |
+| **7** | Supporting Milestone Evidence Reports | [plans/PH-02H-cross-stack-verification-and-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-report.md) (Rev 1, report classification `BLOCKED`); [plans/PH-02G-stage-2B-3-settings-verification-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02G-stage-2B-3-settings-verification-closeout-report.md); [plans/PH-02G-stage-2B-4-router-integration-execution-plan.md](file:///d:/Flutter/sakuva/plans/PH-02G-stage-2B-4-router-integration-execution-plan.md). |
+
+---
+
+## 4. Current Project and Milestone State
+
+The following state reflects records carried forward from the Revision 4 drafting baseline as of `2026-11-25` (prior to any Revision 8 approval or closeout write). No repository inspection or command execution occurred during Revision 5, Revision 6, Revision 7, or Revision 8 preparation.
+
+1. **Historical Drafting-Time Repository Baseline (`C-10` — Not Independently Revalidated for Revision 8):**
+   - Observed and recorded during Revision 4 preparation: branch `feature/f1-03-database-foundation`, commit `72a8537`, with `139` working-tree entries (including pre-existing unstaged deletion `D frontend/.env.example`).
+   - **Qualification:** This is a historical drafting-time baseline only, **not** a guaranteed current repository state and **not** an independent repository-wide audit. It must be revalidated before any future, explicitly authorized repository operation while preserving all pre-existing changes without modifying, cleaning, staging, stashing, resetting, or normalizing the working tree.
+2. **Prior Phase 2 Checkpoints (Recorded in Parent Governance Docs):**
+   - `CP-01` (Database Foundation — local Docker Supabase `supabase db reset`, `70/70` pgTAP, `0` lint errors, dual-connection `M-01`/`M-03` concurrency): Completed and recorded in `Plan 011`.
+   - `CP-02` (Backend Core APIs & historical Uvicorn verification on `2026-11-23`): Completed and recorded in `Plan 011`.
+   - `CP-03` (Behavior & Forecast Engines): Completed and recorded in `Plan 011`.
+   - `CP-04` (Next.js Web Frontend, `next build --webpack` exit `0`, `6` dynamic routes `ƒ`, `3/3` static pages): Completed and recorded in `Plan 011`.
+   - `PH-02G` Stage 2B-1 through Stage 2B-4 (Flutter core client & router integration; Stage 2B-4 Owner Host PowerShell `+7`, `+14`, `+146` tests): Four dimensions remain explicitly distinct (`C-09`): (a) Stage 2B-4 implementation and test verification were completed; (b) formal Stage 2B-4 closeout documentation does **not** yet exist (`DEC-PH02H-08`); (c) no Stage 2B-4 report classification has been assigned yet (Owner decision-process interim state: `CLASSIFICATION_PENDING_OWNER_DECISION`, governed by `DEC-PH02H-10`); and (d) Stage 2B-4's canonical milestone lifecycle status in roadmap/parent-plan records remains a separate decision distinct from the report classification.
+3. **Current `PH-02H` Execution State:**
+   - **Governing Plan:** `PH-02H-Closeout` Revision 2 remains active and governing.
+   - **Current Report:** [plans/PH-02H-cross-stack-verification-and-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-report.md) Revision 1 carries report classification **`BLOCKED`** (distinct from `PH-02H`'s milestone lifecycle status and Row 10's closeout-gate status).
+   - **Directly Verified Rows in `PH-02H`:** Rows 1, 2, 3, 5, and 7 achieved technical execution `PASS`. Specifically for Row 2 (`C-08`), technical execution achieved **`PASS`** on Owner Host PowerShell after the authorized 1-line `PUT` → `PATCH` fix at [backend/tests/integration/test_ph02_core_journey.py](file:///d:/Flutter/sakuva/backend/tests/integration/test_ph02_core_journey.py#L648), while formal closeout evidence sufficiency acceptance (`DEC-PH02H-07`) carries Owner decision-process status **`PENDING_OWNER_CONFIRMATION`**.
+   - **Historically Carried-Forward Rows:** Rows 6, 8, and 9 carry forward previously verified milestone evidence (`CP-04`, Stage 2B-4, `CP-01`).
+   - **Blocking Condition:** Row 4 (Local Uvicorn `401` Probe on `127.0.0.1:8016`) was deferred by the Project Owner under Option 4-C (`DEFERRED`) and has **not** been waived; `Plan 011` `L445` and `L549` remain unresolved. Consequently, Verification Row 10 (closeout gate) carries verification/closeout-gate status **`BLOCKED`** (and has not started), and `PH-02H` and `CP-05` carry milestone lifecycle status **`BLOCKED`**.
+
+---
+
+## 5. Verification Evidence and Evidence Classification
+
+To prevent evidence inflation or misattribution, all `PH-02H` evidence is strictly partitioned into **four mutually exclusive provenance tiers**. Historical evidence and corroborating evidence must **never** be upgraded into newly executed `PH-02H` verification evidence.
+
+### 5.1 Four-Tier Evidence Taxonomy
+
+| Tier | Classification | Strict Rule |
+| --- | --- | --- |
+| **Tier 1** | **Directly Verified Execution Evidence (`PH-02H`)** | Commands executed directly during `PH-02H` (in Standard Sandbox or on Owner Host PowerShell) with observed exit codes and verified outputs. Only observed metrics may be claimed; unpreserved runner footer details must never be inferred. |
+| **Tier 2** | **Historical Evidence Carried Forward** | Verification executed and closed in earlier milestones (`CP-01`, `CP-04`, `PH-02G` Stage 2B-4) and intentionally not re-run in `PH-02H` under documented scope rules (`DEC-PH02H-02` Option A / Revision 2 matrix). Must always remain explicitly labeled as carried forward. |
+| **Tier 3** | **Corroborating Evidence Only** | Indirect technical signals (in-process `TestClient` tests, historical `2026-11-23` Uvicorn notes, file modification timestamps) that reduce residual risk for a deferred check but are **NOT** technically or procedurally equivalent to executing the missing check. Cannot produce `PASS`. |
+| **Tier 4** | **Deferred / Unavailable Evidence** | Checks, environments, or verbatim output details not executed or not preserved during `PH-02H`. Must be transparently disclosed as deferred (for postponed verification activities) or unpreserved/unavailable (for missing historical output details). |
+
+### 5.2 Complete Evidence Inventory by Tier
+
+#### Tier 1 — Directly Verified Execution Evidence (`PH-02H`)
+
+1. **Row 1 — Contract & OpenAPI Parity (Standard Sandbox, `BypassSandbox: false`):**
+   - `RC_JSON_OPENAPI=0`, `RC_JSON_FIXTURE=0`, `RC_OPENAPI_CHECK=0`.
+   - `openapi=3.1.0`, `67` contract operations in `contracts/openapi.json`, `39` live FastAPI operations, `3` forecast endpoints, `7` fixture scenarios, `0` scope creep (`39/67` exact subset verified after OpenAPI path-template parameter normalization `re.sub(r"\{[^}]+\}", "{}", path)` resolving `{id}`/`{date}` vs `{period_id}`/`{tracking_date}`).
+2. **Row 2 — FastAPI Focused & Full Backend Test Suite (Owner Host PowerShell, `SyntheticPostgRESTStore`) (`C-08`):**
+   - Executed after the Owner-authorized 1-line test-only correction in [backend/tests/integration/test_ph02_core_journey.py](file:///d:/Flutter/sakuva/backend/tests/integration/test_ph02_core_journey.py#L648) (`self.client.put` → `self.client.patch` for `/api/v1/transaction-templates/{template_a}`).
+   - **A. Technical Execution Outcome (`Verification Item Execution / Disposition` domain): `PASS` (Observed & Verified Metrics Only):**
+     - Focused integration suite (`backend/tests/integration/test_ph02_core_journey.py`): `6/6 passed` in `1.90s`, `RC_PYTEST_JOURNEY=0`.
+     - Full backend test suite (`backend/tests`): `75/75 passed` in `6.28s`, `RC_PYTEST_ALL=0`, `75` collected and `0` failed.
+     - Environment restoration (`finally` block restoring `PYTHONPATH`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`): `ENV_RESTORED=TRUE`.
+   - **B. Closeout Evidence Sufficiency Acceptance (`Owner Decision-Process Status` domain): `PENDING_OWNER_CONFIRMATION` (`DEC-PH02H-07`):**
+     - `DEC-PH02H-07` concerns exclusively whether the preserved evidence summary above is accepted by the Project Owner as sufficient for formal `PH-02H` closeout without another test execution. It does **not** retroactively determine whether the already-recorded test execution passed.
+   - **Explicit Evidence Limitation (`C-03` / `C-08`):** Verbatim pytest footer counts for `errors`, `skipped`, `xfailed`, and warning counts were **not preserved** and are **unavailable** in the recorded execution summary; they are **NOT** claimed, assumed, or inferred as zero anywhere in this plan.
+3. **Row 3 — Security, Service-Role & Environment Hygiene Audit (Standard Sandbox, `BypassSandbox: false`):**
+   - `SERVICE_ROLE_REFS=0` across `backend/`, `frontend/`, and `lib/`.
+   - `frontend/.env.local` confirmed gitignored and untracked at the time of the `PH-02H` audit.
+   - Pre-existing unstaged deletion `D frontend/.env.example` confirmed untouched at the time of the `PH-02H` audit per `DEC-PH02H-03` (historical drafting-time observation; revalidated prior to any authorized write per `C-10`).
+4. **Row 5 — Frontend Unit Tests, Typecheck & Lint (Standard Sandbox, `BypassSandbox: false`):**
+   - `npm test`: `54/54` passed (`0` failed, `0` cancelled, `0` skipped, `0` todo).
+   - `typecheck`: `0` errors.
+   - `lint`: `0` errors, `0` warnings.
+5. **Row 7 — Flutter Format & Static Analysis (Standard Sandbox, `BypassSandbox: false`):**
+   - `dart --suppress-analytics format`: `52 files (0 changed)`.
+   - `$env:LOCALAPPDATA = $env:TEMP; dart --suppress-analytics analyze`: `No issues found!`.
+
+#### Tier 2 — Historical Evidence Carried Forward (NOT Newly Executed in `PH-02H`)
+
+1. **Row 6 — Next.js Frontend Production Build (`CP-04`):** `next build --webpack` exited `0`, building `6` dynamic user routes (`ƒ`) and `3/3` static pages. Intentionally not re-executed in `PH-02H` per `DEC-PH02H-02` Option A.
+2. **Row 8 — Flutter Widget & Integration Tests (`PH-02G` Stage 2B-4):** Owner Host PowerShell test runs passed `+7`, `+14`, and `+146` tests. Carried forward from Stage 2B-4 without re-execution in `PH-02H`. (Formal Stage 2B-4 closeout documentation does not yet exist.)
+3. **Row 9 — Database Schema, RLS, pgTAP & Concurrency (`CP-01`):** Local Docker Supabase `supabase db reset`, `70/70` pgTAP tests passing, `0` lint errors, and dual-connection `M-01`/`M-03` concurrency verified. Carried forward from `CP-01` without re-execution in `PH-02H`.
+
+#### Tier 3 — Corroborating Evidence Only (Row 4 Risk Context — NOT Equivalent to Fresh Row 4)
+
+1. **In-Process `TestClient` Unauthenticated `401` Coverage Across All 7 Route Families:**
+   - [backend/tests/integration/test_ph02_core_journey.py](file:///d:/Flutter/sakuva/backend/tests/integration/test_ph02_core_journey.py#L712-L725) verifies HTTP `401` on `5` route families; [backend/tests/unit/test_me.py](file:///d:/Flutter/sakuva/backend/tests/unit/test_me.py) (`L74–L86`) and [backend/tests/unit/test_budgets.py](file:///d:/Flutter/sakuva/backend/tests/unit/test_budgets.py) (`L75–L89`) verify HTTP `401` on the remaining `2` route families.
+   - **Technical Gap:** These `TestClient` calls do **not** enter ASGI `lifespan`, do **not** start Uvicorn, and do **not** bind or traverse a TCP/HTTP socket.
+2. **In-Process `lifespan` Coverage on `200` Path Only:**
+   - `test_me_production_wiring.py:74` uses `with TestClient(app)` (invoking `lifespan`) on an authenticated `200` path, **not** an unauthenticated Uvicorn TCP `401` probe.
+3. **Historical `2026-11-23` Uvicorn Probe Records:**
+   - Prior milestone records cite Uvicorn probes on ports `8012` (`PH-01E-04`, `Plan 010 L720`), `8013` (`PH-02B`), `8014` (`PH-02C`), and `8015` (`PH-02D`/`CP-02`, `docs/DEVELOPMENT_ROADMAP.md L202–L227`).
+   - **Technical Gap:** Raw invocation commands, environment variable configurations, exact provenance, and a combined 7-route `PH-02H` execution output are **not** preserved.
+4. **Filesystem Timestamp Signal:**
+   - Across `54` files under `backend/app/*.py`, the latest observed filesystem modification timestamp (recorded prior to Revision 4 drafting; not revalidated in Revision 5, Revision 6, Revision 7, or Revision 8) was `backend/app/main.py` at `2026-11-23T23:19:02`.
+   - **Technical Gap:** Filesystem timestamps are weak, non-cryptographic corroboration only — **not** a Git diff against a committed `CP-02` baseline.
+
+#### Tier 4 — Deferred / Unavailable Evidence
+
+1. **Row 4 — Fresh `PH-02H` Local Uvicorn TCP/HTTP `401` Probe on `127.0.0.1:8016`:** Not executed; currently `DEFERRED` (Option 4-C); proposed `WAIVED_BY_OWNER` strictly for `PH-02H` subject to dual-layer approval.
+2. **Row 2 Verbatim Pytest Footer Details (`UNPRESERVED / UNAVAILABLE`):** Historical execution output details for `errors`, `skipped`, `xfailed`, and warning counts were not preserved in the captured summary (not a deferred verification activity).
+3. **External / Physical / Pre-Pilot Validations (Out of `PH-02H` Offline Scope):** Live remote Supabase E2E, physical Android device UAT, Windows Flutter desktop execution, `P11-D08` under-18 legal/institutional consent review, and Next.js `16.4.6` Windows Turbopack worker bug resolution.
+
+---
+
+## 6. Verification Rows and Acceptance Criteria
+
+### 6.1 10-Row Verification Matrix
+
+| Row | Verification Item | Evidence Tier | Observed Outcome | Current Status (Pre-Approval) | Target Status After Required Approvals & Execution |
+| --- | --- | --- | --- | --- | --- |
+| **Row 1** | Contract JSON & OpenAPI `3.1.0` parity (`67` contract ops, `39` live ops, `3` forecasts, `7` scenarios, `0` creep) | Tier 1 — Directly Verified | `RC_JSON_OPENAPI=0`, `RC_JSON_FIXTURE=0`, `RC_OPENAPI_CHECK=0` | `PASS` | `PASS` |
+| **Row 2** | FastAPI focused (`6/6`, `1.90s`) & full suite (`75/75`, `6.28s`, `75` collected, `0` failed, `ENV_RESTORED=TRUE`; verbatim footer counts unpreserved/unavailable) | Tier 1 — Directly Verified | `RC_PYTEST_JOURNEY=0`, `RC_PYTEST_ALL=0`, `ENV_RESTORED=TRUE` | **Verification Execution:** `PASS`<br>**Owner Decision (`DEC-PH02H-07` Evidence Sufficiency):** `PENDING_OWNER_CONFIRMATION` | **Verification Execution:** `PASS`<br>**Owner Decision (`DEC-PH02H-07`):** Accepted via Owner confirmation |
+| **Row 3** | Security, service-role (`SERVICE_ROLE_REFS=0`) & `.env*` hygiene (`frontend/.env.local` ignored/untracked; `D frontend/.env.example` untouched at audit time) | Tier 1 — Directly Verified | `SERVICE_ROLE_REFS=0`; hygiene verified | `PASS` | `PASS` |
+| **Row 4** | Local Uvicorn `401` Probe (`127.0.0.1:8016`) across protected route families | Tier 4 — Deferred (with Tier 3 corroboration only) | Not executed (Standard Sandbox loopback hang + Owner Host `D-08` vs zero-real-URL conflict; Option 4-C selected) | `DEFERRED` *(blocks Row 10 closeout gate and `PH-02H` closure)* | `WAIVED_BY_OWNER` *(ONLY if BOTH `PH-02H` Rev 8 + `DEC-PH02H-04` AND formal `Plan 011` `L445`/`L549` resolution under `DEC-PH02H-05` are explicitly approved; NEVER `PASS`)* |
+| **Row 5** | Frontend `npm test` (`54/54`), `typecheck` (`0` errors), `lint` (`0` errors, `0` warnings) | Tier 1 — Directly Verified | All 3 checks exited `0` cleanly | `PASS` | `PASS` |
+| **Row 6** | Frontend production build (`next build --webpack`, `6` dynamic `ƒ` routes, `3/3` static pages) | Tier 2 — Historical (`CP-04`) | Exited `0` in `CP-04`; carried forward per `DEC-PH02H-02` Option A | `PASS` *(Historical Carry-Forward)* | `PASS` *(Historical Carry-Forward)* |
+| **Row 7** | Flutter `dart format` (`52 files`, `0 changed`) & `dart analyze` (`No issues found!`) | Tier 1 — Directly Verified | Both exited `0` in Standard Sandbox | `PASS` | `PASS` |
+| **Row 8** | Flutter widget & integration tests (`+7`, `+14`, `+146`) | Tier 2 — Historical (`PH-02G` Stage 2B-4) | Passed on Owner Host PowerShell in Stage 2B-4; carried forward | `PASS` *(Historical Carry-Forward)* | `PASS` *(Historical Carry-Forward)* |
+| **Row 9** | Database schema, RLS, `70/70` pgTAP, `0` lint errors, dual-connection `M-01`/`M-03` concurrency | Tier 2 — Historical (`CP-01`) | Verified in local Docker Supabase in `CP-01`; carried forward | `PASS` *(Historical Carry-Forward)* | `PASS` *(Historical Carry-Forward)* |
+| **Row 10** | Closeout documentation & governance reconciliation (Section 10 4-document allowlist — Track A closeout gate) | Pending Execution | Not executed (`PH-02H` Report Rev 1 report classification remains `BLOCKED`; Stage 2B-4 report not yet created) | `BLOCKED` *(Verification / Closeout Gate Status — not a milestone lifecycle classification)* | `PASS` *(Verification / Closeout Gate Status — only after Track A approvals are granted and all 4 authorized docs are updated & verified)* |
+
+### 6.2 Proposed Acceptance Criteria (`AC-1` through `AC-5`)
+
+- **`AC-1` (Directly Verified Evidence Integrity & Sufficiency Separation — `C-08`):** Rows 1, 2, 3, 5, and 7 have achieved technical execution `PASS` based solely on directly verified `PH-02H` execution evidence, with exact observed metrics recorded and zero inferred or fabricated pytest footer details. For Row 2 specifically, technical execution is `PASS` (Verification Item Execution / Disposition domain), while formal closeout acceptance of the preserved evidence summary without re-running pytest requires Project Owner confirmation under `DEC-PH02H-07` (`PENDING_OWNER_CONFIRMATION`, Owner Decision-Process Status domain).
+- **`AC-2` (Row 4 Dual-Layer Governance Disposition — `C-07`):** Row 4 is **not** marked `PASS`. Either:
+  1. Row 4 is formally transitioned to `WAIVED_BY_OWNER` (strictly for `PH-02H`) after **both** (a) explicit Project Owner approval of `PH-02H-Closeout` Revision 8 and `DEC-PH02H-04` **and** (b) formal resolution of `Plan 011` Revision 2 `L445` and `L549` via the governance-supported route under `DEC-PH02H-05` Option B (a separately drafted and explicitly approved formal `Plan 011` amendment under `Plan 001` `L81`/`L129–L140`) — noting that an inline exception without formal `Plan 011` revision (`DEC-PH02H-05` Option A) is **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`** unless supported by separate authoritative `Plan 001` governance evidence (or a separately approved `Plan 001` amendment) and all six Section 7.4 boundaries, **or**
+  2. Row 4 remains `DEFERRED`, Row 10 (closeout gate) remains `BLOCKED` (verification/closeout-gate status), and `PH-02H` remains `BLOCKED` (milestone lifecycle status) until a separately authorized remediation plan executes the probe.
+- **`AC-3` (Historical Evidence Transparency):** Rows 6, 8, and 9 remain explicitly labeled as Historical Evidence Carried Forward (`CP-04`, Stage 2B-4, `CP-01`) and are never presented as newly executed `PH-02H` runs.
+- **`AC-4` (Security, Environment & Scope Preservation):** `Plan 010` `D-08` (`AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"`), `SERVICE_ROLE_REFS=0`, `DEC-PH02H-03` `.env*` hygiene, `P11-O05 = NOT_AUTHORIZED`, `P11-O07 = NOT_AUTHORIZED`, `P11-D08`, and all untouched working-tree files remain intact (revalidated before any future authorized repository operation per `C-10`).
+- **`AC-5` (Scoped Closeout Documentation & Status-Domain Consistency — `C-09`):** Only after all Section 11.1 Track A prerequisites are satisfied (including explicit authorization of the 4-document allowlist under `DEC-PH02H-08` [Row 7] and all required lifecycle-status and report-classification decisions including `DEC-PH02H-06` and `DEC-PH02H-10`), the 4 authorized documents are created/updated consistently with strict separation across all four status domains (verification item execution/disposition, Owner decision-process status, report classification, and canonical milestone/plan lifecycle status), and with all deferred validations and remaining limitations preserved.
+
+---
+
+## 7. Row 4 Waiver Decision and Governance Dependencies
+
+### 7.1 Technical Root Cause of Row 4 Deferral
+
+Row 4 (Local Uvicorn `401` Probe on `127.0.0.1:8016`) could not be executed cleanly under approved `PH-02H` constraints due to two independent, verified technical boundaries:
+
+1. **Standard Sandbox Boundary:** On Windows Standard Sandbox (`BypassSandbox: false`), Python 3.13 `socket._fallback_socketpair()` hangs at `socket.py:295 in accept`, preventing Uvicorn startup and loopback HTTP probing inside the sandbox.
+2. **Owner Host Safety vs. `Plan 010` `D-08` Conflict:** During Owner Host PowerShell safety review, the Project Owner required zero real Supabase URLs and zero real JWKS endpoints in the probe environment to guarantee zero external network exposure. However, unmodified `uvicorn app.main:app` executes `lifespan` ([backend/app/main.py](file:///d:/Flutter/sakuva/backend/app/main.py#L43-L47)) → `Settings()` → `validate_postgrest_target()` ([backend/app/core/config.py](file:///d:/Flutter/sakuva/backend/app/core/config.py#L94-L135)), which enforces `Plan 010` `D-08` (`AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"` at `config.py:6, 101–117`) and rejects synthetic non-project `SUPABASE_URL`/`SUPABASE_JWKS_URL`/`SUPABASE_ISSUER` values with `pydantic.ValidationError`.
+
+Executing the probe without violating either constraint would require either modifying `backend/app/core/config.py` (violating `Plan 010` `D-08` and `PH-02H` non-goals) or injecting real project Supabase URLs into the Owner Host run (rejected by the Project Owner). Accordingly, the Project Owner selected **Option 4-C (Defer)** for Row 4.
+
+### 7.2 Non-Equivalence of Corroborating Evidence
+
+Tier 3 corroborating signals — in-process `TestClient` `401` tests across all 7 route families, `test_me_production_wiring.py:74` (`lifespan` on `200`), historical `2026-11-23` Uvicorn notes (`8012`, `8013`, `8014`, `8015`), and `backend/app/*.py` modification timestamps — inform the Project Owner's risk judgment, **but none of them is technically equivalent to a fresh `PH-02H` Uvicorn TCP/HTTP `401` probe**. They do **not** verify Uvicorn socket binding, live ASGI `lifespan` startup alongside unauthenticated `401` HTTP handling on `127.0.0.1:8016`, or current process-level routing over TCP. Therefore, Row 4 can **never** be marked `PASS` on the basis of corroborating evidence.
+
+### 7.3 Mandatory Dual-Layer Approval Dependency & Governance Authority Determination (`C-01` / `C-07`)
+
+`Plan 011` Revision 2 independently requires the Uvicorn probe in two normative locations:
+
+- **`Plan 011` `L445` (`PH-02H` Acceptance Criterion AC3):** Requires the `Uvicorn probe`.
+- **`Plan 011` `L549` (Phase 2 Definition of Done):** Requires the `local Uvicorn probe` among mandatory final verification suites (`L544`).
+
+Under `Plan 001` Revision 2 (`L81` exact Plan ID and revision approval scope; `L129–L140` material changes to scope or acceptance criteria require formal revision and explicit re-approval), **approval of a child execution plan (`PH-02H-Closeout` Revision 8) does NOT automatically satisfy, override, or amend an independent parent-plan requirement (`Plan 011` `L445` and `L549`).**
+
+#### Governance Authority Determination: Inline Exception vs. Formal Normative Amendment (`C-07`)
+
+This plan evaluates both candidate mechanisms strictly against the supplied governing-document evidence without assuming or inventing unestablished authority:
+
+| Mechanism | Governance Nature | Governance Authority Status on the Current Documentary Basis |
+| --- | --- | --- |
+| **Option A — Narrowly Scoped Inline Exception (Recorded in `Plan 011` Without Formal Plan Revision)** | A single-milestone dispensation recorded in `Plan 011` for `PH-02H` (`L445` and `L549`) without creating a new numbered `Plan 011` revision or changing generally applicable future-phase requirements. | **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`.** The supplied `Plan 001` evidence (`L81`, `L129–L140`) requires exact Plan ID/revision approval and formal revision with explicit re-approval for material changes to scope or acceptance criteria; it does **not** establish an inline exception mechanism capable of overriding parent-plan acceptance criteria (`L445`) or Definition of Done (`L549`) without formal revision. **Project Owner confirmation alone does not create governance authority that is not established by the governing documents.**<br>**Unresolved documentary dependency:** Before Option A could become an available path, authoritative governance text in `Plan 001` (or a separately approved formal amendment to `Plan 001`) explicitly establishing a single-milestone exception-without-revision power would need to be produced and verified. |
+| **Option B — Formal Normative Amendment (`Plan 011` Revision 3 Draft)** | A separate formal revision of `Plan 011` amending its acceptance criteria (`L445`) and Definition of Done (`L549`) strictly for `PH-02H`, submitted for explicit Project Owner review and re-approval. | **GOVERNANCE-SUPPORTED ROUTE.** Directly established by `Plan 001` Revision 2 (`L81` and `L129–L140`) for material changes to acceptance criteria or Definition of Done. This is the **only currently governance-supported path** to resolve Layer 2 on the supplied documentary basis. |
+
+Therefore, Row 4 may transition from `DEFERRED` to `WAIVED_BY_OWNER` **if and only if BOTH independent approval layers are explicitly satisfied**:
+
+| Approval Layer | Required Explicit Project Owner Action | Effect Alone |
+| --- | --- | --- |
+| **Layer 1 — Child Plan & Decision** | Explicit Project Owner approval of `PH-02H-Closeout` Revision 8 **and** `DEC-PH02H-04` (PH-02H-scoped Row 4 waiver). | Insufficient alone — does **not** satisfy, override, or amend `Plan 011` `L445`/`L549`. |
+| **Layer 2 — Parent Plan (`Plan 011`) Formal Resolution (`DEC-PH02H-05`)** | Formal resolution of `Plan 011` Revision 2 `L445` and `L549` via the governance-supported route: **(Option B)** drafting and explicitly approving a separate formal `Plan 011` amendment (e.g., `Plan 011` Revision 3) under `Plan 001` `L81` and `L129–L140`. *(Option A — inline exception without formal revision — is **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`** and cannot satisfy Layer 2 unless the unresolved `Plan 001` authority dependency above is first satisfied.)* | Required before `Plan 011` AC3/DoD can permit `PH-02H` closeout without executing Row 4. |
+
+### 7.4 Strict Waiver and Exception Guardrails (`C-07`)
+
+1. Until **both** Layer 1 and Layer 2 are formally resolved and explicitly approved, Row 4 **must remain `DEFERRED`** (verification disposition), Verification Row 10 (closeout gate) **must remain `BLOCKED`** (verification/closeout-gate status), and `PH-02H` **must remain `BLOCKED`** (milestone lifecycle status).
+2. Even after both layers are formally resolved and approved, Row 4 status becomes **`WAIVED_BY_OWNER`** — **never `PASS`**.
+3. Option A (inline narrow exception without formal `Plan 011` revision) is **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`** and may **not** be activated solely by informal confirmation.
+4. **Preserved Six Mandatory Boundaries** (strictly binding on any `Plan 011` `L445`/`L549` resolution — including Option B's formal amendment scope and, if authoritative `Plan 001` governance basis were ever separately established, Option A):
+   - Applies **exclusively to `PH-02H`**.
+   - Applies **only** to the identified `Plan 011` requirements at **`L445` and `L549`**.
+   - Does **not** amend the generally applicable requirements for future phases.
+   - Does **not** waive or weaken `Plan 010` `D-08`.
+   - Does **not** authorize a future-phase (`PH-03+`) Uvicorn verification bypass.
+   - Must be **explicitly approved by the Project Owner** and **recorded in the appropriate governance document** (`Plan 011`) before being treated as effective.
+5. Any future milestone requiring live server startup/auth probing must either resolve the local-config harness through a dedicated, Owner-approved design plan (without weakening `D-08`) or obtain a new explicit decision.
+6. This draft intentionally contains **zero** fabricated exception wording, amendment clauses, governance interpretations, legal conclusions, approval timestamps, or assumed owner approvals.
+
+---
+
+## 8. Status Definitions and Authoritative Status Mapping
+
+### 8.1 Four Mutually Exclusive Status Domains & Definitions (`C-04` / `C-08` / `C-09`)
+
+To prevent cross-artifact ambiguity, this plan enforces a strict separation across **four mutually exclusive status domains**:
+
+1. **Verification Item Execution / Disposition:** Technical outcome, disposition, or gate state of a verification item, validation, or closeout gate (`PASS`, `WAIVED_BY_OWNER`, `DEFERRED`, and `BLOCKED` in its verification/closeout-gate sense).
+2. **Owner Decision-Process Status:** State of an open Project Owner governance decision (`PENDING`, `PENDING_OWNER_CONFIRMATION`, and the interim decision-process state `CLASSIFICATION_PENDING_OWNER_DECISION`). **These labels describe the state of a governance decision only — they are NEVER report classifications and NEVER negate a recorded technical execution `PASS`.**
+3. **Report Classification:** The actual conclusion assigned to a **documentation/closeout report artifact** once authored or updated (`BLOCKED` in its report-classification sense for `PH-02H` Report Rev 1; `COMPLETE WITH LIMITATIONS` for `PH-02H` Report Rev 2). Neither `PENDING_OWNER_CONFIRMATION` nor `CLASSIFICATION_PENDING_OWNER_DECISION` is a report classification; nor are report classifications milestone lifecycle statuses.
+4. **Milestone / Plan Lifecycle Status:** The canonical project/phase/stage lifecycle status recorded in governing plans (`Plan 001` `L92–L102`) and [docs/DEVELOPMENT_ROADMAP.md](file:///d:/Flutter/sakuva/docs/DEVELOPMENT_ROADMAP.md) (`L31–L36`: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED` in its milestone/plan lifecycle sense, and `COMPLETED`). No new canonical lifecycle statuses are introduced.
+
+> **Domain-Separation Rule for `BLOCKED`:** The established project token `BLOCKED` occurs in three distinct contexts (verification/closeout gate, report classification, and milestone/plan lifecycle). Sharing the string `BLOCKED` does **not** merge those domains; each context is defined separately below and mapped strictly within its own domain in Section 8.2.
+
+| Status | Status Domain (Strictly Single-Domain) | Authoritative Definition |
+| --- | --- | --- |
+| **`PASS`** | **Verification Item Execution / Disposition** | A verification item (or verification/closeout gate such as Row 10 upon completion of all authorized closeout docs) was executed under its approved criteria (either directly in `PH-02H` as Tier 1 evidence, or carried forward as explicitly labeled Tier 2 historical evidence where authorized) and met its technical execution criteria. Never used for waived, deferred, or corroboration-only items. |
+| **`WAIVED_BY_OWNER`** | **Verification Item Execution / Disposition** | A required verification item (specifically Row 4) was **not executed** in `PH-02H`, but its mandatory gating effect for `PH-02H` alone was formally waived through explicit Project Owner approval across **all** applicable governance layers (`PH-02H-Closeout` Rev 8 + `DEC-PH02H-04` **and** formal `Plan 011` `L445`/`L549` resolution under `DEC-PH02H-05`). Never implies execution or `PASS`. |
+| **`DEFERRED`** | **Verification Item Execution / Disposition** | A verification item or external/physical/pre-pilot validation was intentionally postponed and has **not** been executed. Used for Row 4 prior to dual-layer resolution and for unverified external/physical/pre-pilot validations listed in Section 12. Never implies completion or `PASS`. |
+| **`BLOCKED`** *(Verification / Closeout Gate)* | **Verification Item Execution / Disposition** | A verification row or closeout gate (specifically Row 10 closeout documentation) cannot execute or pass because one or more mandatory verification, governance, or authorization prerequisites remain unsatisfied. Distinct from a report classification and distinct from a milestone/plan lifecycle status. |
+| **`PENDING`** | **Owner Decision-Process Status** | A Project Owner governance decision or plan approval in Sections 14–15 has not yet been rendered. Strictly a decision-process status; never a verification outcome, report classification, or milestone lifecycle status. |
+| **`PENDING_OWNER_CONFIRMATION`** | **Owner Decision-Process Status** | A specific Project Owner confirmation decision awaits explicit Owner action (used exclusively for `DEC-PH02H-07` Row 2 closeout evidence sufficiency acceptance and for the decision status of `DEC-PH02H-10`). **Exclusively an Owner decision-process status; never an actual report classification and never negates an already-recorded technical execution `PASS`.** |
+| **`CLASSIFICATION_PENDING_OWNER_DECISION`** | **Owner Decision-Process Status** *(Interim Decision-Process State)* | Indicates that **no report classification has been assigned yet** to an uncreated or pending report artifact (specifically the `PH-02G` Stage 2B-4 closeout report) because the governing Owner decision (`DEC-PH02H-10`) has not yet been rendered. **Exclusively an interim decision-process state — NEVER an actual report classification.** |
+| **`BLOCKED`** *(Report Classification)* | **Report Classification** | An actual closeout report classification (specifically `PH-02H` Report Revision 1) recording that closeout could not be finalized as of the report's issue date due to unsatisfied mandatory verification or governance blockers. Distinct from a verification/closeout-gate status and distinct from a milestone/plan lifecycle status. |
+| **`COMPLETE WITH LIMITATIONS`** | **Report Classification** | Exclusively a **closeout report classification** (used for `PH-02H` Report Revision 2) indicating that all authorized `PH-02H` closeout activities are finished, all non-waived verification rows are `PASS`, and all formally waived items (`WAIVED_BY_OWNER`) and `DEFERRED` external/physical validations are transparently disclosed as explicit limitations. Never implies that waived or deferred checks passed or executed. |
+| **`BLOCKED`** *(Milestone / Plan Lifecycle)* | **Milestone / Plan Lifecycle Status** | The canonical plan/roadmap lifecycle status (`Plan 001` `L92–L102`; `docs/DEVELOPMENT_ROADMAP.md` `L31–L36`) indicating that a phase, milestone, or checkpoint (`PH-02H`, `CP-05`, or `PH-02` if so retained) cannot transition to `COMPLETED` while mandatory blockers remain unresolved. Distinct from a verification/closeout-gate status and distinct from a report classification. |
+| **`COMPLETED`** | **Milestone / Plan Lifecycle Status** | Exclusively the **canonical plan/roadmap lifecycle status** defined in `Plan 001` (`L99`: *"Approved scope is complete and verified to the degree stated in the plan; residual gaps and unrun checks are recorded"*) and `docs/DEVELOPMENT_ROADMAP.md` (`L31–L36`). Never automatically used as a report classification. May become effective and be applied to `PH-02` / `PH-02H` **only** if `COMPLETED` is selected under `DEC-PH02H-06`, Track A documentation is subsequently authorized and actually completed/verified (`§11.2`), and the formal `Plan 011` `L544`/`L549` resolution permits `COMPLETED` alongside `PH-02H` Report Rev 2's `COMPLETE WITH LIMITATIONS` classification. |
+
+*(Existing canonical lifecycle statuses `NOT_STARTED` and `IN_PROGRESS` from [docs/DEVELOPMENT_ROADMAP.md](file:///d:/Flutter/sakuva/docs/DEVELOPMENT_ROADMAP.md) `L31–L36` remain unchanged within the **Milestone / Plan Lifecycle Status** domain.)*
+
+### 8.2 Authoritative Status-Mapping Table (`C-02` / `C-08` / `C-09`)
+
+Every row below maps an artifact or governance item to **strictly one** of the four mutually exclusive status domains:
+
+| Artifact / Entity | Status Domain (Single-Domain) | Current State (Before Approvals) | Target State After Required Approvals & Authorized Closeout Execution | Governing Basis & Constraint |
+| --- | --- | --- | --- | --- |
+| **Verification Row 2 — FastAPI Backend Suite (Technical Execution)** | **Verification Item Execution / Disposition** | **`PASS`** | **`PASS`** | `C-08`: Directly verified Owner Host PowerShell outcome (`6/6`, `75/75`, `ENV_RESTORED=TRUE`); independent of `DEC-PH02H-07`. |
+| **Verification Row 4 — Local Uvicorn `401` Probe (`127.0.0.1:8016`)** | **Verification Item Execution / Disposition** | **`DEFERRED`** *(unwaived)* | **`WAIVED_BY_OWNER`** *(PH-02H-only; **never `PASS`**)* | Requires BOTH Layer 1 (`PH-02H` Rev 8 + `DEC-PH02H-04`) AND formal Layer 2 (`Plan 011` `L445`/`L549` amendment via `DEC-PH02H-05` Option B; Option A is `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`). |
+| **Unverified External / Physical / Pre-Pilot Validations (Section 12)** | **Verification Item Execution / Disposition** | **`DEFERRED`** | **`DEFERRED`** *(remains open post-`PH-02`; never upgraded to `PASS` or `COMPLETED`)* | Live remote Supabase E2E, physical Android UAT, Windows Flutter desktop run, `P11-D08`, Next.js Turbopack Windows worker bug. |
+| **Verification Row 10 — `PH-02H` Closeout Gate (4-Document Reconciliation)** | **Verification Item Execution / Disposition** | **`BLOCKED`** *(Verification / Closeout Gate Status — NOT a milestone lifecycle classification)* | **`PASS`** *(Verification / Closeout Gate Status — only after Track A approvals are granted and all 4 authorized docs are updated and verified)* | Blocked by unwaived Row 4 and pending Track A Owner decisions (`DEC-PH02H-04` through `DEC-PH02H-08` and `DEC-PH02H-10`); independent of Track B (`DEC-PH02H-09` / Row 4); kept strictly distinct from `PH-02H`'s milestone lifecycle status. |
+| **`DEC-PH02H-07` — Row 2 Closeout Evidence Sufficiency Acceptance** | **Owner Decision-Process Status** | **`PENDING_OWNER_CONFIRMATION`** | Explicit Owner acceptance (or re-run direction) recorded under `DEC-PH02H-07` | `C-08`: Governs only whether the preserved summary suffices for formal closeout without re-running pytest (retaining the unpreserved pytest footer limitation); never alters Row 2's technical `PASS`. |
+| **`DEC-PH02H-10` — Stage 2B-4 Report Classification Decision** | **Owner Decision-Process Status** | **`PENDING_OWNER_CONFIRMATION`** *(interim state: `CLASSIFICATION_PENDING_OWNER_DECISION`)* | Explicit Owner decision selecting Stage 2B-4's actual report classification recorded under `DEC-PH02H-10` | `C-09`: Both `PENDING_OWNER_CONFIRMATION` and `CLASSIFICATION_PENDING_OWNER_DECISION` belong exclusively to the Owner Decision-Process Status domain and are never report classifications. |
+| **`PH-02H` Final Closeout Report ([plans/PH-02H-cross-stack-verification-and-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-report.md))** | **Report Classification** | **`BLOCKED`** *(Revision 1 report classification — distinct from `PH-02H`'s `BLOCKED` milestone lifecycle status and Row 10's `BLOCKED` closeout gate)* | **`COMPLETE WITH LIMITATIONS`** *(Revision 2 report classification)* | Applied ONLY after all Section 11.1 Track A prerequisites are satisfied and the 4-document allowlist is explicitly authorized (`DEC-PH02H-08`, Row 7). Must disclose Row 4 (`WAIVED_BY_OWNER`), Row 2 footer limitation (`UNPRESERVED / UNAVAILABLE`), and all `DEFERRED` items. |
+| **`PH-02G` Stage 2B-4 Closeout Report ([plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md))** | **Report Classification** | **Unassigned** *(report file does not yet exist; governed by `DEC-PH02H-10` in the Owner Decision-Process Status domain, whose interim state is `CLASSIFICATION_PENDING_OWNER_DECISION`)* | **Actual Report Classification explicitly selected by Project Owner via `DEC-PH02H-10`** *(never auto-assigned, never defaulted to `COMPLETED`, never invented without source basis)* | `C-09`: Keeps four Stage 2B-4 dimensions distinct — (1) completed implementation & test verification (`+7`, `+14`, `+146`), (2) uncreated closeout report file, (3) unassigned report classification governed by `DEC-PH02H-10`, and (4) canonical milestone lifecycle status. |
+| **`PH-02H` Milestone Lifecycle Status (Prior to Approvals & Exit Criteria)** | **Milestone / Plan Lifecycle Status** | **`BLOCKED`** *(Milestone Lifecycle Status — distinct from Row 10's `BLOCKED` closeout gate and `PH-02H` Report Rev 1's `BLOCKED` report classification)* | **`COMPLETED`** *(only if selected under `DEC-PH02H-06` and applied after formal Layer 2 `Plan 011` `L445`/`L549` resolution, Track A authorization, and actual completion/verification of all Section 11.2 exit criteria)* **OR** **`BLOCKED`** | `Plan 001` `L81, L99, L129–L140`; `Plan 011` `L445, L544, L549`; `docs/DEVELOPMENT_ROADMAP.md` `L31–L36`. Resolving `DEC-PH02H-06` alone does not make `COMPLETED` effective. |
+| **`PH-02G` Stage 2B-4 Milestone Lifecycle Status (in `docs/DEVELOPMENT_ROADMAP.md` / `Plan 011`)** | **Milestone / Plan Lifecycle Status** | Implementation & test verification completed; closeout documentation not yet created (lifecycle update pending) | Canonical roadmap/plan lifecycle status (applied only after Track A authorization and Stage 2B-4 closeout report creation, distinct from Stage 2B-4's report classification) | `C-09`: Explicitly separated from Stage 2B-4's report classification, from `DEC-PH02H-10`'s decision status, and from creation of the report file itself. |
+| **`Plan 011` `CP-05` / `PH-02H` Progress Record ([plans/011-ph02-core-financial-management.md](file:///d:/Flutter/sakuva/plans/011-ph02-core-financial-management.md))** | **Milestone / Plan Lifecycle Status** | **`BLOCKED`** | **`COMPLETED`** *(only if formal Layer 2 `Plan 011` `L445`/`L549` resolution permits it, `COMPLETED` is selected under `DEC-PH02H-06`, and Track A documentation is authorized and actually completed/verified)* **OR** **`BLOCKED`** *(if Owner selects Option B keeping `PH-02` open until a live Uvicorn probe runs)* | Explicitly reconciles `Plan 001` `L99` vs `Plan 011` `L544`/`L549` via Project Owner decision `DEC-PH02H-06` — never assumed by the agent and never effective prior to actual Track A completion. |
+| **`PH-02` Phase Lifecycle Status in [docs/DEVELOPMENT_ROADMAP.md](file:///d:/Flutter/sakuva/docs/DEVELOPMENT_ROADMAP.md)** | **Milestone / Plan Lifecycle Status** | **`IN_PROGRESS`** *(with `PH-02H` milestone lifecycle status `BLOCKED`)* | **`COMPLETED`** *(ONLY if `Plan 011` `L445`/`L549` is formally resolved under `DEC-PH02H-05`, `COMPLETED` is selected under `DEC-PH02H-06`, Track A documentation is authorized and actually completed/verified under `§11.2`, with an explicit inline note referencing `PH-02H` Report Rev 2 `COMPLETE WITH LIMITATIONS` and Row 4 `WAIVED_BY_OWNER`)* **OR** remains **`BLOCKED`** if Owner selects `DEC-PH02H-06` Option B | `docs/DEVELOPMENT_ROADMAP.md` `L31–L36` restricts lifecycle status values to `NOT_STARTED` / `IN_PROGRESS` / `BLOCKED` / `COMPLETED`; `Plan 001` `L99` permits `COMPLETED` when residual gaps/unrun checks are recorded, subject to Owner decision and actual completion. |
+
+---
+
+## 9. Security and Environment Boundaries
+
+All security, privacy, architecture, and environment invariants remain strictly locked throughout `PH-02H`:
+
+1. **`Plan 010` `D-08` Target-Host Lock (Untouched):** `AUTHORIZED_SUPABASE_HOST = "zustwhsvmpxkqkzwmhva.supabase.co"` and `validate_postgrest_target()` in [backend/app/core/config.py](file:///d:/Flutter/sakuva/backend/app/core/config.py#L6) (`L6`, `L94–L135`) must remain completely unchanged. No loopback exception may be added for `SUPABASE_URL`, `SUPABASE_JWKS_URL`, or `SUPABASE_ISSUER`.
+2. **Zero Service-Role Exposure:** Verified `SERVICE_ROLE_REFS=0` across `backend/`, `frontend/`, and `lib/` must remain intact. Routine user flows must continue forwarding caller JWTs to PostgREST under RLS.
+3. **Environment File Hygiene (`DEC-PH02H-03`):** Based on the historical `PH-02H` Row 3 audit record, `frontend/.env.local` was gitignored and untracked and pre-existing unstaged deletion `D frontend/.env.example` was untouched. No `.env*` secrets or credentials may appear in source, logs, plans, reports, or Git. Pre-existing working-tree state must be revalidated before any future authorized write without modifying, cleaning, staging, stashing, resetting, or normalizing the working tree (`C-10`).
+4. **Operational Authorizations Locked:**
+   - `P11-O05` (Remote Supabase migration / remote DB operations): **`NOT_AUTHORIZED`**.
+   - `P11-O07` (Production / remote deployment): **`NOT_AUTHORIZED`**.
+   - Git commits, pushes, branch mutations, and destructive resets/restores: **`NOT_AUTHORIZED`**.
+5. **Pre-Pilot Consent Gate (`P11-D08`):** Under-18 legal and institutional consent review remains mandatory before any real-user pilot. All `PH-02` development, test, and verification evidence uses synthetic data exclusively.
+6. **Admin Privacy & Financial Invariants:** Admin endpoints remain aggregate-only (`n >= 5` cohort suppression); money remains integer Rupiah; RLS and `auth.uid()` ownership boundaries remain untouched.
+
+---
+
+## 10. Documentation Allowlist and Change Restrictions
+
+### 10.1 Explicit Scope Expansion Notice (Revision 2 → Revision 8)
+
+`PH-02H-Closeout` Revision 2 (`§5`) originally specified a **3-file** closeout documentation allowlist (`PH-02G` Stage 2B-4 report, `Plan 011`, and `docs/DEVELOPMENT_ROADMAP.md`). Updating [plans/PH-02H-cross-stack-verification-and-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-report.md) from Revision 1 (report classification `BLOCKED`) to Revision 2 (report classification `COMPLETE WITH LIMITATIONS`) introduces a **4th documentation artifact** that was **not** in Revision 2's allowlist. Therefore, modifying any of these four documents — and specifically including this 4th artifact — requires **explicit Project Owner authorization** (`DEC-PH02H-08` under Authorization Matrix Row 7 and Section 11.1 Track A). Track A closeout documentation authorization is strictly independent of Revision 8 repository storage (Section 11.1 Track B; Authorization Matrix Rows 3 and 4).
+
+### 10.2 Per-Artifact Allowlist & Change Restrictions (`C-05` / `C-07` / `C-08` / `C-09`)
+
+| # | Target Artifact | (a) Why Included | (b) Permitted Sections / Information Changes | (c) Strictly Protected / Must Remain Unchanged | (d) Prerequisite Approval / Dependency Before Modifying (Track A) |
+| --- | --- | --- | --- | --- | --- |
+| **1** | [plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md) *(new file; does not currently exist)* | Required by Revision 2 `§5` to close the `PH-02G` Stage 2B-4 documentation gap using verified Stage 2B-4 Owner Host PowerShell (`+7`, `+14`, `+146`) and Tier 1 Flutter format/analyze evidence. | Create bounded Stage 2B-4 verification & closeout report recording exact Stage 2B-4 file inventory, unmodified Stage 2B-4 test evidence (clearly labeled as Stage 2B-4 / Tier 1 where applicable), deferred physical Android & Windows desktop runs, and the **final Report Classification explicitly selected by the Project Owner via `DEC-PH02H-10`** (kept distinct from Stage 2B-4's canonical milestone lifecycle status; never printing a decision-process status such as `PENDING_OWNER_CONFIRMATION` or `CLASSIFICATION_PENDING_OWNER_DECISION` as an actual report classification). | Do **not** alter `PH-02G` Stage 2B-1, 2B-2, or 2B-3 historical reports, Stage 2B-4 execution plan, Flutter code (`lib/`), or `pubspec.*`. Do **not** claim Stage 2B-4 tests were re-run in `PH-02H`. Do **not** invent a report classification or default it to `COMPLETED`. | Explicit Project Owner approval of `PH-02H` Rev 8 Plan Content (Auth Matrix Row 2), explicit Owner decision selecting Stage 2B-4's report classification (`DEC-PH02H-10`), explicit `DEC-PH02H-08` four-document closeout authorization (Auth Matrix Row 7), and Track A pre-write baseline revalidation (`§11.1 Track A #8`). Independent of Track B (Rows 3–4). |
+| **2** | [plans/011-ph02-core-financial-management.md](file:///d:/Flutter/sakuva/plans/011-ph02-core-financial-management.md) | Required to record the formally approved `PH-02H`-specific `L445`/`L549` resolution (via the governance-supported separate formal `Plan 011` amendment under `DEC-PH02H-05` Option B) and the `CP-05` / `PH-02H` execution & closeout log entries. | **Strictly limited to:** (1) applying/recording the separately drafted and explicitly approved formal `Plan 011` amendment for `L445`/`L549` under `DEC-PH02H-05` Option B (obeying all six Section 7.4 boundaries; Option A remains `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS` unless separate authoritative `Plan 001` governance basis is established); (2) adding `CP-05` / `PH-02H` verification summary, evidence tiers, deferred limitations, and the intended milestone lifecycle status selected via `DEC-PH02H-06` (applied only when all applicable Track A completion conditions are satisfied). | **Must NOT change:** unrelated parent-plan rules, generally applicable future-phase requirements, `CP-01`–`CP-04` historical logs (`L589–L744`), operational ledger locks (`P11-O05 = NOT_AUTHORIZED`, `P11-O07 = NOT_AUTHORIZED`), `P11-D08`, architecture/security constraints, or `Plan 010` `D-08`. | Formal Project Owner resolution of `Plan 011` `L445`/`L549` via the governance-supported formal `Plan 011` amendment path (`DEC-PH02H-05` Option B, Auth Matrix Row 6), independently resolved `DEC-PH02H-06` lifecycle status-mapping decision, explicit `DEC-PH02H-08` closeout authorization (Auth Matrix Row 7), and Track A pre-write baseline revalidation (`§11.1 Track A #8`). Independent of Track B (Rows 3–4). |
+| **3** | [docs/DEVELOPMENT_ROADMAP.md](file:///d:/Flutter/sakuva/docs/DEVELOPMENT_ROADMAP.md) | Required by Revision 2 `§5` to reflect authoritative `PH-02` / `PH-02G` / `PH-02H` / `CP-05` milestone lifecycle statuses and point readers to the `PH-02H` closeout report and remaining limitations. | **Strictly limited to:** `PH-02` / `PH-02G` / `PH-02H` / `CP-05` milestone lifecycle status cells and brief reconciliation notes referencing `PH-02H` Report Rev 2 (report classification `COMPLETE WITH LIMITATIONS`), Stage 2B-4's Owner-selected report classification (`DEC-PH02H-10`), Row 4 (`WAIVED_BY_OWNER` — `PH-02H` only), and `DEFERRED` external/physical validations, applying the canonical roadmap lifecycle status selected via `DEC-PH02H-06` (`L31–L36`) only when all applicable Track A completion conditions are satisfied. | **Must NOT change:** status vocabulary definitions (`L31–L36`), historical `CP-01`–`CP-04` or `2026-11-23` Uvicorn entries (`L202–L227`), `PH-01` entries, `PH-03+` scope/requirements, or any claim implying Row 4 or deferred validations passed. | Explicit approval of `PH-02H` Rev 8 Plan Content (Auth Matrix Row 2), `DEC-PH02H-04` (Auth Matrix Row 5), formal `Plan 011` `L445`/`L549` resolution (`DEC-PH02H-05`, Auth Matrix Row 6), independently resolved `DEC-PH02H-06` lifecycle status-mapping decision, Stage 2B-4 report classification decision (`DEC-PH02H-10`), explicit `DEC-PH02H-08` closeout authorization (Auth Matrix Row 7), and Track A pre-write baseline revalidation (`§11.1 Track A #8`). Independent of Track B (Rows 3–4). |
+| **4** | [plans/PH-02H-cross-stack-verification-and-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-report.md) *(Revision 1 → Revision 2)* | **New 4th artifact (not in Revision 2 `§5` allowlist):** Required so the official `PH-02H` closeout report supersedes Revision 1 (report classification `BLOCKED`) with an auditable Revision 2 (report classification `COMPLETE WITH LIMITATIONS`) reflecting all approvals, 4-tier evidence, Row 2 technical `PASS` vs. sufficiency confirmation, and Row 4 waiver metadata. | Update to Revision 2 recording: approval metadata for `PH-02H` Rev 8, `DEC-PH02H-04`, and formal `Plan 011` `L445`/`L549` resolution (`DEC-PH02H-05`); 4-tier verification matrix; Row 2 technical `PASS` + `DEC-PH02H-07` sufficiency acceptance without unverified footer claims (`UNPRESERVED / UNAVAILABLE`); Row 4 `WAIVED_BY_OWNER` (`PH-02H` only); report classification `COMPLETE WITH LIMITATIONS`; preserved Revision 1 history entry. | **Must NOT:** delete or erase Revision 1's historical `BLOCKED` report classification record from the revision history; mark Row 4 as `PASS`; upgrade Tier 2/3 evidence to Tier 1; claim unverified Row 2 pytest footer counts; conflate report classification with roadmap lifecycle status, closeout-gate status, or decision-process status; or alter unrelated files. | Explicit approval of `PH-02H` Rev 8 Plan Content (Auth Matrix Row 2), `DEC-PH02H-04` (Auth Matrix Row 5), formal `Plan 011` `L445`/`L549` resolution (`DEC-PH02H-05`, Auth Matrix Row 6), Row 2 closeout evidence sufficiency confirmation (`DEC-PH02H-07`), explicit `DEC-PH02H-08` closeout authorization expanding the allowlist to include this 4th file (Auth Matrix Row 7), and Track A pre-write baseline revalidation (`§11.1 Track A #8`). Independent of Track B (Rows 3–4). |
+
+### 10.3 Explicitly Excluded Artifacts (Zero Edits Permitted)
+
+No edits are permitted to: `AGENTS.md`, `.github/copilot-instructions.md`, `plans/001-plan-approval-governance.md`, `plans/010-ph01-stabilization-verification-checkpoint.md`, `plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md` (Revision 2 — unless **all** Section 11.1 Track B prerequisites, including `PH-02H-Closeout` Revision 8 Plan Content Approval, `DEC-PH02H-09` Option B file-placement selection, **and** separate explicit Revision 8 Repository Write Authorization under Authorization Matrix Rows 2, 3, and 4 have all been explicitly granted), any historical `PH-02G` Stage 2B-1/2B-2/2B-3 report, `backend/**`, `frontend/**`, `lib/**`, `contracts/**`, `supabase/**`, or `.env*`.
+
+---
+
+## 11. Closeout Prerequisites and Exit Criteria
+
+### 11.1 Mandatory Pre-Execution Prerequisites (Two Independent Tracks)
+
+Closeout documentation execution (**Track A**) and Revision 8 plan-file storage (**Track B**) are **strictly independent governance tracks**. Neither track inherits the other track's repository-write authorization or unrelated decision prerequisites. Within Track A, **independent decision prerequisites (`#1`–`#6`)**, **explicit documentation authorization (`#7`)**, and **execution-time pre-write revalidation (`#8`)** are strictly distinct stages.
+
+#### Track A — Four-Document Closeout Documentation Prerequisites
+
+All of the following prerequisites must be satisfied before creating or updating any of the four authorized closeout documentation artifacts in Section 10:
+
+1. **Explicit Plan Content Approval (Authorization Matrix Row 2 — Decision Prerequisite):** Project Owner explicitly approves `PH-02H-Closeout` Revision 8 (exact Plan ID and revision). *(Does not authorize repository writes or closeout execution by itself.)*
+2. **Layer 1 — Row 4 Child-Plan Waiver (`DEC-PH02H-04`, Authorization Matrix Row 5 — Decision Prerequisite):** Project Owner explicitly approves `DEC-PH02H-04` (PH-02H-only waiver of Row 4 under `PH-02H-Closeout` Revision 8; requires Row 2 Plan Content Approval for activation under Revision 8).
+3. **Layer 2 — Formal `Plan 011` `L445` and `L549` Resolution (`DEC-PH02H-05`, Authorization Matrix Row 6 — Decision Prerequisite):** Project Owner formally resolves `Plan 011` Revision 2 `L445` and `L549` via the **governance-supported route** (Option B: a separately drafted and explicitly approved formal `Plan 011` amendment under `Plan 001` `L81`/`L129–L140`, preserving all six Section 7.4 boundaries). Option A (inline exception without formal `Plan 011` revision) remains **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`** and cannot satisfy this prerequisite unless separate authoritative `Plan 001` governance evidence (or a separately approved `Plan 001` amendment) first establishes that authority.
+4. **Intended Milestone Lifecycle Status Mapping (`DEC-PH02H-06` — Decision Prerequisite, Status-Mapping Only):** Independently decidable once `DEC-PH02H-04` and `DEC-PH02H-05` are formally resolved and **prior to** Track A authorization (`#7`). Project Owner selects the intended canonical milestone lifecycle status (`COMPLETED` or `BLOCKED`) for `PH-02`, `PH-02H`, and `CP-05` in `Plan 011` and `docs/DEVELOPMENT_ROADMAP.md` in relation to `PH-02H` Report Rev 2 (`COMPLETE WITH LIMITATIONS`). Resolving `DEC-PH02H-06` grants **no** repository write authorization, documentation execution authorization, or milestone completion; any selected `COMPLETED` status takes effect **only** after Track A authorization (`#7`), actual completion and verification of all four Track A documents (`§11.2`), and satisfaction of all applicable conditions.
+5. **Row 2 Closeout Evidence Sufficiency Acceptance (`DEC-PH02H-07` — Independent Decision Prerequisite, `PENDING_OWNER_CONFIRMATION`):** Project Owner explicitly confirms whether the observed Owner Host PowerShell metrics for the already-`PASS` Row 2 execution suffice for formal closeout without re-running pytest to capture verbatim footer counts (`UNPRESERVED / UNAVAILABLE`).
+6. **Stage 2B-4 Closeout Report Classification Decision (`DEC-PH02H-10` — Independent Decision Prerequisite, `PENDING_OWNER_CONFIRMATION`):** Project Owner explicitly decides the actual report classification for the uncreated Stage 2B-4 closeout report (current interim decision-process state: `CLASSIFICATION_PENDING_OWNER_DECISION`, which is exclusively an Owner decision-process state and **not** a report classification), keeping the eventual report classification distinct from Stage 2B-4's implementation/test completion, closeout-document creation, and canonical milestone lifecycle status.
+7. **Explicit Four-Document Closeout Documentation Authorization (`DEC-PH02H-08`, Authorization Matrix Row 7 — Authorization Gate):** Once Track A decision prerequisites `#1`–`#6` above are satisfied, Project Owner explicitly grants `DEC-PH02H-08` authorizing closeout documentation writes strictly scoped to the four-document allowlist in Section 10.
+8. **Mandatory Pre-Write Repository Baseline Revalidation & Working-Tree Preservation (`C-10` — Execution-Time Prerequisite):** Immediately prior to executing any authorized Track A repository write (after `#7` is granted; not a gate on Owner decisions `#1`–`#6`), the current Git branch, `HEAD` commit, and working-tree status must be independently revalidated against the historical drafting-time baseline (`feature/f1-03-database-foundation`, `72a8537`, `139` entries, `D frontend/.env.example`) to confirm no unexpected concurrent changes affect target files. Revalidation must strictly preserve all pre-existing repository and working-tree changes and must **not** modify, clean, stage, stash, reset, or otherwise normalize the working tree.
+
+> **Track A Independence Rule:** Track A does **NOT** require `DEC-PH02H-09` File Placement Decision (Authorization Matrix Row 3) or Revision 8 Repository Write Authorization (Authorization Matrix Row 4). Those decisions govern Revision 8's own repository storage (Track B), not the separate four-document closeout documentation work.
+
+#### Track B — Revision 8 Repository Storage Prerequisites (`C-11`)
+
+All of the following prerequisites must be satisfied before creating or replacing the Revision 8 plan file in the repository:
+
+1. **Explicit Plan Content Approval (Authorization Matrix Row 2):** Project Owner explicitly approves the exact `PH-02H-Closeout` Revision 8 (exact Plan ID and revision). *(Does not authorize repository storage or closeout execution.)*
+2. **Resolved `DEC-PH02H-09` File Placement Decision (Authorization Matrix Row 3):** Project Owner explicitly selects Option A (`plans/PH-02H-cross-stack-verification-and-closeout-execution-plan-revision-8.md`, preserving Revision 2 untouched), Option B (replacing canonical `plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md` while retaining complete revision history), or Option C (keeping Revision 8 outside the repository and deferring repository storage). Selecting an option determines the intended storage arrangement **only** and never itself authorizes a repository write.
+3. **Separate, Explicit Revision 8 Repository Write Authorization (Authorization Matrix Row 4):** Applicable when Option A or Option B is selected; Project Owner separately and explicitly authorizes storing Revision 8 in the repository. Cannot be inferred from Plan Content Approval (Row 2) or `DEC-PH02H-09` (Row 3).
+4. **Explicitly Identified Write Operation and Exact Target Repository Path:** The Repository Write Authorization must explicitly state the exact operation (create, replace, or another specifically identified write operation) and exact target repository path.
+5. **Confirmation of Applicable Plan Revision:** The Repository Write Authorization must explicitly confirm `PH-02H-Closeout` `Revision 8`.
+6. **Mandatory Pre-Write Repository Baseline Revalidation (`C-10` — Execution-Time Prerequisite):** Immediately prior to executing the authorized Track B write, independently revalidate current Git branch, `HEAD` commit, and working-tree status against the historical drafting-time baseline (`feature/f1-03-database-foundation`, `72a8537`, `139` entries, `D frontend/.env.example`) to confirm no unexpected concurrent changes affect the target path.
+7. **Preservation of All Pre-Existing Working-Tree Changes:** Strictly preserve all pre-existing working-tree changes without modifying, cleaning, staging, stashing, resetting, or otherwise normalizing the working tree.
+
+> **Track B Independence & Non-Inference Rule:** Track B prerequisites are strictly independent of Track A closeout documentation authorization (`DEC-PH02H-08`, Row 7) and never authorize or imply Track A execution. Until Track B Prerequisite 3 (Authorization Matrix Row 4) is explicitly granted, Revision 8 must remain outside the repository.
+
+### 11.2 Exit Criteria (All Required Before Reporting Track A Closeout Complete)
+
+1. All 4 authorized documentation artifacts in Section 10 are created/updated strictly within their permitted sections and verified via read-back and `git status --short` / `git diff`.
+2. Zero files outside the authorized Track A 4-document allowlist (and, if Track B was separately and independently authorized under all Section 11.1 Track B prerequisites and Authorization Matrix Rows 2–4, the explicitly authorized Revision 8 plan file path) were created, modified, staged, committed, or deleted.
+3. Every status reference across all 4 documents adheres without contradiction to the four mutually exclusive status domains, definitions, and single-domain mapping table in Section 8 (separating verification item execution/disposition, Owner decision-process status, actual report classification, and canonical milestone/plan lifecycle status), and any lifecycle status selected under `DEC-PH02H-06` (specifically `COMPLETED`) is treated as effective **only** upon actual completion and verification of all Track A documentation and applicable exit conditions.
+4. Exact approval records (Plan ID, revision, decision IDs, exact owner wording/timestamps) are recorded faithfully with zero fabrication.
+5. All Tier 1–4 evidence boundaries, Row 2 footer disclaimers (`UNPRESERVED / UNAVAILABLE`), Row 4 `WAIVED_BY_OWNER` (`PH-02H`-only) scope, and Section 12 deferred validations are explicitly documented.
+
+---
+
+## 12. Deferred Validations and Remaining Limitations
+
+The following deferred validations, unpreserved/unavailable record details, and unauthorized operations remain upon `PH-02H` closeout (even if all Track A closeout approvals are granted) and must remain transparently disclosed across all closeout artifacts. None of the items below creates any dependency between Track A (four-document closeout) and Track B (Revision 8 repository storage), nor authorizes tests, implementation, Git operations, remote database access, or deployment without separate explicit authorization:
+
+| ID | Deferred Item / Limitation | Status | Scope & Follow-Up Requirement |
+| --- | --- | --- | --- |
+| **LIM-01** | **Row 4 — Local Uvicorn `401` Probe (`127.0.0.1:8016`)** | Verification Disposition: `DEFERRED` now → `WAIVED_BY_OWNER` (`PH-02H`-only) if dual-layer formally resolved and approved | Does **not** apply to `PH-03+`. Future phases requiring live server startup/auth probes must establish an Owner-approved local test-harness or verification strategy without weakening `Plan 010` `D-08`. |
+| **LIM-02** | **Row 2 Verbatim Pytest Footer Details** | Verification Execution: `PASS`; Footer Details: `UNPRESERVED / UNAVAILABLE`; `DEC-PH02H-07` Owner Decision-Process Status: `PENDING_OWNER_CONFIRMATION` | Observed summary confirms `6/6 passed` (`1.90s`, `RC_PYTEST_JOURNEY=0`) and `75/75 passed` (`6.28s`, `RC_PYTEST_ALL=0`, `75` collected, `0` failed, `ENV_RESTORED=TRUE`); `errors`, `skipped`, `xfailed`, and warning counts were not preserved in the execution record and are not inferred. |
+| **LIM-03** | **Live Remote Supabase E2E Verification** | `DEFERRED` | Out of offline `PH-02H` scope; `P11-O05` (remote DB/migrations) remains `NOT_AUTHORIZED`. Requires separate remote-environment authorization before pilot. |
+| **LIM-04** | **Physical Android Device UAT** | `DEFERRED` | Flutter checks cover static analysis, formatting, and Stage 2B-4 unit/widget/integration suites (`+7`, `+14`, `+146`), not physical Android hardware execution. |
+| **LIM-05** | **Windows Flutter Desktop Execution** | `DEFERRED` | Not executed during `PH-02G` or `PH-02H`. |
+| **LIM-06** | **Pre-Pilot Under-18 Legal & Institutional Consent Review (`P11-D08`)** | `DEFERRED` | Mandatory gate prior to onboarding any real student/minor users; all `PH-02` verification remains synthetic-only. |
+| **LIM-07** | **Next.js `16.4.6` Windows Turbopack Worker Bug** | `DEFERRED` | Production build verified in `CP-04` using `next build --webpack` (`DEC-PH02H-02` Option A); Windows Turbopack worker issue remains an upstream/tooling limitation. |
+| **LIM-08** | **Remote Deployment & Remote DB Operations (`P11-O05`, `P11-O07`)** | `NOT_AUTHORIZED` | Explicitly excluded from `PH-02H` closeout; requires separate operational authorization. |
+
+---
+
+## 13. Authorization Matrix
+
+This matrix explicitly separates every governance and execution action (`C-06` / `C-11`). Authorization of one row **never** implies authorization of any other row, and no row depends directly or indirectly on itself.
+
+| Row | Activity / Action | Current Status | Required Authority to Transition |
+| --- | --- | --- | --- |
+| **1** | **Revision 8 Document-Only Preparation (response-only document preparation from supplied Revision 7 draft source)** | **`AUTHORIZED — CURRENT TASK ONLY`** | Granted by current Project Owner prompt (strictly response-only; zero repository inspection or writes, zero commands). |
+| **2** | **Revision 8 Plan Content Approval (`PH-02H-Closeout` Revision 8)** | **`NOT_AUTHORIZED / PENDING`** | Explicit Project Owner approval identifying exact Plan ID `PH-02H-Closeout` and `Revision 8`. Determines whether Revision 8 is approved as the governing child execution plan (subject to existing hierarchy and prerequisites). **Does NOT authorize creating, replacing, or modifying any repository file, nor executing verification or closeout activities.** |
+| **3** | **`DEC-PH02H-09` File Placement Decision (Track B)** | **`NOT_AUTHORIZED / PENDING`** | Separate explicit Project Owner selection of Option A, Option B, or Option C under `DEC-PH02H-09`. **Establishes the intended Revision 8 storage arrangement ONLY; does NOT authorize executing any repository write and is NOT a prerequisite for Track A (Row 7).** |
+| **4** | **Actual Repository Write Authorization (Storing Revision 8 in Repository — Track B)** | **`NOT_AUTHORIZED / PENDING`** | Separate explicit Project Owner authorization (applicable when Option A or Option B is selected under Row 3) specifying: (1) exact write operation (create, replace, or another specifically identified write), (2) exact target repository path, (3) applicable revision (`PH-02H-Closeout` Revision 8), (4) compliance with mandatory pre-write repository baseline revalidation (`§11.1 Track B #6`), and (5) preservation of all pre-existing working-tree changes (`§11.1 Track B #7`), following Row 2 and Row 3. **Cannot be inferred from Row 2 or Row 3; Revision 8 remains outside the repository until explicitly granted; NOT a prerequisite for Track A (Row 7).** |
+| **5** | **Approving `DEC-PH02H-04` (Layer 1: PH-02H-only waiver of Verification Row 4)** | **`NOT_AUTHORIZED / PENDING`** | Explicit Project Owner decision on `DEC-PH02H-04` (Layer 1 of dual-layer waiver under `PH-02H-Closeout` Revision 8; requires Row 2 Plan Content Approval for activation under Revision 8). |
+| **6** | **Resolving `Plan 011` Revision 2 `L445` and `L549` dependency (Layer 2: separate formal `Plan 011` amendment)** | **`NOT_AUTHORIZED / PENDING`** | Separate formal `Plan 011` revision draft explicitly approved by the Project Owner under `Plan 001` `L81`/`L129–L140` (`DEC-PH02H-05` Option B). *(Option A — inline exception without formal revision — is **`NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`** and cannot be activated without first resolving its `Plan 001` governance-authority dependency.)* |
+| **7** | **Authorizing four-document closeout documentation changes (`DEC-PH02H-08` — Track A, Section 10 allowlist)** | **`NOT_AUTHORIZED / PENDING`** | Explicit Project Owner authorization granting **`DEC-PH02H-08`** covering all 4 artifacts in Section 10 (including adding `PH-02H` Report Rev 2 beyond Rev 2's 3-file list), grantable after its legitimate prerequisite decisions are satisfied: Row 2 (`PH-02H-Closeout` Revision 8 Plan Content Approval), Row 5 (`DEC-PH02H-04`), Row 6 (`DEC-PH02H-05` formal `Plan 011` `L445`/`L549` resolution), `DEC-PH02H-06` (independently decidable intended lifecycle-status mapping), `DEC-PH02H-07`, and `DEC-PH02H-10` (selecting Stage 2B-4's actual report classification). Authorized Track A writes remain subject to execution-time pre-write repository baseline revalidation and working-tree preservation (`§11.1 Track A #8`). **Independent of Track B (Rows 3 and 4 governing Revision 8 repository storage).** |
+| **8** | **Authorizing any implementation, code/config modification, verification re-execution, Git mutation, remote DB (`P11-O05`), or deployment (`P11-O07`)** | **`NOT_AUTHORIZED / PENDING`** | Separate explicit operation-specific Project Owner authorization (and dedicated plan where required by `Plan 001`). |
+
+### Explicitly Prohibited Until Separately Authorized
+
+- Inspecting, reading, writing, creating, editing, replacing, renaming, staging, or deleting any file in `d:\Flutter\sakuva` (including writing Revision 8 itself to `plans/`).
+- Running any test suite, local Uvicorn server, Flutter/Next.js build, Docker/Supabase command, or Git command.
+- Inferring Repository Write Authorization (Row 4) from Plan Content Approval (Row 2) or `DEC-PH02H-09` File Placement Decision (Row 3).
+- Treating `PH-02H` Revision 8 Plan Content Approval (Row 2), `DEC-PH02H-06` status-mapping selection, or Track B storage (Rows 3–4) as implicit authorization to edit `Plan 011`, `docs/DEVELOPMENT_ROADMAP.md`, `PH-02G` Stage 2B-4 report, or `PH-02H` Report Revision 2 (Track A, Row 7).
+
+---
+
+## 14. Project Owner Decisions Required
+
+No option below is preselected. The Project Owner must record an explicit decision for each required item before `PH-02H` can exit `BLOCKED` or authorize closeout documentation writes.
+
+| Decision ID | Exact Question for Project Owner | Available Options | Consequences of Each Option | Owner Decision-Process Status |
+| --- | --- | --- | --- | --- |
+| **`DEC-PH02H-04`** *(Layer 1)* | Should Verification Row 4 (Local Uvicorn `401` Probe on `127.0.0.1:8016`) be granted a `PH-02H`-only waiver (`WAIVED_BY_OWNER`) under `PH-02H-Closeout` Revision 8? | **Option A:** Approve `PH-02H`-only Row 4 waiver (`WAIVED_BY_OWNER`) under `PH-02H-Closeout` Revision 8.<br>**Option B:** Reject the waiver and keep Row 4 `DEFERRED` (requiring a separate remediation plan). | **Option A:** Satisfies Layer 1 only; Row 4 still cannot become `WAIVED_BY_OWNER` until Layer 2 (`DEC-PH02H-05`) is also formally resolved. Waiver applies solely to `PH-02H` (never `PH-03+`).<br>**Option B:** Row 10 (closeout gate) and `PH-02H`/`CP-05` (milestone lifecycle) remain `BLOCKED` until a separate approved plan executes Row 4 without violating `D-08` or network safety. | **`PENDING`** |
+| **`DEC-PH02H-05`** *(Layer 2 — `C-07`)* | How should the independent parent-plan requirements in `Plan 011` Revision 2 at `L445` (`PH-02H` AC3 `Uvicorn probe`) and `L549` (Phase 2 DoD `local Uvicorn probe`) be formally resolved? | **Option A (Inline Narrow Exception — `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`):** Currently unavailable because the supplied `Plan 001` provisions (`L81`, `L129–L140`) do not establish authority for an inline exception overriding parent-plan acceptance criteria/DoD without formal revision, and Owner confirmation alone does not create unestablished governance authority. *Unresolved dependency:* Would require authoritative `Plan 001` governance text (or a separately approved `Plan 001` amendment) establishing that authority, plus strict adherence to all six Section 7.4 boundaries.<br>**Option B (Formal Normative Amendment — Governance-Supported Route):** Authorize drafting a separate formal `Plan 011` amendment (e.g., `Plan 011` Revision 3) scoped strictly to `PH-02H` `L445`/`L549` (preserving all six Section 7.4 boundaries) for explicit Project Owner review and re-approval under `Plan 001` `L81` and `L129–L140`.<br>**Option C (No Amendment / Keep Blocked):** Decline any amendment to `Plan 011` `L445`/`L549`. | **Option A:** Cannot be executed on the current documentary basis; Row 4 remains `DEFERRED`, Row 10 (closeout gate) remains `BLOCKED`, and `PH-02H` (milestone lifecycle) remains `BLOCKED` unless the unresolved `Plan 001` authority dependency is first resolved.<br>**Option B:** Follows the established `Plan 001` `L81`/`L129–L140` formal revision governance path; Row 4 remains `DEFERRED` and `PH-02H` remains `BLOCKED` until the separate `Plan 011` amendment draft is approved, without amending future-phase rules, weakening `Plan 010` `D-08`, or bypassing `PH-03+` Uvicorn verification.<br>**Option C:** Keeps `Plan 011` AC3/DoD unmet; Row 4 remains `DEFERRED` and `PH-02H` / `PH-02` milestone lifecycle must remain `BLOCKED`. | **`PENDING`** |
+| **`DEC-PH02H-06`** *(Status-Mapping Decision Only — Independently Decidable Prior to Track A Authorization)* | Once the applicable Row 4 waiver decisions (`DEC-PH02H-04` and formal `Plan 011` resolution under `DEC-PH02H-05`) have been formally resolved, what intended canonical **milestone lifecycle status** should be mapped for `PH-02`, `PH-02H`, and `CP-05` in `Plan 011` and `docs/DEVELOPMENT_ROADMAP.md` in relation to `PH-02H` Report Revision 2's report classification of `COMPLETE WITH LIMITATIONS`? *(This decision does **not** assume Track A documentation has been authorized, started, or completed; it is a status-mapping decision **only** and does **not** grant repository write authorization, documentation execution authorization, or milestone completion.)* | **Option A (Select intended lifecycle status `COMPLETED` — conditional on actual completion):** Designate `COMPLETED` as the intended canonical milestone lifecycle status to be recorded in `docs/DEVELOPMENT_ROADMAP.md` (`L31–L36`) and `Plan 011` (`Plan 001 L99`), accompanied by explicit inline cross-references to `PH-02H` Report Rev 2 (`COMPLETE WITH LIMITATIONS`), Row 4 `WAIVED_BY_OWNER`, and all `DEFERRED` items — **strictly conditional** on subsequent Track A authorization (`DEC-PH02H-08`, Row 7), actual completion and verification of all four Track A closeout documents (`§11.2`), and satisfaction of all applicable conditions. *(Does **not** collapse `COMPLETE WITH LIMITATIONS` into `COMPLETED` and does **not** imply `PH-02` is already complete upon selection.)*<br>**Option B (Select intended lifecycle status `BLOCKED`):** Designate `BLOCKED` as the canonical milestone lifecycle status to retain in `docs/DEVELOPMENT_ROADMAP.md` and `Plan 011` while archiving `PH-02H` Report Rev 2 with report classification `COMPLETE WITH LIMITATIONS` until a physical/live local Uvicorn probe is executed. | **Option A:** Resolves the `DEC-PH02H-06` status-mapping prerequisite for Authorization Matrix Row 7 **without** making `COMPLETED` effective yet. Explicitly preserves four separate stages: (1) selecting `COMPLETED` here, (2) separately authorizing Track A documentation (`DEC-PH02H-08`, Row 7), (3) actually completing and verifying Track A documentation (`§11.2`), and (4) applying/recording `COMPLETED` in `Plan 011` and `docs/DEVELOPMENT_ROADMAP.md` only after all applicable conditions have been satisfied. Grants zero repository write, execution, or completion authority.<br>**Option B:** Resolves the `DEC-PH02H-06` status-mapping prerequisite for Authorization Matrix Row 7 while keeping `PH-02`, `PH-02H`, and `CP-05` formally open (`BLOCKED` milestone lifecycle status) in `Plan 011` and `docs/DEVELOPMENT_ROADMAP.md` until a live Uvicorn probe is physically executed, preserving `COMPLETE WITH LIMITATIONS` strictly as `PH-02H` Report Rev 2's report classification. Grants zero repository write or execution authority. | **`PENDING`** |
+| **`DEC-PH02H-07`** *(`C-08` — Independent Decision)* | While Row 2's recorded **technical execution outcome is already `PASS`** (`6/6 passed` in `1.90s`, `RC_PYTEST_JOURNEY=0`; `75/75 passed` in `6.28s`, `RC_PYTEST_ALL=0`, `75` collected, `0` failed; `ENV_RESTORED=TRUE`), do you accept this preserved evidence summary as **sufficient for formal `PH-02H` closeout** without another test execution, given that verbatim pytest footer counts (`errors`, `skipped`, `xfailed`, warnings) were not preserved and are unavailable? | **Option A:** Accept the preserved Row 2 evidence summary as sufficient for formal closeout without re-running pytest, retaining the explicit limitation that verbatim pytest footer counts were not preserved and are unavailable.<br>**Option B:** Decline sufficiency of the summary and require a separately authorized Owner Host PowerShell run to capture verbatim pytest footer lines before closeout. | **Option A:** Resolves closeout evidence sufficiency without re-running tests; preserves `Verification Execution = PASS` and zero inferred footer claims.<br>**Option B:** Verification execution remains `PASS` for the prior run, but formal closeout waits until a new Owner-executed run supplies verbatim pytest summary lines. | **`PENDING_OWNER_CONFIRMATION`** *(Owner Decision-Process Status)* |
+| **`DEC-PH02H-08`** *(Authorization Matrix Row 7 — Track A)* | Once its prerequisite decisions (`PH-02H-Closeout` Revision 8 Plan Content Approval [Row 2], `DEC-PH02H-04` [Row 5], `DEC-PH02H-05` [Row 6], `DEC-PH02H-06`, `DEC-PH02H-07`, and `DEC-PH02H-10`) are satisfied, do you explicitly grant Track A authorization to execute closeout documentation writes strictly scoped to the **4-document allowlist** in Section 10 (including adding `plans/PH-02H-cross-stack-verification-and-closeout-report.md` Revision 2 beyond Revision 2's original 3-file list), subject to execution-time pre-write repository baseline revalidation (`§11.1 Track A #8`)? *(Independent of Track B: `DEC-PH02H-09` [Row 3] and Revision 8 Repository Write Authorization [Row 4].)* | **Option A:** Authorize all 4 documents in Section 10 (strictly within their per-file change restrictions) once prerequisites Row 2, Row 5, Row 6, `DEC-PH02H-06`, `DEC-PH02H-07`, and `DEC-PH02H-10` are satisfied.<br>**Option B:** Restrict writes to Revision 2's original 3 documents only (leaving `PH-02H` Report Rev 1 untouched with report classification `BLOCKED` — note: would create cross-document inconsistency).<br>**Option C:** Do not authorize any closeout documentation writes at this time. | **Option A:** Grants Authorization Matrix Row 7, enabling full, internally consistent 4-document closeout once all Track A prerequisite decisions are recorded and execution-time repository baseline revalidation is performed.<br>**Option B:** Leaves `PH-02H` Report Rev 1 carrying report classification `BLOCKED`, contradicting updated roadmap/plan records.<br>**Option C:** Repository remains completely unchanged; Row 10 (closeout gate) and `PH-02H` (milestone lifecycle) remain `BLOCKED`. | **`PENDING`** |
+| **`DEC-PH02H-09`** *(`C-11` — Track B File Placement Only)* | Assuming `PH-02H-Closeout` Revision 8 receives separate Plan Content Approval (Authorization Matrix Row 2), what is the intended **file-placement arrangement** for Revision 8? *(This decision governs file placement ONLY; **none of the three options grants repository write authorization**; independent of Track A / Row 7.)* | **Option A:** Designate storage of Revision 8 as a new versioned file at `plans/PH-02H-cross-stack-verification-and-closeout-execution-plan-revision-8.md`, preserving the Revision 2 file untouched. *(Does **NOT** authorize creating the versioned file.)*<br>**Option B:** Designate replacing the canonical file `plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md` with Revision 8 while retaining the complete revision history. *(Does **NOT** authorize replacing the canonical file.)*<br>**Option C:** Keep Revision 8 outside the repository and defer repository storage. | **Option A:** Establishes intended versioned storage preserving Revision 2 untouched; **no file may be created** until separate explicit Revision 8 Repository Write Authorization (Authorization Matrix Row 4) and Track B pre-write baseline revalidation are satisfied.<br>**Option B:** Establishes intended canonical replacement; **no file may be replaced** until separate explicit Revision 8 Repository Write Authorization (Authorization Matrix Row 4) and Track B pre-write baseline revalidation are satisfied.<br>**Option C:** Keeps Revision 8 outside the repository; zero repository writes occur, and Revision 2 remains the only approved plan file on disk. | **`PENDING`** |
+| **`DEC-PH02H-10`** *(`C-09` — Independent Decision)* | What actual **Report Classification** should be assigned to the uncreated `PH-02G` Stage 2B-4 closeout report ([plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md](file:///d:/Flutter/sakuva/plans/PH-02G-stage-2B-4-router-integration-verification-closeout-report.md)) — kept distinct from Stage 2B-4's implementation/test completion (`+7`, `+14`, `+146`), closeout-document creation, and canonical milestone lifecycle status — given that physical Android UAT and Windows Flutter desktop runs remain deferred and no report classification has been assigned yet (`CLASSIFICATION_PENDING_OWNER_DECISION`, an interim Owner decision-process state only)? | **Option A:** Assign the actual report classification `COMPLETE WITH LIMITATIONS` to the Stage 2B-4 closeout report (aligning report classification terminology with `PH-02H` Report Rev 2 while disclosing deferred physical Android & Windows desktop runs).<br>**Option B:** Specify an existing `PH-02G` report classification label drawn from prior `PH-02G` Stage 2B reports (e.g., Stage 2B-3) to be applied verbatim when authoring the report.<br>**Option C:** Defer authoring the Stage 2B-4 closeout report until the Owner specifies the report classification separately. | **Option A:** Assigns a clear, transparent report classification distinct from canonical lifecycle status `COMPLETED` and from Owner decision-process statuses, disclosing deferred physical/desktop validations.<br>**Option B:** Aligns Stage 2B-4's report classification verbatim with prior Stage 2B closeout reports once supplied/confirmed by the Owner.<br>**Option C:** Stage 2B-4 closeout documentation remains uncreated, its report classification remains unassigned (`CLASSIFICATION_PENDING_OWNER_DECISION`), and Row 10 (closeout gate) remains incomplete. | **`PENDING_OWNER_CONFIRMATION`** *(Owner Decision-Process Status)* |
+
+---
+
+## 15. Approval Record — PENDING
+
+| Approval Field | Value |
+| --- | --- |
+| **Plan ID** | `PH-02H-Closeout` |
+| **Plan Revision** | `Revision 8 (DRAFT)` |
+| **Approval Status** | **`PENDING — NOT APPROVED`** |
+| **Revision 8 Content Approval** | **`PENDING — NOT APPROVED`** |
+| **`DEC-PH02H-09` File Placement Decision (Track B)** | **`PENDING`** |
+| **Revision 8 Repository Write Authorization (Track B)** | **`NOT_GRANTED`** |
+| **Project Owner Decision (`DEC-PH02H-04` — Layer 1: Row 4 Waiver)** | `PENDING` |
+| **Project Owner Decision (`DEC-PH02H-05` — Layer 2: Formal `Plan 011` `L445`/`L549` Resolution)** | `PENDING` |
+| **Project Owner Decision (`DEC-PH02H-06` — Intended Milestone Lifecycle Status Mapping Only)** | `PENDING` *(status-mapping decision only; does not authorize Track A writes or make any status effective prior to actual completion)* |
+| **Project Owner Decision (`DEC-PH02H-07` — Row 2 Closeout Evidence Sufficiency Acceptance)** | `PENDING_OWNER_CONFIRMATION` *(Owner Decision-Process Status)* |
+| **Project Owner Decision (`DEC-PH02H-08` — Track A: 4-Document Allowlist Authorization, Row 7)** | `PENDING` |
+| **Project Owner Decision (`DEC-PH02H-10` — Stage 2B-4 Closeout Report Classification)** | `PENDING_OWNER_CONFIRMATION` *(Owner Decision-Process Status; Stage 2B-4 Report Classification currently unassigned — interim decision-process state `CLASSIFICATION_PENDING_OWNER_DECISION`)* |
+| **Approval Date / Time / Time Zone** | `PENDING` |
+| **Verbatim Owner Approval Statement** | `PENDING` |
+
+> **HARD GOVERNANCE STOP:**
+> - **Plan Status:** `DRAFT — AWAITING PROJECT OWNER APPROVAL`
+> - **Implementation Authorization:** `NOT GRANTED`
+> - **Closeout Execution Authorization:** `NOT GRANTED`
+> - **Repository Modification Authorization:** `NOT GRANTED`
+> - **Currently Governing Plan:** `PH-02H-Closeout` Revision 2 ([plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md](file:///d:/Flutter/sakuva/plans/PH-02H-cross-stack-verification-and-closeout-execution-plan.md))
+> - No repository files may be created, modified, replaced, staged, or deleted, and no closeout or verification actions may begin, until the Project Owner explicitly grants the applicable independent approvals and authorizations above.
+
+---
+---
+
+# Deliverable B — Exact Change Summary
+
+| Changed Element | Revision 7 Condition | Revision 8 Change | Reason |
+| --- | --- | --- | --- |
+| **Deliverable C — Dependency Diagram** | Visually merged `Row 2`, `Row 5 (DEC-PH02H-04)`, and `Row 6 (DEC-PH02H-05)` as three direct inputs into `DEC-PH02H-06`, omitting the direct `Row 2 → Row 5` edge and omitting explicit direct edges `Row 2 → Row 7`, `Row 5 → Row 7`, and `Row 6 → Row 7`. | Replaced with an exact 1:1 semantic-preserving diagram showing: (1) `Row 2 → Row 5` directly; (2) only `Row 5` and `Row 6` as direct prerequisites of `DEC-PH02H-06` (explicitly noting `Row 2 → DEC-PH02H-06` is indirect via `Row 5` only); (3) all six direct prerequisites of `Row 7` (`Row 2`, `Row 5`, `Row 6`, `DEC-PH02H-06`, `DEC-PH02H-07`, `DEC-PH02H-10`); (4) `Row 7` + `§11.1 Track A #8` → `Track A Execution` and `DEC-PH02H-06` + `Track A Execution` → `Conditional Lifecycle Status Application`; and (5) parallel, disconnected Track B (`Row 2` + `Row 3` → `Row 4`; `Row 4` + `§11.1 Track B #6–#7` → `Track B File Write`). | Resolves the confirmed Revision 7 diagram-vs-Direct-Dependency-List inconsistency and ensures every direct edge in the list appears in the diagram with zero indirect edges drawn as direct edges. |
+| **Section 11.1 Track A `#2` & Section 13 Row 5** | Section 11.1 Track A `#2` and Section 13 Row 5 described `DEC-PH02H-04` without explicitly reiterating that activation under Revision 8 requires Row 2 Plan Content Approval (already stated in §7.3 Layer 1, §14 `DEC-PH02H-04`, and the Direct Dependency List). | Added minimal clarifying phrase *"under `PH-02H-Closeout` Revision 8; requires Row 2 Plan Content Approval for activation under Revision 8"* in Section 11.1 Track A `#2` and Section 13 Row 5. | Ensures Section 11.1 and Section 13 agree explicitly with the `Row 2 → Row 5` direct edge in the corrected diagram and Direct Dependency List without altering any underlying requirement. |
+| **Title, Section 1 (Metadata & Revision History), and active draft revision references across Sections 2.1, 2.2, 3, 4, 5.2, 6.1, 6.2, 7.3, 8.1, 8.2, 10.1–10.3, 11.1, 11.2, 12, 13, 14, 15** | Identified current proposed draft as `Revision 7 (DRAFT)`, recorded `Revision 6` as immediately preceding draft, and referenced `...revision-7.md` in `DEC-PH02H-09` Option A. | Updated draft revision identifier to `Revision 8 (DRAFT)`, recorded `Revision 7 (DRAFT — unapproved)` as immediately preceding draft, updated `...revision-8.md` in `DEC-PH02H-09` Option A, and preserved `Revision 2` as currently approved & governing. | Required by Section 1 revision identity rule; preserves all prior revision history and substantive content unchanged. |
+
+---
+
+# Deliverable C — Corrected Dependency Diagram, Direct Dependency List & Dependency Consistency Audit
+
+### 1. Corrected Dependency Diagram (Exact 1:1 Match with Direct Dependency List)
+
+```text
+[TRACK A — Four-Document Closeout Documentation]
+
+  1) Row 4 Waiver & Lifecycle-Status Mapping Subgraph:
+     Row 2 (Rev 8 Plan Content Approval)
+       │
+       ▼
+     Row 5 (DEC-PH02H-04: Layer 1 Waiver) ──┐
+                                            ├──> DEC-PH02H-06 (Intended Lifecycle Status Mapping Only)
+     Row 6 (DEC-PH02H-05: Layer 2 Plan 011)─┘
+     (Indirect edge only: Row 2 -> DEC-PH02H-06 via Row 5; NO direct Row 2 -> DEC-PH02H-06 edge.)
+
+  2) Authorization Matrix Row 7 (DEC-PH02H-08) Direct Prerequisites (all 6 direct edges):
+     Row 2 (Rev 8 Plan Content Approval)   ──┐
+     Row 5 (DEC-PH02H-04: Layer 1 Waiver)  ──┤
+     Row 6 (DEC-PH02H-05: Layer 2 Plan 011)──┼──> Row 7 (DEC-PH02H-08: Track A Authorization Gate)
+     DEC-PH02H-06 (Status-Mapping Only)    ──┤
+     DEC-PH02H-07 (Row 2 Sufficiency)      ──┤
+     DEC-PH02H-10 (Stage 2B-4 Report Class)──┘
+
+  3) Track A Execution & Conditional Lifecycle Status Application:
+     Row 7 (DEC-PH02H-08: Track A Authorization Gate) ──┐
+                                                        ├──> Track A 4-Document Execution & Verification (§10.2 & §11.2)
+     §11.1 Track A #8 (Pre-Write Baseline Revalidation)─┘         │
+                                                                  ├──> Conditional Lifecycle Status Application
+     DEC-PH02H-06 (Selected Intended Lifecycle Status) ───────────┘    (Plan 011 & docs/DEVELOPMENT_ROADMAP.md)
+
+[TRACK B — Revision 8 Repository Storage (Strictly Independent of Track A)]
+
+     Row 2 (Rev 8 Plan Content Approval) ──┐
+                                           ├──> Row 4 (Rev 8 Repository Write Auth; explicit op + path + Rev 8) ──┐
+     Row 3 (DEC-PH02H-09: File Placement) ─┘                                                                      ├──> Track B Rev 8 File Write
+                                                §11.1 Track B #6–#7 (Pre-Write Baseline Revalidation & Preserve) ─┘
+
+[DISCONNECTED / SEPARATE]
+     Row 1 (Rev 8 Document-Only Preparation) -> AUTHORIZED — CURRENT TASK ONLY (zero outgoing execution grants)
+     Row 8 (Implementation / Code / Git / P11-O05 / P11-O07) -> NOT_AUTHORIZED / PENDING (separate explicit authorization)
+```
+
+### 2. Direct Dependency List (Aligned Verbatim with Diagram)
+
+| Target Node | Direct Prerequisite Nodes | Dependency Category |
+| --- | --- | --- |
+| **Row 1** (`Rev 8 Drafting`) | None | Current Task Authorization |
+| **Row 2** (`Rev 8 Plan Content Approval`) | None | Independent Owner Decision |
+| **Row 3** (`DEC-PH02H-09` File Placement) | None *(establishes intended placement only; applicable assuming Row 2 for Track B storage activation; independent of Track A)* | Independent Track B Decision |
+| **Row 4** (`Rev 8 Write Auth`) | `Row 2`, `Row 3 (DEC-PH02H-09, Option A or B)`, explicit operation + target path + Revision 8 | Track B Authorization Dependency |
+| **Row 5** (`DEC-PH02H-04`) | `Row 2` *(for activation under `PH-02H-Closeout` Revision 8)* | Track A Decision Dependency |
+| **Row 6** (`DEC-PH02H-05`) | None within `PH-02H` *(separate formal `Plan 011` amendment under `Plan 001` `L81`/`L129–L140` — Option B)* | Parent-Plan Decision Dependency |
+| **`DEC-PH02H-06`** | `Row 5 (DEC-PH02H-04)`, `Row 6 (DEC-PH02H-05)` | Track A Decision Dependency *(Status-Mapping Only)* |
+| **`DEC-PH02H-07`** | None *(Row 2 technical execution already `PASS`)* | Independent Owner Decision |
+| **`DEC-PH02H-10`** | None | Independent Owner Decision |
+| **Row 7** (`DEC-PH02H-08`) | `Row 2`, `Row 5 (DEC-PH02H-04)`, `Row 6 (DEC-PH02H-05)`, `DEC-PH02H-06`, `DEC-PH02H-07`, `DEC-PH02H-10` | Track A Authorization Dependency |
+| **Track A Execution (`§10.2` & `§11.2`)** | `Row 7 (DEC-PH02H-08)`, `§11.1 Track A #8` (pre-write baseline revalidation) | Execution Dependency |
+| **Track B Execution (`Rev 8` File Write)** | `Row 4 (Rev 8 Write Auth)`, `§11.1 Track B #6–#7` (pre-write baseline revalidation & working-tree preservation) | Execution Dependency |
+| **Conditional Lifecycle Status Application** | `DEC-PH02H-06` (selected intended status), `Track A Execution & Verification (§11.2)` | Conditional Status-Application Dependency |
+| **Row 8** (`Implementation / Ops`) | Separate explicit operation-specific authorization | Disconnected Operational Gate |
+
+### 3. Dependency Consistency Audit Table
+
+| Dependency Relationship | Expected Classification | Diagram Status | Direct Dependency List Status | Related Section References | Audit Result |
+| --- | --- | --- | --- | --- | --- |
+| `Row 2 → Row 5 (DEC-PH02H-04)` | **Direct** | Present as direct edge (Subgraph 1) | Present (`Row 5` direct prereq: `Row 2`) | §7.3 Layer 1, §11.1 Track A `#2`, §13 Row 5, §14 `DEC-PH02H-04` | **PASS** |
+| `Row 5 (DEC-PH02H-04) → DEC-PH02H-06` | **Direct** | Present as direct edge (Subgraph 1) | Present (`DEC-PH02H-06` direct prereq: `Row 5`) | §11.1 Track A `#4`, §14 `DEC-PH02H-06` | **PASS** |
+| `Row 6 (DEC-PH02H-05) → DEC-PH02H-06` | **Direct** | Present as direct edge (Subgraph 1) | Present (`DEC-PH02H-06` direct prereq: `Row 6`) | §11.1 Track A `#4`, §14 `DEC-PH02H-06` | **PASS** |
+| `Row 2 → DEC-PH02H-06` | **Indirect** *(via `Row 5`)* | **No direct edge**; explicitly annotated as indirect via `Row 5` | **Not listed** as direct prerequisite of `DEC-PH02H-06` | §11.1 Track A `#2/#4`, §14 `DEC-PH02H-06` | **PASS** |
+| `Row 2 → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #1 of 6) | §10.2, §11.1 Track A `#1/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `Row 5 (DEC-PH02H-04) → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #2 of 6) | §10.2, §11.1 Track A `#2/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `Row 6 (DEC-PH02H-05) → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #3 of 6) | §10.2, §11.1 Track A `#3/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `DEC-PH02H-06 → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #4 of 6) | §10.2, §11.1 Track A `#4/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `DEC-PH02H-07 → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #5 of 6) | §10.2, §11.1 Track A `#5/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `DEC-PH02H-10 → Row 7 (DEC-PH02H-08)` | **Direct** | Present as direct edge (Subgraph 2) | Present (`Row 7` direct prereq #6 of 6) | §10.2, §11.1 Track A `#6/#7`, §13 Row 7, §14 `DEC-PH02H-08` | **PASS** |
+| `Row 7 + §11.1 Track A #8 → Track A Execution` | **Direct** *(Execution)* | Present as direct edges (Subgraph 3) | Present (`Track A Execution` direct prereqs) | §10.2, §11.1 Track A `#7/#8`, §11.2 | **PASS** |
+| `DEC-PH02H-06 + Track A Execution (§11.2) → Conditional Status Application` | **Direct** *(Status-Application)* | Present as direct edges (Subgraph 3) | Present (`Conditional Lifecycle Status Application` direct prereqs) | §8.1, §8.2, §10.2 Rows 2–3, §11.1 Track A `#4`, §11.2 `#3`, §14 `DEC-PH02H-06` | **PASS** |
+| `Row 2 + Row 3 (DEC-PH02H-09) → Row 4 (Rev 8 Write Auth)` | **Direct** *(Track B)* | Present as direct edges (Track B) | Present (`Row 4` direct prereqs) | §10.3, §11.1 Track B `#1–#5`, §13 Rows 2–4, §14 `DEC-PH02H-09` | **PASS** |
+| `Row 4 + §11.1 Track B #6–#7 → Track B File Write` | **Direct** *(Track B Execution)* | Present as direct edges (Track B) | Present (`Track B Execution` direct prereqs) | §11.1 Track B `#3–#7`, §13 Row 4 | **PASS** |
+| `Track B (Row 3 / Row 4) ↔ Track A (Row 7)` | **None** *(Strictly Independent)* | Disconnected (zero cross-edges) | Zero cross-track dependencies | §10.1, §10.2, §11.1 Track A & B Independence Rules, §13 Rows 3, 4, 7 | **PASS** |
+| Circular dependencies (self, reciprocal, or longer chains) | **None (0 cycles)** | Verified strictly acyclic | Verified strictly acyclic | §11.1, §13, §14 | **PASS** |
+
+---
+
+# Deliverable D — Cross-Reference Audit (Sections 10–15 & Deliverable C)
+
+| Section / Deliverable | References Audited | Consistency Result | Notes / Verification |
+| --- | --- | --- | --- |
+| **Section 10** | `DEC-PH02H-04`, `DEC-PH02H-05`, `DEC-PH02H-06`, `DEC-PH02H-07`, `DEC-PH02H-08`, `DEC-PH02H-09`, `DEC-PH02H-10`, Rows 2–7, Track A & Track B | **PASS** | Exact 4-document allowlist preserved; Track A independent of Track B (Rows 3–4); §10.2 Rows 2–3 treat `DEC-PH02H-06` as independently resolved and conditionally applied only upon Track A completion. |
+| **Section 11** | Track A `#1`–`#8`, Track B `#1`–`#7`, §11.2 exit criteria, Rows 2–7, `DEC-PH02H-04`–`DEC-PH02H-10` | **PASS** | Track A `#2` explicitly reflects `Row 2 → Row 5` activation under Rev 8; Track A `#4` (`DEC-PH02H-06`) lists only `DEC-PH02H-04` and `DEC-PH02H-05` as direct prerequisites; Track A `#7` (`Row 7`) depends on `#1`–`#6`; Track A `#8` is strictly execution-time; Track A & B remain strictly independent. |
+| **Section 12** | `LIM-01`–`LIM-08`, Track A & Track B intro, `DEC-PH02H-07`, `Plan 010` `D-08`, `P11-O05`, `P11-O07`, `P11-D08` | **PASS** | Zero cross-track dependency introduced; `LIM-02` preserves `PASS` / `UNPRESERVED / UNAVAILABLE` / `PENDING_OWNER_CONFIRMATION`; zero implied operational authorization. |
+| **Section 13** | Authorization Matrix Rows 1–8, Prohibited list, `DEC-PH02H-04`–`DEC-PH02H-10` | **PASS** | Row 5 explicitly agrees with `Row 2 → Row 5` activation under Rev 8; Row 7 preserves all 6 direct prerequisites (`Row 2`, `Row 5`, `Row 6`, `DEC-PH02H-06`, `DEC-PH02H-07`, `DEC-PH02H-10`) with zero self-dependency and zero indirect circularity; Rows 2–8 remain `NOT_AUTHORIZED / PENDING`. |
+| **Section 14** | Owner Decision Register (`DEC-PH02H-04` through `DEC-PH02H-10`), Rows 2–7 | **PASS** | `DEC-PH02H-04` specifies Rev 8 (supporting `Row 2 → Row 5`); `DEC-PH02H-06` depends directly only on `DEC-PH02H-04` and `DEC-PH02H-05` and preserves all four stages and both Option A/B consequences; `DEC-PH02H-07` and `DEC-PH02H-10` are independent; `DEC-PH02H-08` aligns verbatim with Row 7; `DEC-PH02H-09` establishes placement only. |
+| **Section 15** | Approval Record fields (`Revision 8 Content Approval`, `DEC-PH02H-09`, `Revision 8 Repository Write Authorization`, `DEC-PH02H-04`–`DEC-PH02H-08`, `DEC-PH02H-10`), Hard Governance Stop | **PASS** | Does not imply approval or authorization beyond actual `PENDING` / `PENDING_OWNER_CONFIRMATION` / `NOT_GRANTED` values; Revision 2 remains currently approved & governing. |
+| **Deliverable C** | Dependency Diagram, Direct Dependency List, Dependency Consistency Audit Table | **PASS** | 100% 1:1 exact correspondence between diagram edges and Direct Dependency List; `Row 2 → DEC-PH02H-06` strictly indirect via `Row 5`; all 6 Row 7 direct edges shown; zero cycles; zero removed prerequisites. |
+
+---
+
+# Deliverable E — Preservation Confirmation
+
+| Section 5 Preservation Constraint | Status | Confirmation / Deviation Disclosure |
+| --- | --- | --- |
+| Four-stage distinction for `DEC-PH02H-06` (status selection, separate Track A authorization, actual completion/verification, conditional application) | **PRESERVED** | Maintained verbatim in §8.1, §8.2, §10.2, §11.1 Track A `#4`, §11.2 `#3`, §14 `DEC-PH02H-06`, and §15. |
+| Existing Option A (`COMPLETED`) and Option B (`BLOCKED`) consequences under `DEC-PH02H-06` | **PRESERVED** | Maintained verbatim in §14 `DEC-PH02H-06`. |
+| All six prerequisites documented for Authorization Matrix Row 7 | **PRESERVED** | All six (`Row 2`, `Row 5 [DEC-PH02H-04]`, `Row 6 [DEC-PH02H-05]`, `DEC-PH02H-06`, `DEC-PH02H-07`, `DEC-PH02H-10`) retained intact in §11.1 Track A, §13 Row 7, §14 `DEC-PH02H-08`, and Deliverable C. |
+| Separation between Track A (four-document closeout) and Track B (plan-file storage) | **PRESERVED** *(mechanical draft-identifier increment only)* | Track A / Track B separation is fully preserved; the only unavoidable mechanical update per Section 1 is incrementing the draft identifier of Track B's target plan file from `Revision 7` to `Revision 8` (`...revision-8.md`). |
+| Separation of Plan Content Approval, File Placement Decision (`DEC-PH02H-09`), and Repository Write Authorization | **PRESERVED** | Maintained verbatim across §10.3, §11.1 Track B, §13 Rows 2–4, §14 `DEC-PH02H-09`, and §15. |
+| Existing `C-07` through `C-11` decisions and consequences | **PRESERVED** | All five corrections (`C-07` Option A `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS` + Option B formal `Plan 011` amendment + 6 boundaries; `C-08` Row 2 `PASS` vs `DEC-PH02H-07` + `LIM-02` `UNPRESERVED / UNAVAILABLE`; `C-09` 4 single-domain statuses + Stage 2B-4 unassigned pending `DEC-PH02H-10`; `C-10` historical baseline + pre-write revalidation; `C-11` 3-part separation) preserved substantively unchanged. |
+| Technical `PASS` vs. evidence sufficiency distinction | **PRESERVED** | Row 2 Technical Execution = `PASS` (exact metrics unchanged); `DEC-PH02H-07` = `PENDING_OWNER_CONFIRMATION`; unpreserved footers = `UNPRESERVED / UNAVAILABLE`. |
+| Historical baseline-only treatment | **PRESERVED** | Revision 4 drafting-time baseline (`feature/f1-03-database-foundation`, `72a8537`, `139` entries, `D frontend/.env.example`) preserved strictly as historical and unvalidated, with mandatory pre-write revalidation. |
+| Existing security, repository, execution, and authorization boundaries | **PRESERVED** | `Plan 010` `D-08`, `P11-O05 = NOT_AUTHORIZED`, `P11-O07 = NOT_AUTHORIZED`, `P11-D08`, Row 8 operational lock, 4-document allowlist, Revision 2 currently governing, and zero repository/network/Git access all preserved unchanged. |
+
+---
+
+# Deliverable F — Remaining Issues
+
+1. **Inconsistencies or Ambiguities Within This Limited Correction Scope:** **None.** The dependency diagram, Direct Dependency List, Section 11.1, Section 13, Section 14, and Section 15 are fully consistent with zero direct or indirect circular dependencies and exact 1:1 edge alignment.
+2. **Remaining Unresolved Owner Decisions (All Remain `PENDING` / `PENDING_OWNER_CONFIRMATION` / `NOT_GRANTED`):**
+   - `Revision 8 Content Approval` (Row 2) — `PENDING — NOT APPROVED`
+   - `DEC-PH02H-04` (Row 5 — Layer 1 Row 4 waiver) — `PENDING`
+   - `DEC-PH02H-05` (Row 6 — Layer 2 formal `Plan 011` `L445`/`L549` amendment) — `PENDING` *(Option A remains `NOT ESTABLISHED / NOT AVAILABLE ON THE CURRENT DOCUMENTARY BASIS`)*
+   - `DEC-PH02H-06` (Intended milestone lifecycle status mapping only) — `PENDING`
+   - `DEC-PH02H-07` (Row 2 closeout evidence sufficiency acceptance) — `PENDING_OWNER_CONFIRMATION`
+   - `DEC-PH02H-10` (Stage 2B-4 actual report classification selection) — `PENDING_OWNER_CONFIRMATION` *(interim state: `CLASSIFICATION_PENDING_OWNER_DECISION`)*
+   - `DEC-PH02H-08` (Row 7 — Track A 4-document closeout authorization) — `PENDING`
+   - `DEC-PH02H-09` (Row 3 — Track B Revision 8 file placement only) — `PENDING`
+   - `Revision 8 Repository Write Authorization` (Row 4 — Track B storage write) — `NOT_GRANTED`
+   - Implementation / Operational Authorization (Row 8; `P11-O05`, `P11-O07`) — `NOT_AUTHORIZED / PENDING`
+3. **External Unverified Condition (Outside Document-Only Scope):** Live repository state (`feature/f1-03-database-foundation`, `72a8537`, `139` entries, `D frontend/.env.example`) has not been revalidated and remains subject to mandatory pre-write revalidation before any future authorized repository write.
+
+---
+
+# Deliverable G — Readiness Assessment
+
+**Assessment:** **`READY FOR OWNER REVIEW`**
+
+The confirmed Revision 7 dependency diagram inconsistency has been corrected with the smallest semantic-preserving edit, all direct and indirect edges match 1:1 across the diagram, Direct Dependency List, and Sections 10–15, zero circular dependencies exist, and all Section 5 preservation constraints remain intact.
+
+> **Mandatory Final Stop Statement:**
+> - **Revision 8 Status:** `DRAFT — AWAITING PROJECT OWNER APPROVAL`
+> - **Currently Approved & Governing Plan:** `PH-02H-Closeout` Revision 2
+> - **Implementation Authorization:** `NOT GRANTED`
+> - **Closeout Execution Authorization:** `NOT GRANTED`
+> - **Repository Modification Authorization:** `NOT GRANTED`
+> - **Repository Access / Commands / File Edits Performed:** None.

@@ -103,10 +103,15 @@ export default async function TrackingPage({
   let noCoveringPeriod = false;
   let loadError: string | null = null;
 
-  try {
-    periods = await access.api.listPeriods();
-  } catch (error) {
-    loadError = formatPortalError(error);
+  const [periodsOutcome, trackingOutcome] = await Promise.allSettled([
+    access.api.listPeriods(),
+    access.api.getDailyTracking(selectedDate),
+  ]);
+
+  if (periodsOutcome.status === "fulfilled") {
+    periods = periodsOutcome.value;
+  } else {
+    loadError = formatPortalError(periodsOutcome.reason);
   }
 
   const coveringPeriod =
@@ -115,9 +120,10 @@ export default async function TrackingPage({
         period.start_date <= selectedDate && selectedDate <= period.end_date,
     ) ?? null;
 
-  try {
-    tracking = await access.api.getDailyTracking(selectedDate);
-  } catch (error) {
+  if (trackingOutcome.status === "fulfilled") {
+    tracking = trackingOutcome.value;
+  } else {
+    const error = trackingOutcome.reason;
     if (error instanceof FastApiError && error.status === 404) {
       noCoveringPeriod = true;
     } else {

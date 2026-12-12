@@ -1,5 +1,26 @@
 enum AuthStatus { loading, signedOut, signedIn, failure }
 
+enum AuthSignOutScope { local, global }
+
+enum SessionRefreshOutcome {
+  refreshed,
+  invalidSession,
+  retryableNetworkError,
+  unavailable,
+}
+
+class SessionRefreshResult {
+  const SessionRefreshResult({required this.outcome, this.accessToken});
+
+  final SessionRefreshOutcome outcome;
+  final String? accessToken;
+
+  bool get isRefreshed =>
+      outcome == SessionRefreshOutcome.refreshed &&
+      accessToken != null &&
+      accessToken!.trim().isNotEmpty;
+}
+
 enum AuthErrorCode {
   invalidCredentials,
   emailAlreadyRegistered,
@@ -30,23 +51,29 @@ class AuthState {
 }
 
 class SdkAuthEvent {
-  const SdkAuthEvent.initialSession({required this.hasSession})
-    : type = SdkAuthEventType.initialSession;
+  const SdkAuthEvent.initialSession({
+    required this.hasSession,
+    this.isRecovering = false,
+  }) : type = SdkAuthEventType.initialSession;
 
   const SdkAuthEvent.signedIn()
     : type = SdkAuthEventType.signedIn,
-      hasSession = true;
+      hasSession = true,
+      isRecovering = false;
 
   const SdkAuthEvent.signedOut()
     : type = SdkAuthEventType.signedOut,
-      hasSession = false;
+      hasSession = false,
+      isRecovering = false;
 
   const SdkAuthEvent.tokenRefreshed()
     : type = SdkAuthEventType.tokenRefreshed,
-      hasSession = true;
+      hasSession = true,
+      isRecovering = false;
 
   final SdkAuthEventType type;
   final bool hasSession;
+  final bool isRecovering;
 }
 
 enum SdkAuthEventType { initialSession, signedIn, signedOut, tokenRefreshed }

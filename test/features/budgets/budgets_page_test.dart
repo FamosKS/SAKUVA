@@ -1969,5 +1969,61 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'marks exact 100% budget utilization as exceeded consistent with behavior_engine (>= 1.0)',
+      (tester) async {
+        final api = _buildApi((request) async {
+          if (request.url.path == '/api/v1/periods') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': _defaultPeriodsJson(),
+            });
+          }
+          if (request.url.path == '/api/v1/categories') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': _defaultCategoriesJson(),
+            });
+          }
+          if (request.url.path == '/api/v1/budgets') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': <Map<String, dynamic>>[
+                _configuredBudgetStatusJson(
+                  id: _kBudgetFood,
+                  periodId: _kPeriodB,
+                  categoryId: _kCatFood,
+                  budgetAmount: 100000,
+                  actualExpense: 100000,
+                  utilization: 1.0,
+                ),
+              ],
+            });
+          }
+          return _jsonResponse(<String, dynamic>{
+            'success': true,
+            'message': 'OK',
+            'data': <Object?>[],
+          });
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(home: Scaffold(body: BudgetsPage(api: api))),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('100%'), findsOneWidget);
+        expect(
+          find.text(
+            'Pengeluaran telah melewati batas anggaran yang ditetapkan.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

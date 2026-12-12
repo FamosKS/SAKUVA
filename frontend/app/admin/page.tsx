@@ -1,28 +1,70 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpenCheck,
-  ScrollText,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 
+const ADMIN_MODULES = [
+  {
+    code: "F5-03",
+    title: "Analitik Agregat (F5-03)",
+    guardrail: "Supresi kohort n ≥ 5 · 20 permintaan/60 detik · Tercatat audit",
+    description:
+      "Pantau ringkasan penggunaan fitur, kualitas data, dan keterlibatan panduan secara agregat tanpa akses ke transaksi atau saldo pribadi pengguna.",
+    href: "/admin/analytics",
+    cta: "Buka Analitik Agregat",
+  },
+  {
+    code: "CMS",
+    title: "CMS Panduan Kontekstual",
+    guardrail: "Materi non-kuis · Target tindakan internal tervalidasi",
+    description:
+      "Buat, perbarui, publikasikan, dan arsipkan modul serta materi panduan kontekstual beserta pemetaan aturan dan status prediksi yang diizinkan.",
+    href: "/admin/guidance",
+    cta: "Buka CMS Panduan",
+  },
+  {
+    code: "P5-D06",
+    title: "Aturan Perilaku (P5-D06)",
+    guardrail: "Penguncian versi optimistik · Field struktural terkunci",
+    description:
+      "Tinjau dan sesuaikan parameter aturan perilaku Ritme Saku dalam batas operasional resmi dengan pencatatan audit otomatis.",
+    href: "/admin/rules",
+    cta: "Kelola Aturan Perilaku",
+  },
+  {
+    code: "AUDIT",
+    title: "Log Audit Immutable",
+    guardrail: "Append-only trigger basis data · Tanpa ubah/hapus",
+    description:
+      "Periksa riwayat perubahan administratif dan akses analitik agregat yang direkam secara permanen oleh basis data.",
+    href: "/admin/audit",
+    cta: "Buka Log Audit",
+  },
+] as const;
+
 export default function AdminPage() {
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 border-b border-border pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-sakuva-dark">
-            SAKUVA Admin
-          </h1>
-          <Badge variant="secondary">Analitik Agregat, Konten &amp; Audit</Badge>
+      {/* Operational Header Banner */}
+      <section
+        aria-label="Ringkasan portal administrator SAKUVA"
+        className="rounded-2xl bg-surface-inverse p-6 text-surface-inverse-foreground sm:p-7"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sakuva-mint">
+            Tata Kelola &amp; Privasi
+          </span>
+          <span className="text-xs font-medium text-white/75">
+            Analitik Agregat, Konten &amp; Audit
+          </span>
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <h1 className="mt-3 text-[1.875rem] font-bold leading-[1.2] tracking-tight text-white sm:text-[2.25rem]">
+          SAKUVA Admin
+        </h1>
+        <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-white/85 sm:text-base">
           Tinjau analitik agregat terproteksi privasi (n &ge; 5), kelola materi
           panduan finansial kontekstual, atur parameter aturan perilaku dalam
           batas resmi P5-D06 dengan penguncian versi optimistik, serta pantau
@@ -30,104 +72,66 @@ export default function AdminPage() {
           ini tidak pernah menampilkan transaksi, saldo, atau data keuangan
           pribadi pengguna.
         </p>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sakuva-forest">
-              <BarChart3 className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-sakuva-dark">
-                Analitik Agregat (F5-03)
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Pantau ringkasan penggunaan fitur, kualitas data, dan keterlibatan
-              panduan secara agregat dengan supresi kohort n &ge; 5 dan batas
-              laju akses otomatis.
+      {/* Structured Operational Modules Ledger (Zero Icon-Heavy Card Grid) */}
+      <section
+        aria-labelledby="admin-modules-heading"
+        className="overflow-hidden rounded-2xl border border-border-strong/70 bg-card"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6">
+          <div>
+            <h2
+              id="admin-modules-heading"
+              className="text-lg font-bold tracking-tight text-foreground sm:text-xl"
+            >
+              Modul Operasional Administrator
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Pilih ruang kerja tata kelola sesuai kebutuhan operasional Anda.
             </p>
           </div>
-          <Link
-            href="/admin/analytics"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sakuva-forest underline"
-          >
-            Buka Analitik Agregat
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </article>
+          <Badge variant="outline">4 Modul Aktif</Badge>
+        </div>
 
-        <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sakuva-forest">
-              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-sakuva-dark">
-                CMS Panduan Kontekstual
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Buat, perbarui, publikasikan, dan arsipkan modul serta materi
-              panduan non-kuis beserta target tindakan internal dan pemetaan
-              konteks yang diizinkan.
-            </p>
-          </div>
-          <Link
-            href="/admin/guidance"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sakuva-forest underline"
-          >
-            Buka CMS Panduan
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </article>
+        <div className="divide-y divide-border">
+          {ADMIN_MODULES.map((mod) => (
+            <article
+              key={mod.href}
+              className="grid gap-4 px-5 py-5 transition-colors duration-150 ease-out hover:bg-background/60 sm:px-6 lg:grid-cols-[100px_1fr_auto] lg:items-center lg:gap-6"
+            >
+              <div>
+                <span className="sakuva-number inline-flex rounded-lg border border-primary/20 bg-secondary px-2.5 py-1 text-xs font-bold tracking-wider text-primary">
+                  {mod.code}
+                </span>
+              </div>
 
-        <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sakuva-forest">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-sakuva-dark">
-                Aturan Perilaku (P5-D06)
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Tinjau dan sesuaikan parameter aturan perilaku Ritme Saku dalam
-              batas operasional resmi P5-D06 secara aman-konkurensi dan
-              tercatat otomatis di log audit.
-            </p>
-          </div>
-          <Link
-            href="/admin/rules"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sakuva-forest underline"
-          >
-            Kelola Aturan Perilaku
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </article>
+              <div className="flex flex-col gap-1.5">
+                <h3 className="text-lg font-bold tracking-tight text-foreground">
+                  {mod.title}
+                </h3>
+                <p className="text-[15px] leading-relaxed text-foreground/80">
+                  {mod.description}
+                </p>
+                <p className="text-xs font-semibold text-primary">
+                  Kontrol: {mod.guardrail}
+                </p>
+              </div>
 
-        <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sakuva-forest">
-              <ScrollText className="h-5 w-5" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-sakuva-dark">
-                Log Audit Immutable
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Periksa riwayat perubahan administratif yang direkam otomatis oleh
-              trigger basis data tanpa opsi ubah atau hapus.
-            </p>
-          </div>
-          <Link
-            href="/admin/audit"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sakuva-forest underline"
-          >
-            Buka Log Audit
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </article>
-      </div>
+              <div className="lg:justify-self-end">
+                <Link
+                  href={mod.href}
+                  prefetch={false}
+                  className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-input bg-card px-4 py-2 text-[15px] font-semibold text-primary no-underline transition-colors duration-150 ease-out hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span>{mod.cta}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <Alert variant="info">
         <AlertTitle>Batasan Tata Kelola &amp; Privasi Portal Admin</AlertTitle>

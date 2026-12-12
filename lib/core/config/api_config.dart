@@ -1,7 +1,12 @@
 import 'package:flutter/foundation.dart';
 
 class MissingApiConfiguration implements Exception {
-  const MissingApiConfiguration();
+  const MissingApiConfiguration([this.code = 'API_CONFIG_INVALID']);
+
+  final String code;
+
+  @override
+  String toString() => 'MissingApiConfiguration($code)';
 }
 
 /// Validates and holds the SAKUVA FastAPI base URL (`--dart-define=API_BASE_URL`).
@@ -36,7 +41,7 @@ class ApiConfig {
   }) {
     final normalized = baseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     if (normalized.isEmpty) {
-      throw const MissingApiConfiguration();
+      throw const MissingApiConfiguration('API_DEFINE_MISSING');
     }
 
     // Compile-time release/profile guard: in release and profile builds,
@@ -51,7 +56,7 @@ class ApiConfig {
     if (allowLocalLoopbackHttp &&
         (effectiveReleaseBuild ||
             !_overrideEnvironments.contains(normalizedEnv))) {
-      throw const MissingApiConfiguration();
+      throw const MissingApiConfiguration('API_RELEASE_LOOPBACK_FORBIDDEN');
     }
 
     final Uri? uri = Uri.tryParse(normalized);
@@ -61,7 +66,7 @@ class ApiConfig {
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||
         uri.hasFragment) {
-      throw const MissingApiConfiguration();
+      throw const MissingApiConfiguration('API_URL_INVALID');
     }
 
     final String scheme = uri.scheme.toLowerCase();
@@ -78,10 +83,10 @@ class ApiConfig {
       if (overrideActive && approvedLocalLoopbackHosts.contains(host)) {
         return ApiConfig(baseUrl: normalized);
       }
-      throw const MissingApiConfiguration();
+      throw const MissingApiConfiguration('API_HTTPS_REQUIRED');
     }
 
-    throw const MissingApiConfiguration();
+    throw const MissingApiConfiguration('API_HTTPS_REQUIRED');
   }
 
   factory ApiConfig.fromDartDefines() {

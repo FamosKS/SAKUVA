@@ -1,7 +1,6 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ForecastWorkspace } from "@/components/portal/forecast-workspace";
 import { loadForecastPageData } from "@/lib/portal/forecast-loader";
-import { loadOptionalContextualGuidance } from "@/lib/portal/guidance-loader";
 import { getDefaultAsOfDate } from "@/lib/portal/forecast-view";
 import { requireOnboardingComplete } from "@/lib/portal/server";
 
@@ -39,12 +38,14 @@ export default async function ForecastPage({
 
   const resolvedParams = await searchParams;
   const rawPeriodId = getParam(resolvedParams, "period_id");
-  const { periods, selectedPeriod, latestForecast, history, loadError } =
-    await loadForecastPageData(access.api, rawPeriodId);
-  const contextualGuidance = await loadOptionalContextualGuidance(
-    access.api,
-    selectedPeriod?.id,
-  );
+  const {
+    periods,
+    selectedPeriod,
+    latestForecast,
+    history,
+    contextualGuidance = [],
+    loadError,
+  } = await loadForecastPageData(access.api, rawPeriodId);
 
   return (
     <ForecastWorkspace

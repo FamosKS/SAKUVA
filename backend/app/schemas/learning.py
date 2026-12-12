@@ -62,6 +62,17 @@ class LessonDetail(BaseModel):
     context_mappings: list[GuidanceContextMapping] = Field(default_factory=list)
 
 
+class ModuleLessonItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    module_id: UUID
+    title: str
+    sequence_number: int = Field(ge=1)
+    action_target: ActionTarget
+    completion_status: LearningCompletionStatus | None = None
+
+
 class LearningProgressWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -98,6 +109,10 @@ class ContextualGuidanceItem(BaseModel):
 
 class LearningModuleListEnvelope(SuccessEnvelope):
     data: list[LearningModule]
+
+
+class ModuleLessonListEnvelope(SuccessEnvelope):
+    data: list[ModuleLessonItem]
 
 
 class LessonDetailEnvelope(SuccessEnvelope):

@@ -11,7 +11,7 @@ from app.core.errors import (
     NotFoundError,
     UpstreamUnavailableError,
 )
-from app.core.postgrest import PostgRESTClient
+from app.core.postgrest import PostgRESTClient, create_shared_postgrest_http_client
 
 
 def make_settings() -> Settings:
@@ -194,3 +194,79 @@ class PostgRESTClientTests(unittest.IsolatedAsyncioTestCase):
         ) as client:
             with self.assertRaises(UpstreamUnavailableError):
                 await client.get("/profiles")
+
+    async def test_shared_http_client_never_stores_caller_authorization(self) -> None:
+        settings = make_settings()
+        shared = create_shared_postgrest_http_client(
+            settings,
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=[])),
+        )
+        try:
+            header_names = {k.lower() for k in shared.headers.keys()}
+            self.assertNotIn("authorization", header_names)
+            self.assertEqual(shared.headers.get("apikey"), "publishable")
+        finally:
+            await shared.aclose()
+
+        poisoned = httpx.AsyncClient(
+            base_url=settings.resolved_postgrest_url,
+            headers={"apikey": "publishable", "Authorization": "Bearer leaked"},
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=[])),
+        )
+        try:
+            with self.assertRaises(ValueError):
+                PostgRESTClient(settings, "token-a", shared_client=poisoned)
+        finally:
+            await poisoned.aclose()
+
+    async def test_shared_http_client_concurrent_multi_user_isolation(self) -> None:
+        settings = make_settings()
+        observed: list[tuple[str, str, str]] = []
+
+        async def handler(request: httpx.Request) -> httpx.Response:
+            auth = request.headers.get("authorization", "")
+            # Interleave execution across users to catch any shared-state leakage
+            await asyncio.sleep(0.015 if auth == "Bearer token-user-a" else 0.002)
+            label = request.url.params.get("user_label", "")
+            observed.append((request.method, label, auth))
+            return httpx.Response(200, json=[{"owner": label}])
+
+        shared = create_shared_postgrest_http_client(
+            settings,
+            transport=httpx.MockTransport(handler),
+        )
+        try:
+            async def run_caller(idx: int, token: str, label: str) -> None:
+                async with PostgRESTClient(
+                    settings, token, shared_client=shared
+                ) as client:
+                    resp = await client.get(
+                        "/expenses",
+                        params={"user_label": f"{label}-{idx}"},
+                    )
+                    await resp.aclose()
+                # Request-scoped wrapper closes cleanly without closing shared pool
+                self.assertTrue(client.is_closed)
+
+            tasks = [
+                run_caller(i, "token-user-a", "user-a")
+                if i % 2 == 0
+                else run_caller(i, "token-user-b", "user-b")
+                for i in range(20)
+            ]
+            await asyncio.gather(*tasks)
+
+            self.assertEqual(len(observed), 20)
+            for method, label, auth in observed:
+                self.assertEqual(method, "GET")
+                if label.startswith("user-a"):
+                    self.assertEqual(auth, "Bearer token-user-a")
+                else:
+                    self.assertEqual(auth, "Bearer token-user-b")
+
+            # Shared pool remains open and free of caller Authorization headers
+            self.assertFalse(shared.is_closed)
+            self.assertNotIn("authorization", {k.lower() for k in shared.headers.keys()})
+        finally:
+            await shared.aclose()
+        self.assertTrue(shared.is_closed)
