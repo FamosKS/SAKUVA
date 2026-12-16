@@ -19,6 +19,7 @@ import '../features/profile/consent_gate.dart';
 import '../features/profile/onboarding_page.dart';
 import '../features/profile/settings_page.dart';
 import '../features/scenario_lab/scenario_lab_page.dart';
+import '../features/team/team_page.dart';
 import '../features/tracking/tracking_page.dart';
 import '../features/transactions/quick_add_page.dart';
 import '../features/transactions/transactions_page.dart';
@@ -129,7 +130,8 @@ int _selectedDestinationIndex(String location) {
   if (location.startsWith('/app/insights')) {
     return 3;
   }
-  if (location.startsWith('/app/settings')) {
+  if (location.startsWith('/app/settings') ||
+      location.startsWith('/app/team')) {
     return 4;
   }
   return 0;
@@ -214,14 +216,32 @@ class _AppShellScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const SakuvaBrandMark(showWordmark: true),
+        titleSpacing: 16,
+        title: const SakuvaBrandMark(showWordmark: true, size: 34),
         actions: <Widget>[
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(84, 44)),
-              onPressed: () {
-                session.signOut();
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(84, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                side: const BorderSide(color: SakuvaTheme.border),
+                foregroundColor: SakuvaTheme.darkNeutral,
+              ),
+              onPressed: () async {
+                try {
+                  await session.signOut();
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Gagal keluar dari sesi. Silakan coba lagi.',
+                        ),
+                      ),
+                    );
+                  }
+                }
               },
               child: const Text('Keluar'),
             ),
@@ -349,6 +369,7 @@ GoRouter createAppRouter(
       GoRoute(
         path: '/auth/loading',
         builder: (context, state) => const Scaffold(
+          backgroundColor: SakuvaTheme.background,
           body: SafeArea(
             child: Center(
               child: Padding(
@@ -356,11 +377,25 @@ GoRouter createAppRouter(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    SakuvaBrandMark(showWordmark: true, size: 36),
-                    SizedBox(height: 20),
-                    CircularProgressIndicator(),
+                    SakuvaBrandMark(showWordmark: true, size: 54),
+                    SizedBox(height: 24),
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.6,
+                        color: SakuvaTheme.deepForest,
+                      ),
+                    ),
                     SizedBox(height: 14),
-                    Text('Menyiapkan sesi SAKUVA...'),
+                    Text(
+                      'Menyiapkan sesi SAKUVA...',
+                      style: TextStyle(
+                        color: SakuvaTheme.mutedForeground,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -407,7 +442,10 @@ GoRouter createAppRouter(
           GoRoute(
             path: '/app/insights',
             builder: (context, state) => financialApi != null
-                ? InsightsPage(api: financialApi)
+                ? InsightsPage(
+                    api: financialApi,
+                    initialPeriodId: state.uri.queryParameters['period_id'],
+                  )
                 : const _StageOneRouteSlot(
                     title: 'Ritme Saku',
                     subtitle: 'Wawasan pola pengeluaran berbasis aturan.',
@@ -428,7 +466,10 @@ GoRouter createAppRouter(
           GoRoute(
             path: '/app/forecast',
             builder: (context, state) => financialApi != null
-                ? ForecastPage(api: financialApi)
+                ? ForecastPage(
+                    api: financialApi,
+                    initialPeriodId: state.uri.queryParameters['period_id'],
+                  )
                 : const _StageOneRouteSlot(
                     title: 'Prediksi Saku',
                     subtitle: 'Estimasi pengeluaran dan proyeksi saldo berbasis SMA-7.',
@@ -525,6 +566,10 @@ GoRouter createAppRouter(
                     title: 'Pengaturan',
                     subtitle: 'Profil, periode keuangan, dan kategori.',
                   ),
+          ),
+          GoRoute(
+            path: '/app/team',
+            builder: (context, state) => const DevelopmentTeamPage(),
           ),
         ],
       ),

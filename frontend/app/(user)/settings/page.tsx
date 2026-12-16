@@ -363,6 +363,30 @@ export default async function SettingsPage({
           />
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Tentang SAKUVA</CardTitle>
+          <CardDescription>
+            Informasi mengenai tim pengembang di balik aplikasi web dan Android
+            SAKUVA.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold text-foreground">Tim Pengembang</p>
+            <p className="text-sm text-muted-foreground">
+              Lihat profil dan kontribusi tim Informatika pengembang SAKUVA.
+            </p>
+          </div>
+          <Link
+            href="/tim-pengembang?from=settings"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-input bg-card px-4 py-2 text-sm font-semibold text-primary no-underline transition-colors duration-150 ease-out hover:border-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            Lihat Tim Pengembang
+          </Link>
+        </CardContent>
+      </Card>
     </main>
   );
 }

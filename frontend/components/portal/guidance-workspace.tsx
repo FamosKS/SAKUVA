@@ -420,7 +420,10 @@ export function GuidanceWorkspace({
                 item.completion_status,
               );
               const statusMeta = getCompletionStatusMeta(effectiveStatus);
-              const actionLink = resolveActionTarget(item.action_target);
+              const actionLink = resolveActionTarget(
+                item.action_target,
+                selectedPeriod?.id ?? null,
+              );
               const detailHref = buildGuidanceHref({
                 periodId: selectedPeriod?.id ?? null,
                 lessonId: item.lesson_id,

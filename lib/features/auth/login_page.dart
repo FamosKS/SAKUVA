@@ -132,9 +132,9 @@ class _LoginPageState extends State<LoginPage> {
                                 children: [
                                   const SakuvaBrandMark(
                                     showWordmark: true,
-                                    size: 32,
+                                    size: 46,
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 16),
                                   Text(
                                     'Uangmu, Lebih Terarah.',
                                     style: theme.textTheme.headlineSmall,

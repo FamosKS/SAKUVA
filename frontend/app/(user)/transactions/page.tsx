@@ -139,6 +139,28 @@ export default async function TransactionsPage({
     (item) => item.is_active && item.transaction_type === "INCOME",
   );
   const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+  const optionsWithPreservedCategory = (
+    activeCategories: Category[],
+    currentCategoryId: string,
+  ): Array<{ id: string; label: string }> => {
+    const options = activeCategories.map((category) => ({
+      id: category.id,
+      label: category.name,
+    }));
+    if (options.some((option) => option.id === currentCategoryId)) {
+      return options;
+    }
+    const existing = categoryById.get(currentCategoryId);
+    if (!existing) {
+      return options;
+    }
+    return [
+      { id: existing.id, label: `${existing.name} (Nonaktif)` },
+      ...options,
+    ];
+  };
 
   const buildPageHref = (nextPage: number) => {
     const params = new URLSearchParams();
@@ -306,9 +328,12 @@ export default async function TransactionsPage({
                       aria-label="Kategori pengeluaran"
                       defaultValue={expense.category_id}
                     >
-                      {expenseCategories.map((category) => (
+                      {optionsWithPreservedCategory(
+                        expenseCategories,
+                        expense.category_id,
+                      ).map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {category.label}
                         </option>
                       ))}
                     </Select>
@@ -392,9 +417,12 @@ export default async function TransactionsPage({
                       aria-label="Kategori pemasukan"
                       defaultValue={income.category_id}
                     >
-                      {incomeCategories.map((category) => (
+                      {optionsWithPreservedCategory(
+                        incomeCategories,
+                        income.category_id,
+                      ).map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {category.label}
                         </option>
                       ))}
                     </Select>
@@ -542,9 +570,12 @@ export default async function TransactionsPage({
                       aria-label="Kategori template"
                       defaultValue={template.category_id}
                     >
-                      {expenseCategories.map((category) => (
+                      {optionsWithPreservedCategory(
+                        expenseCategories,
+                        template.category_id,
+                      ).map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {category.label}
                         </option>
                       ))}
                     </Select>

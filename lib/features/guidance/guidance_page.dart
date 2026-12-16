@@ -122,302 +122,313 @@ class _GuidancePageState extends State<GuidancePage> {
                             'Panduan Saku',
                             style: theme.textTheme.headlineSmall,
                           ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Panduan finansial kontekstual yang disesuaikan dengan Ritme Saku dan Prediksi Saku untuk refleksi mandiri, bukan nasihat keuangan profesional.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          const SizedBox(height: 4),
+                          Text(
+                            'Panduan finansial kontekstual yang disesuaikan dengan Ritme Saku dan Prediksi Saku untuk refleksi mandiri, bukan nasihat keuangan profesional.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('guidance_refresh_button'),
-                    tooltip: 'Muat ulang panduan',
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
+                    IconButton(
+                      key: const Key('guidance_refresh_button'),
+                      tooltip: 'Muat ulang panduan',
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      onPressed:
+                          (_activeController.isLoadingPeriods ||
+                              _activeController.isLoadingGuidance)
+                          ? null
+                          : _activeController.refresh,
+                      icon: const Icon(Icons.refresh),
                     ),
-                    onPressed:
-                        (_activeController.isLoadingPeriods ||
-                            _activeController.isLoadingGuidance)
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (periods.isNotEmpty) ...<Widget>[
+                  DropdownButtonFormField<String>(
+                    key: const Key('guidance_period_selector'),
+                    initialValue:
+                        periods.any(
+                          (p) => p.id == _activeController.selectedPeriodId,
+                        )
+                        ? _activeController.selectedPeriodId
+                        : periods.first.id,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Periode Acuan',
+                      border: OutlineInputBorder(),
+                    ),
+                    selectedItemBuilder: (context) => periods
+                        .map(
+                          (period) => Text(
+                            _periodSelectorLabel(period),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )
+                        .toList(),
+                    items: periods
+                        .map(
+                          (period) => DropdownMenuItem<String>(
+                            value: period.id,
+                            child: Text(_periodSelectorLabel(period)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _activeController.isLoadingGuidance
                         ? null
-                        : _activeController.refresh,
-                    icon: const Icon(Icons.refresh),
+                        : (value) {
+                            if (value != null) {
+                              _activeController.selectPeriod(value);
+                            }
+                          },
                   ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-              const SizedBox(height: 12),
-              if (periods.isNotEmpty) ...<Widget>[
-                DropdownButtonFormField<String>(
-                  key: const Key('guidance_period_selector'),
-                  initialValue:
-                      periods.any(
-                        (p) => p.id == _activeController.selectedPeriodId,
-                      )
-                      ? _activeController.selectedPeriodId
-                      : periods.first.id,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Periode Acuan',
-                    border: OutlineInputBorder(),
+                _buildProgressSummaryRow(theme, colorScheme, items.length),
+                const SizedBox(height: 12),
+                if (_activeController.feedbackMessage != null) ...<Widget>[
+                  _BannerCard(
+                    key: const Key('guidance_feedback_banner'),
+                    backgroundColor: colorScheme.secondary.withValues(
+                      alpha: 0.2,
+                    ),
+                    foregroundColor: colorScheme.onSurface,
+                    icon: Icons.check_circle_outline,
+                    message: _activeController.feedbackMessage!,
                   ),
-                  selectedItemBuilder: (context) => periods
-                      .map(
-                        (period) => Text(
-                          _periodSelectorLabel(period),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      )
-                      .toList(),
-                  items: periods
-                      .map(
-                        (period) => DropdownMenuItem<String>(
-                          value: period.id,
-                          child: Text(_periodSelectorLabel(period)),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _activeController.isLoadingGuidance
-                      ? null
-                      : (value) {
-                          if (value != null) {
-                            _activeController.selectPeriod(value);
-                          }
-                        },
-                ),
-                const SizedBox(height: 12),
-              ],
-              _buildProgressSummaryRow(theme, colorScheme, items.length),
-              const SizedBox(height: 12),
-              if (_activeController.feedbackMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('guidance_feedback_banner'),
-                  backgroundColor: colorScheme.secondary.withValues(alpha: 0.2),
-                  foregroundColor: colorScheme.onSurface,
-                  icon: Icons.check_circle_outline,
-                  message: _activeController.feedbackMessage!,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.mutationErrorMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('guidance_mutation_error_banner'),
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                  icon: Icons.error_outline,
-                  message: _activeController.mutationErrorMessage!,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.loadErrorMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('guidance_load_error_banner'),
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                  icon: Icons.error_outline,
-                  message: _activeController.loadErrorMessage!,
-                  actionLabel: 'Coba Lagi',
-                  onAction: () => _activeController.loadInitial(
-                    initialPeriodId: _activeController.selectedPeriodId,
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.mutationErrorMessage != null) ...<Widget>[
+                  _BannerCard(
+                    key: const Key('guidance_mutation_error_banner'),
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                    icon: Icons.error_outline,
+                    message: _activeController.mutationErrorMessage!,
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.lessonErrorMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('guidance_lesson_error_banner'),
-                  backgroundColor: colorScheme.tertiary.withValues(alpha: 0.2),
-                  foregroundColor: colorScheme.onSurface,
-                  icon: Icons.info_outline,
-                  message: _activeController.lessonErrorMessage!,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.isLoadingLesson)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else if (selectedLesson != null) ...<Widget>[
-                _buildSelectedLessonCard(theme, colorScheme, selectedLesson),
-                const SizedBox(height: 16),
-              ],
-              if (_activeController.isLoadingPeriods ||
-                  (_activeController.isLoadingGuidance &&
-                      items.isEmpty &&
-                      modules.isEmpty))
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else ...<Widget>[
-                Text(
-                  'Panduan yang Relevan untuk Kondisimu (${items.length})',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (items.isEmpty && _activeController.loadErrorMessage == null)
-                  _buildEmptyContextualCard(theme, colorScheme)
-                else
-                  ...items.map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildContextualItemCard(theme, colorScheme, item),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.loadErrorMessage != null) ...<Widget>[
+                  _BannerCard(
+                    key: const Key('guidance_load_error_banner'),
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                    icon: Icons.error_outline,
+                    message: _activeController.loadErrorMessage!,
+                    actionLabel: 'Coba Lagi',
+                    onAction: () => _activeController.loadInitial(
+                      initialPeriodId: _activeController.selectedPeriodId,
                     ),
                   ),
-                const SizedBox(height: 12),
-                Text(
-                  'Modul Panduan Terpublikasi (${modules.length})',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (modules.isEmpty &&
-                    _activeController.loadErrorMessage == null)
-                  Card(
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.lessonErrorMessage != null) ...<Widget>[
+                  _BannerCard(
+                    key: const Key('guidance_lesson_error_banner'),
+                    backgroundColor: colorScheme.tertiary.withValues(
+                      alpha: 0.2,
+                    ),
+                    foregroundColor: colorScheme.onSurface,
+                    icon: Icons.info_outline,
+                    message: _activeController.lessonErrorMessage!,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.isLoadingLesson)
+                  const Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        'Belum ada modul panduan terpublikasi yang tersedia saat ini.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                else if (selectedLesson != null) ...<Widget>[
+                  _buildSelectedLessonCard(theme, colorScheme, selectedLesson),
+                  const SizedBox(height: 16),
+                ],
+                if (_activeController.isLoadingPeriods ||
+                    (_activeController.isLoadingGuidance &&
+                        items.isEmpty &&
+                        modules.isEmpty))
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                else ...<Widget>[
+                  Text(
+                    'Panduan yang Relevan untuk Kondisimu (${items.length})',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  if (items.isEmpty &&
+                      _activeController.loadErrorMessage == null)
+                    _buildEmptyContextualCard(theme, colorScheme)
+                  else
+                    ...items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildContextualItemCard(
+                          theme,
+                          colorScheme,
+                          item,
                         ),
                       ),
                     ),
-                  )
-                else
-                  ...modules.map((mod) {
-                    final bool isExpanded =
-                        _activeController.expandedModuleId == mod.id;
-                    final List<ModuleLessonItem> moduleLessons =
-                        _activeController.lessonsForModule(mod.id);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Card(
-                        key: Key('guidance_module_${mod.id}'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          mod.title,
-                                          style: theme.textTheme.titleSmall,
+                  const SizedBox(height: 12),
+                  Text(
+                    'Modul Panduan Terpublikasi (${modules.length})',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  if (modules.isEmpty &&
+                      _activeController.loadErrorMessage == null)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Belum ada modul panduan terpublikasi yang tersedia saat ini.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ...modules.map((mod) {
+                      final bool isExpanded =
+                          _activeController.expandedModuleId == mod.id;
+                      final List<ModuleLessonItem> moduleLessons =
+                          _activeController.lessonsForModule(mod.id);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Card(
+                          key: Key('guidance_module_${mod.id}'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            mod.title,
+                                            style: theme.textTheme.titleSmall,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            mod.description ?? 'Panduan ringkas pengelolaan uang saku untuk pelajar.',
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    OutlinedButton(
+                                      key: Key(
+                                        'guidance_module_toggle_${mod.id}',
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(96, 44),
+                                      ),
+                                      onPressed: () => _activeController
+                                          .toggleModuleLessons(mod.id),
+                                      child: Text(
+                                        isExpanded ? 'Tutup' : 'Lihat Materi',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (isExpanded) ...<Widget>[
+                                  const Divider(height: 20),
+                                  if (_activeController.isLoadingModuleLessons)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    )
+                                  else if (_activeController
+                                          .moduleLessonsErrorMessage !=
+                                      null)
+                                    Text(
+                                      _activeController
+                                          .moduleLessonsErrorMessage!,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(color: colorScheme.error),
+                                    )
+                                  else if (moduleLessons.isEmpty)
+                                    Text(
+                                      'Belum ada materi dalam modul ini.',
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
+                                    )
+                                  else
+                                    ...moduleLessons.map((lesson) {
+                                      final LearningCompletionStatus? status =
+                                          _activeController.statusForLesson(
+                                            lesson.id,
+                                            fallback: lesson.completionStatus,
+                                          );
+                                      return ListTile(
+                                        key: Key(
+                                          'guidance_module_lesson_${lesson.id}',
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          mod.description ?? 'Panduan ringkas pengelolaan uang saku untuk pelajar.',
+                                        contentPadding: EdgeInsets.zero,
+                                        title: Text(
+                                          '${lesson.sequenceNumber}. ${lesson.title}',
+                                          style: theme.textTheme.bodyMedium,
+                                        ),
+                                        subtitle: Text(
+                                          completionStatusLabel(status),
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
                                                 color: colorScheme
                                                     .onSurfaceVariant,
                                               ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  OutlinedButton(
-                                    key: Key(
-                                      'guidance_module_toggle_${mod.id}',
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(96, 44),
-                                    ),
-                                    onPressed: () => _activeController
-                                        .toggleModuleLessons(mod.id),
-                                    child: Text(
-                                      isExpanded ? 'Tutup' : 'Lihat Materi',
-                                    ),
-                                  ),
+                                        trailing: TextButton(
+                                          key: Key(
+                                            'guidance_module_lesson_open_${lesson.id}',
+                                          ),
+                                          style: TextButton.styleFrom(
+                                            minimumSize: const Size(64, 44),
+                                          ),
+                                          onPressed: () => _activeController
+                                              .openLesson(lesson.id),
+                                          child: const Text('Baca'),
+                                        ),
+                                      );
+                                    }),
                                 ],
-                              ),
-                              if (isExpanded) ...<Widget>[
-                                const Divider(height: 20),
-                                if (_activeController.isLoadingModuleLessons)
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  )
-                                else if (_activeController
-                                        .moduleLessonsErrorMessage !=
-                                    null)
-                                  Text(
-                                    _activeController
-                                        .moduleLessonsErrorMessage!,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.error,
-                                    ),
-                                  )
-                                else if (moduleLessons.isEmpty)
-                                  Text(
-                                    'Belum ada materi dalam modul ini.',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  )
-                                else
-                                  ...moduleLessons.map((lesson) {
-                                    final LearningCompletionStatus? status =
-                                        _activeController.statusForLesson(
-                                          lesson.id,
-                                          fallback: lesson.completionStatus,
-                                        );
-                                    return ListTile(
-                                      key: Key(
-                                        'guidance_module_lesson_${lesson.id}',
-                                      ),
-                                      contentPadding: EdgeInsets.zero,
-                                      title: Text(
-                                        '${lesson.sequenceNumber}. ${lesson.title}',
-                                        style: theme.textTheme.bodyMedium,
-                                      ),
-                                      subtitle: Text(
-                                        completionStatusLabel(status),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color:
-                                                  colorScheme.onSurfaceVariant,
-                                            ),
-                                      ),
-                                      trailing: TextButton(
-                                        key: Key(
-                                          'guidance_module_lesson_open_${lesson.id}',
-                                        ),
-                                        style: TextButton.styleFrom(
-                                          minimumSize: const Size(64, 44),
-                                        ),
-                                        onPressed: () => _activeController
-                                            .openLesson(lesson.id),
-                                        child: const Text('Baca'),
-                                      ),
-                                    );
-                                  }),
                               ],
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                ],
               ],
-            ],
-          ),
+            ),
           ),
         );
       },
@@ -515,6 +526,7 @@ class _GuidancePageState extends State<GuidancePage> {
     );
     final GuidanceActionRoute? actionRoute = resolveGuidanceActionRoute(
       item.actionTarget,
+      periodId: _activeController.selectedPeriodId,
     );
     final bool isBusy = _activeController.mutatingLessonId == item.lessonId;
     final String source = guidanceContextSourceLabel(

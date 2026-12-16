@@ -216,4 +216,115 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'Reset button clears typed per-category reduction inputs visually',
+    (tester) async {
+      final api = SakuvaFinancialApi(
+        SakuvaApiClient(
+          config: const ApiConfig(baseUrl: 'http://127.0.0.1:8000'),
+          tokenProvider: () => 'test-token',
+          httpClient: MockClient((request) async {
+            if (request.url.path == '/api/v1/periods') {
+              return http.Response(
+                jsonEncode(<String, Object?>{
+                  'success': true,
+                  'message': 'ok',
+                  'data': <Object?>[
+                    <String, Object?>{
+                      'id': 'p-1',
+                      'name': 'Desember 2026',
+                      'start_date': '2026-11-18',
+                      'end_date': '2026-12-17',
+                      'opening_balance': 200000,
+                      'status': 'ACTIVE',
+                    },
+                  ],
+                }),
+                200,
+                headers: const <String, String>{
+                  'content-type': 'application/json',
+                },
+              );
+            }
+            if (request.url.path == '/api/v1/dashboard/categories') {
+              return http.Response(
+                jsonEncode(<String, Object?>{
+                  'success': true,
+                  'message': 'ok',
+                  'data': <Object?>[
+                    <String, Object?>{
+                      'category_id': 'cat-food',
+                      'category_name': 'Makanan & Minuman',
+                      'total_amount': 200000,
+                    },
+                  ],
+                }),
+                200,
+                headers: const <String, String>{
+                  'content-type': 'application/json',
+                },
+              );
+            }
+            return http.Response(
+              jsonEncode(<String, Object?>{
+                'success': true,
+                'message': 'ok',
+                'data': <String, Object?>{
+                  'period_id': 'p-1',
+                  'opening_balance': 200000,
+                  'total_income': 1500000,
+                  'total_expense': 900000,
+                  'available_balance': 800000,
+                  'budget_status': const <Object?>[],
+                  'tracking_status': 'COMPLETE',
+                },
+              }),
+              200,
+              headers: const <String, String>{
+                'content-type': 'application/json',
+              },
+            );
+          }),
+        ),
+      );
+
+      await tester.pumpWidget(_wrap(WhatIfPage(api: api)));
+      await tester.pumpAndSettle();
+
+      final mainScrollable = find.byType(Scrollable).first;
+      final catFieldFinder = find.byKey(const Key('what_if_cat_cut_cat-food'));
+      await tester.scrollUntilVisible(
+        catFieldFinder,
+        300,
+        scrollable: mainScrollable,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(catFieldFinder, '50000');
+      await tester.pumpAndSettle();
+      expect(find.text('50000'), findsOneWidget);
+
+      final resetButton = find.byKey(const Key('what_if_reset_button'));
+      await tester.scrollUntilVisible(
+        resetButton,
+        -300,
+        scrollable: mainScrollable,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(resetButton);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        catFieldFinder,
+        300,
+        scrollable: mainScrollable,
+      );
+      await tester.pumpAndSettle();
+      final editable = tester.widget<TextField>(
+        find.descendant(of: catFieldFinder, matching: find.byType(TextField)),
+      );
+      expect(editable.controller?.text, '0');
+      expect(find.text('50000'), findsNothing);
+    },
+  );
 }

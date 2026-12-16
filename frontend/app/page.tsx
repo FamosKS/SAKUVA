@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { SakuvaLogo } from "@/components/brand/sakuva-logo";
+import { HeroFinancialChart } from "@/components/landing/hero-financial-chart";
 import { LandingHeader } from "@/components/landing/landing-header";
+import { ScrollReveal } from "@/components/landing/scroll-reveal";
 
 export const metadata: Metadata = {
   title: "SAKUVA — Uangmu, Lebih Terarah.",
@@ -167,153 +169,7 @@ export default function LandingPage() {
             </div>
 
             {/* Deep Forest Authentic Interface Architecture Showcase */}
-            <div
-              aria-label="Ilustrasi struktur antarmuka SAKUVA"
-              className="overflow-hidden rounded-3xl border border-primary bg-surface-inverse p-6 text-surface-inverse-foreground shadow-[var(--shadow-sakuva-md)] sm:p-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
-                <SakuvaLogo
-                  variant="dark"
-                  size="sm"
-                  subtitle="Pratinjau Struktur Portal"
-                />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sakuva-mint">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-sakuva-mint"
-                    aria-hidden="true"
-                  />
-                  Data Aktual Terpisah
-                </span>
-              </div>
-
-              <div className="mt-5 flex flex-col gap-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-sakuva-mint">
-                  Ringkasan Periode Aktif
-                </span>
-                <p className="text-xl font-bold leading-snug text-white sm:text-2xl">
-                  Saldo, Arus Kas &amp; Estimasi 7 Hari dalam Satu Pandangan
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-white/80">
-                  Garis solid menampilkan pengeluaran aktual terkonfirmasi; garis
-                  putus-putus menandai estimasi agar keputusanmu selalu jujur
-                  pada data.
-                </p>
-              </div>
-
-              {/* Minimal illustrative actual-vs-estimate linear visual */}
-              <div className="mt-5 rounded-2xl border border-white/15 bg-black/15 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/75">
-                  <span className="font-semibold text-white">
-                    Ilustrasi Tren Pengeluaran Harian
-                  </span>
-                  <div className="flex items-center gap-4">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className="inline-block h-0.5 w-4 rounded-full bg-sakuva-mint"
-                        aria-hidden="true"
-                      />
-                      Aktual
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className="inline-block h-0.5 w-4 border-t-2 border-dashed border-sakuva-amber"
-                        aria-hidden="true"
-                      />
-                      Estimasi
-                    </span>
-                  </div>
-                </div>
-
-                <svg
-                  viewBox="0 0 360 96"
-                  role="img"
-                  aria-label="Ilustrasi perbedaan garis solid data aktual dan garis putus-putus estimasi di SAKUVA"
-                  className="mt-3 h-24 w-full"
-                >
-                  <defs>
-                    <linearGradient
-                      id="heroActualArea"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#64D8A3" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#64D8A3" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <line
-                    x1="0"
-                    y1="24"
-                    x2="360"
-                    y2="24"
-                    stroke="rgba(255,255,255,0.1)"
-                    strokeDasharray="3 4"
-                  />
-                  <line
-                    x1="0"
-                    y1="56"
-                    x2="360"
-                    y2="56"
-                    stroke="rgba(255,255,255,0.1)"
-                    strokeDasharray="3 4"
-                  />
-                  <line
-                    x1="0"
-                    y1="88"
-                    x2="360"
-                    y2="88"
-                    stroke="rgba(255,255,255,0.16)"
-                  />
-                  <path
-                    d="M 12 68 C 52 60, 72 42, 112 48 C 152 54, 178 28, 224 34 L 224 88 L 12 88 Z"
-                    fill="url(#heroActualArea)"
-                  />
-                  <path
-                    d="M 12 68 C 52 60, 72 42, 112 48 C 152 54, 178 28, 224 34"
-                    fill="none"
-                    stroke="#64D8A3"
-                    strokeWidth="2.75"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 224 34 C 266 38, 304 44, 348 39"
-                    fill="none"
-                    stroke="#F2B95E"
-                    strokeWidth="2.5"
-                    strokeDasharray="6 5"
-                    strokeLinecap="round"
-                  />
-                  <circle
-                    cx="224"
-                    cy="34"
-                    r="4.5"
-                    fill="#143D35"
-                    stroke="#64D8A3"
-                    strokeWidth="2.5"
-                  />
-                </svg>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 divide-x divide-white/15 border-t border-white/15 pt-4 text-sm">
-                <div className="pr-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/65">
-                    Cek Kondisi
-                  </p>
-                  <p className="mt-1 font-semibold text-white">
-                    5 Indikator Terbuka
-                  </p>
-                </div>
-                <div className="pl-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/65">
-                    Simulasi Aman
-                  </p>
-                  <p className="mt-1 font-semibold text-white">
-                    What If? &amp; Scenario Lab
-                  </p>
-                </div>
-              </div>
-            </div>
+            <HeroFinancialChart />
           </div>
         </section>
 
@@ -322,7 +178,7 @@ export default function LandingPage() {
           id="tentang"
           className="border-y border-border-strong/60 bg-card py-16 sm:py-20"
         >
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+          <ScrollReveal className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
               <div className="flex flex-col gap-3">
                 <p className="text-sm font-bold uppercase tracking-wider text-primary">
@@ -347,6 +203,15 @@ export default function LandingPage() {
                   menjadi insight, simulasi keputusan, dan panduan belajar yang
                   langsung relevan dengan situasimu.
                 </p>
+                <div className="pt-1">
+                  <Link
+                    href="/tim-pengembang"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-input bg-background px-4 py-2 text-[15px] font-semibold text-primary no-underline transition-colors duration-150 ease-out hover:border-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <span>Kenali Tim Pengembang</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -362,7 +227,7 @@ export default function LandingPage() {
                 </div>
               ))}
             </dl>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Feature Showcase — Flagship Editorial Split + Swiss Ruled Index (Zero Icon Cards) */}
@@ -370,7 +235,7 @@ export default function LandingPage() {
           id="fitur"
           className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         >
-          <div className="max-w-2xl">
+          <ScrollReveal className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-wider text-primary">
               Fitur Utama SAKUVA
             </p>
@@ -382,11 +247,11 @@ export default function LandingPage() {
               selalu tahu mana angka aktual, mana estimasi, dan langkah apa yang
               bisa diambil berikutnya.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Two Flagship Editorial Panels — Deliberate Contrast Pairing */}
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <article className="flex flex-col justify-between gap-6 rounded-2xl bg-surface-inverse p-7 text-surface-inverse-foreground sm:p-8">
+          <ScrollReveal delayMs={60} className="mt-10 grid gap-6 lg:grid-cols-2">
+            <article className="sakuva-hover-card flex flex-col justify-between gap-6 rounded-2xl bg-surface-inverse p-7 text-surface-inverse-foreground sm:p-8">
               <div className="flex flex-col gap-3">
                 <span className="sakuva-number text-sm font-bold tracking-wider text-sakuva-mint">
                   01 · RINGKASAN AKTUAL
@@ -406,7 +271,7 @@ export default function LandingPage() {
               </div>
             </article>
 
-            <article className="flex flex-col justify-between gap-6 rounded-2xl border border-border-strong/75 border-t-[3px] border-t-primary bg-card p-7 sm:p-8">
+            <article className="sakuva-hover-card flex flex-col justify-between gap-6 rounded-2xl border border-border-strong/75 border-t-[3px] border-t-primary bg-card p-7 sm:p-8">
               <div className="flex flex-col gap-3">
                 <span className="sakuva-number text-sm font-bold tracking-wider text-primary">
                   02 · EVALUASI KEBIASAAN
@@ -425,14 +290,17 @@ export default function LandingPage() {
                 skor kredit.
               </div>
             </article>
-          </div>
+          </ScrollReveal>
 
           {/* Ruled Swiss Editorial Directory for Supporting Capabilities */}
-          <div className="mt-10 divide-y divide-border-strong/65 border-y border-border-strong/65 bg-card">
+          <ScrollReveal
+            delayMs={100}
+            className="mt-10 divide-y divide-border-strong/65 border-y border-border-strong/65 bg-card"
+          >
             {EDITORIAL_FEATURES.map((feature) => (
               <article
                 key={feature.title}
-                className="grid gap-3 px-5 py-6 sm:px-7 md:grid-cols-[72px_1fr_1.35fr] md:items-baseline md:gap-6"
+                className="grid gap-3 px-5 py-6 transition-colors duration-150 ease-out hover:bg-muted/40 sm:px-7 md:grid-cols-[72px_1fr_1.35fr] md:items-baseline md:gap-6"
               >
                 <span className="sakuva-number text-base font-bold text-primary">
                   {feature.index}
@@ -450,7 +318,7 @@ export default function LandingPage() {
                 </p>
               </article>
             ))}
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* How It Works — Clean Numbered Ledger Strip (Zero Boxed Cards) */}
@@ -458,7 +326,7 @@ export default function LandingPage() {
           id="cara-kerja"
           className="border-y border-border-strong/60 bg-card py-16 sm:py-20"
         >
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+          <ScrollReveal className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <p className="text-sm font-bold uppercase tracking-wider text-primary">
                 Cara Kerja
@@ -486,7 +354,7 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Privacy and Trust — Two-Zone Editorial Split */}
@@ -494,7 +362,7 @@ export default function LandingPage() {
           id="privasi"
           className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
-          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+          <ScrollReveal className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div className="flex flex-col gap-3 border-l-4 border-primary pl-5">
               <p className="text-sm font-bold uppercase tracking-wider text-primary">
                 Privasi &amp; Kepercayaan
@@ -521,12 +389,12 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Final CTA */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <div className="rounded-3xl bg-surface-inverse px-6 py-12 text-surface-inverse-foreground sm:px-10 sm:py-14 lg:flex lg:items-center lg:justify-between lg:gap-10">
+          <ScrollReveal className="rounded-3xl bg-surface-inverse px-6 py-12 text-surface-inverse-foreground sm:px-10 sm:py-14 lg:flex lg:items-center lg:justify-between lg:gap-10">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-wider text-sakuva-mint">
                 Siap Lebih Tenang Mengatur Uang Saku?
@@ -549,12 +417,12 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/login"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-base font-semibold text-white no-underline transition-colors duration-150 ease-out hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-base font-semibold text-white no-underline transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inverse"
               >
                 Masuk
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 
@@ -611,6 +479,14 @@ export default function LandingPage() {
                   >
                     Cara Kerja
                   </a>
+                </li>
+                <li>
+                  <Link
+                    href="/tim-pengembang"
+                    className="inline-flex min-h-11 items-center text-[15px] text-white/80 no-underline hover:text-sakuva-mint"
+                  >
+                    Tim Pengembang
+                  </Link>
                 </li>
               </ul>
             </div>

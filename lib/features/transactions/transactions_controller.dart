@@ -163,13 +163,108 @@ class TransactionsController extends ChangeNotifier {
 
   String todayJakartaDate() => _formatIsoDate(_now());
 
-  String categoryNameById(String categoryId) {
+  FinancialCategory? categoryById(String categoryId) {
     for (final category in _categories) {
       if (category.id == categoryId) {
-        return category.name;
+        return category;
       }
     }
+    return null;
+  }
+
+  List<FinancialCategory> activeCategoriesForType(
+    CategoryTransactionType type,
+  ) {
+    return switch (type) {
+      CategoryTransactionType.expense => activeExpenseCategories,
+      CategoryTransactionType.income => activeIncomeCategories,
+    };
+  }
+
+  String categoryNameById(String categoryId) {
+    final category = categoryById(categoryId);
+    if (category != null) {
+      return category.name;
+    }
     return 'Kategori';
+  }
+
+  String? _validateCategoryForType(
+    String categoryId,
+    CategoryTransactionType expectedType,
+  ) {
+    final normalized = categoryId.trim();
+    final typeLabel = expectedType == CategoryTransactionType.expense
+        ? 'pengeluaran'
+        : 'pemasukan';
+    if (normalized.isEmpty) {
+      return 'Pilih kategori $typeLabel terlebih dahulu.';
+    }
+    if (_categories.isEmpty) {
+      return null;
+    }
+    final category = categoryById(normalized);
+    if (category == null) {
+      return 'Kategori $typeLabel tidak ditemukan. Pilih kategori aktif yang tersedia.';
+    }
+    if (!category.isActive) {
+      return 'Kategori "${category.name}" sudah nonaktif. Pilih kategori aktif lainnya.';
+    }
+    if (category.transactionType != expectedType) {
+      return 'Kategori "${category.name}" bukan kategori $typeLabel.';
+    }
+    return null;
+  }
+
+  Future<FinancialCategory?> createCategory({
+    required String name,
+    required CategoryTransactionType transactionType,
+  }) async {
+    if (_disposed || _isSubmitting) {
+      return null;
+    }
+    final normalizedName = name.trim();
+    if (normalizedName.isEmpty || normalizedName.length > 100) {
+      _mutationErrorMessage =
+          'Nama kategori wajib diisi (maksimal 100 karakter).';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return null;
+    }
+
+    _isSubmitting = true;
+    _mutationErrorMessage = null;
+    _mutationSuccessMessage = null;
+    _safeNotify();
+
+    FinancialCategory? created;
+    try {
+      created = await _api.createCategory(
+        name: normalizedName,
+        transactionType: transactionType,
+      );
+      if (_disposed) {
+        return created;
+      }
+      _categories = List<FinancialCategory>.unmodifiable(<FinancialCategory>[
+        ..._categories.where((c) => c.id != created!.id),
+        created,
+      ]);
+      _mutationSuccessMessage =
+          'Kategori "${created.name}" berhasil ditambahkan.';
+      return created;
+    } catch (error) {
+      if (_disposed) {
+        return null;
+      }
+      _mutationErrorMessage = formatApiErrorMessage(error);
+      return null;
+    } finally {
+      if (!_disposed) {
+        _isSubmitting = false;
+        _safeNotify();
+      }
+    }
   }
 
   FinancialPeriod? resolveDefaultPeriod({String? forDate}) {
@@ -543,8 +638,12 @@ class TransactionsController extends ChangeNotifier {
       return false;
     }
 
-    if (categoryId.trim().isEmpty) {
-      _mutationErrorMessage = 'Pilih kategori pengeluaran terlebih dahulu.';
+    final categoryError = _validateCategoryForType(
+      categoryId,
+      CategoryTransactionType.expense,
+    );
+    if (categoryError != null) {
+      _mutationErrorMessage = categoryError;
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -641,10 +740,20 @@ class TransactionsController extends ChangeNotifier {
     final amount = RupiahFormatter.parse(amountInput);
     if (amount == null ||
         periodId.trim().isEmpty ||
-        categoryId.trim().isEmpty ||
         _parseIsoDate(transactionDate) == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    final categoryError = _validateCategoryForType(
+      categoryId,
+      CategoryTransactionType.expense,
+    );
+    if (categoryError != null) {
+      _mutationErrorMessage = categoryError;
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -750,10 +859,20 @@ class TransactionsController extends ChangeNotifier {
     final amount = RupiahFormatter.parse(amountInput);
     if (amount == null ||
         periodId.trim().isEmpty ||
-        categoryId.trim().isEmpty ||
         _parseIsoDate(transactionDate) == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    final categoryError = _validateCategoryForType(
+      categoryId,
+      CategoryTransactionType.income,
+    );
+    if (categoryError != null) {
+      _mutationErrorMessage = categoryError;
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -822,10 +941,20 @@ class TransactionsController extends ChangeNotifier {
     final amount = RupiahFormatter.parse(amountInput);
     if (amount == null ||
         periodId.trim().isEmpty ||
-        categoryId.trim().isEmpty ||
         _parseIsoDate(transactionDate) == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+
+    final categoryError = _validateCategoryForType(
+      categoryId,
+      CategoryTransactionType.income,
+    );
+    if (categoryError != null) {
+      _mutationErrorMessage = categoryError;
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;

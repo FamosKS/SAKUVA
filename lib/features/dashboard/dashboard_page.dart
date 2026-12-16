@@ -7,6 +7,7 @@ import '../../core/format/rupiah_formatter.dart';
 import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
 import 'dashboard_controller.dart';
+import 'widgets/sakuva_expense_trend_chart.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({
@@ -188,7 +189,7 @@ class _DashboardPageState extends State<DashboardPage> {
         final periods = _activeController.periods;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -196,6 +197,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       Expanded(
                         child: Column(
@@ -203,69 +205,66 @@ class _DashboardPageState extends State<DashboardPage> {
                           children: <Widget>[
                             Text(
                               'Dashboard SAKUVA',
-                              style: theme.textTheme.headlineSmall,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                                height: 1.15,
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.fact_check_outlined,
-                                  size: 16,
-                                  color: colorScheme.primary,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Data aktual',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: colorScheme.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            const SizedBox(height: 2),
+                            Text(
+                              'Data aktual',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: SakuvaTheme.mutedForeground,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.2,
+                              ),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       IconButton(
                         tooltip: 'Muat ulang dashboard',
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: SakuvaTheme.deepForest,
                         ),
                         onPressed: _activeController.isLoading
                             ? null
                             : _activeController.refresh,
-                        icon: const Icon(Icons.refresh),
+                        icon: const Icon(Icons.refresh_rounded, size: 22),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   if (_activeController.errorMessage != null) ...<Widget>[
-                    Card(
-                      color: colorScheme.errorContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            Text(
-                              _activeController.errorMessage!,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onErrorContainer,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(120, 44),
-                              ),
-                              onPressed: _activeController.refresh,
-                              child: const Text('Coba Lagi'),
-                            ),
-                          ],
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(
+                          SakuvaTheme.radiusControl,
                         ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            _activeController.errorMessage!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onErrorContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(120, 44),
+                            ),
+                            onPressed: _activeController.refresh,
+                            child: const Text('Coba Lagi'),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -287,181 +286,16 @@ class _DashboardPageState extends State<DashboardPage> {
                   FilledButton.icon(
                     key: const Key('dashboard_quick_add_cta'),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 48),
+                      minimumSize: const Size(double.infinity, 46),
                     ),
                     onPressed: _goToQuickAdd,
-                    icon: const Icon(Icons.flash_on_outlined),
-                    label: const Text('Catat Cepat Pengeluaran'),
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: const Text('Catat Transaksi Cepat'),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('dashboard_insights_cta'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                          ),
-                          onPressed: _goToInsights,
-                          icon: const Icon(Icons.insights_outlined, size: 18),
-                          label: const Text(
-                            'Lihat Ritme Saku (Wawasan)',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('dashboard_forecast_cta'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                          ),
-                          onPressed: _goToForecast,
-                          icon: const Icon(
-                            Icons.trending_up_outlined,
-                            size: 18,
-                          ),
-                          label: const Text(
-                            'Prediksi Saku',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('dashboard_health_check_cta'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                          ),
-                          onPressed: _goToHealthCheck,
-                          icon: const Icon(
-                            Icons.health_and_safety_outlined,
-                            size: 18,
-                          ),
-                          label: const Text(
-                            'Cek Kesehatan',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const Key('dashboard_tracking_cta'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                          ),
-                          onPressed: _goToTracking,
-                          icon: const Icon(Icons.fact_check_outlined, size: 18),
-                          label: const Text(
-                            'Check-in Harian',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(
-                        SakuvaTheme.radiusCard,
-                      ),
-                      border: Border.all(color: SakuvaTheme.border),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Icon(
-                                  Icons.menu_book_outlined,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'Belajar dari Pola',
-                                      style: theme.textTheme.labelLarge
-                                          ?.copyWith(
-                                            color: colorScheme.primary,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Langkah praktis sesuai pola pengeluaranmu, tanpa kuis.',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            key: const Key('dashboard_guidance_cta'),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(double.infinity, 44),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                            ),
-                            onPressed: _goToGuidance,
-                            icon: const Icon(
-                              Icons.menu_book_outlined,
-                              size: 18,
-                            ),
-                            label: const Text('Panduan Saku'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  _buildToolsStrip(context),
                   if (periods.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       key: const Key('dashboard_period_selector'),
                       initialValue:
@@ -471,16 +305,55 @@ class _DashboardPageState extends State<DashboardPage> {
                           ? _activeController.selectedPeriodId
                           : periods.first.id,
                       isExpanded: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Periode Keuangan',
-                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: SakuvaTheme.surface,
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 12, right: 6),
+                          child: Icon(
+                            Icons.calendar_today_outlined,
+                            size: 16,
+                            color: SakuvaTheme.deepForest,
+                          ),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 34,
+                          minHeight: 34,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            SakuvaTheme.radiusControl,
+                          ),
+                          borderSide: const BorderSide(
+                            color: SakuvaTheme.border,
+                          ),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            SakuvaTheme.radiusControl,
+                          ),
+                        ),
                       ),
                       selectedItemBuilder: (context) => periods
                           .map(
-                            (period) => Text(
-                              _periodSelectorLabel(period),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            (period) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                _periodSelectorLabel(period),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SakuvaTheme.tabularNumStyle(
+                                  theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
                             ),
                           )
                           .toList(),
@@ -500,22 +373,33 @@ class _DashboardPageState extends State<DashboardPage> {
                               }
                             },
                     ),
-                    const SizedBox(height: 16),
                   ],
                   if (summary != null) ...<Widget>[
+                    const SizedBox(height: 18),
                     _buildTrendsSection(context, _activeController.trends),
-                    const SizedBox(height: 12),
-                    _buildSafeToSpendCard(context),
-                    const SizedBox(height: 12),
-                    _buildTrackingStatusCard(context, summary.trackingStatus),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 22),
+                    const Divider(height: 1, color: SakuvaTheme.border),
+                    const SizedBox(height: 20),
+                    _buildOperationalStatusSection(
+                      context,
+                      summary.trackingStatus,
+                    ),
+                    const SizedBox(height: 22),
+                    const Divider(height: 1, color: SakuvaTheme.border),
+                    const SizedBox(height: 20),
                     _buildBudgetSection(context, summary.budgetStatus),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 22),
+                    const Divider(height: 1, color: SakuvaTheme.border),
+                    const SizedBox(height: 20),
                     _buildCategoryTotalsSection(
                       context,
                       _activeController.categoryTotals,
                     ),
                   ],
+                  const SizedBox(height: 22),
+                  const Divider(height: 1, color: SakuvaTheme.border),
+                  const SizedBox(height: 18),
+                  _buildLearningCompanionSection(context),
                 ],
               ),
             ),
@@ -527,33 +411,41 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildEmptyPeriodState(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return Container(
       key: const Key('dashboard_empty_period'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              'Belum Ada Periode Keuangan',
-              style: theme.textTheme.titleMedium,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: SakuvaTheme.surface,
+        borderRadius: BorderRadius.circular(SakuvaTheme.radiusCard),
+        border: Border.all(color: SakuvaTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'Belum Ada Periode Keuangan',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Buat periode keuangan pertama Anda untuk melihat ringkasan '
-              'saldo aktual, anggaran, dan tren pengeluaran harian.',
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Buat periode keuangan pertama Anda untuk melihat ringkasan '
+            'saldo aktual, anggaran, dan tren pengeluaran harian.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: SakuvaTheme.mutedForeground,
             ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('dashboard_create_period_cta'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
-              ),
-              onPressed: _goToOnboarding,
-              child: const Text('Buat Periode Awal'),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            key: const Key('dashboard_create_period_cta'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 48),
             ),
-          ],
-        ),
+            onPressed: _goToOnboarding,
+            child: const Text('Buat Periode Awal'),
+          ),
+        ],
       ),
     );
   }
@@ -573,7 +465,7 @@ class _DashboardPageState extends State<DashboardPage> {
         borderRadius: BorderRadius.circular(SakuvaTheme.radiusDialog),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -587,27 +479,36 @@ class _DashboardPageState extends State<DashboardPage> {
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: SakuvaTheme.freshMint,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
+                      letterSpacing: 1.0,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                SakuvaStatusPill(
-                  label: 'Aktual',
-                  backgroundColor: Colors.white.withValues(alpha: 0.14),
-                  foregroundColor: semantic.surfaceInverseForeground,
-                  icon: Icons.fact_check_outlined,
+                Text(
+                  'Aktual',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: semantic.surfaceInverseForeground.withValues(
+                      alpha: 0.68,
+                    ),
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
                 RupiahFormatter.format(summary.availableBalance),
                 style: SakuvaTheme.tabularNumStyle(
-                  theme.textTheme.displaySmall,
+                  theme.textTheme.displaySmall?.copyWith(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                    height: 1.1,
+                  ),
                   color: isNegative
                       ? SakuvaTheme.warmAmber
                       : semantic.surfaceInverseForeground,
@@ -621,104 +522,115 @@ class _DashboardPageState extends State<DashboardPage> {
                   : 'Biar hari ini tetap terkendali.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: semantic.surfaceInverseForeground.withValues(
-                  alpha: 0.78,
+                  alpha: 0.72,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+            Divider(height: 1, color: Colors.white.withValues(alpha: 0.14)),
+            const SizedBox(height: 14),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.arrow_downward_rounded,
+                              size: 13,
+                              color: SakuvaTheme.freshMint,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Pemasukan',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: semantic.surfaceInverseForeground
+                                      .withValues(alpha: 0.72),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            RupiahFormatter.format(
+                              summary.totalIncome,
+                              showPlus: summary.totalIncome > 0,
+                            ),
+                            style: SakuvaTheme.tabularNumStyle(
+                              theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              color: SakuvaTheme.freshMint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  VerticalDivider(
+                    width: 24,
+                    thickness: 1,
+                    color: Colors.white.withValues(alpha: 0.14),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 13,
+                              color: SakuvaTheme.warmAmber,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Pengeluaran',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: semantic.surfaceInverseForeground
+                                      .withValues(alpha: 0.72),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            RupiahFormatter.format(summary.totalExpense),
+                            style: SakuvaTheme.tabularNumStyle(
+                              theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              color: semantic.surfaceInverseForeground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             Divider(height: 1, color: Colors.white.withValues(alpha: 0.14)),
             const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Icon(
-                        Icons.arrow_downward_rounded,
-                        size: 16,
-                        color: SakuvaTheme.freshMint,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Pemasukan',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: semantic.surfaceInverseForeground
-                                    .withValues(alpha: 0.72),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                RupiahFormatter.format(
-                                  summary.totalIncome,
-                                  showPlus: summary.totalIncome > 0,
-                                ),
-                                style: SakuvaTheme.tabularNumStyle(
-                                  theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  color: SakuvaTheme.freshMint,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Icon(
-                        Icons.arrow_upward_rounded,
-                        size: 16,
-                        color: SakuvaTheme.warmAmber,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Pengeluaran',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: semantic.surfaceInverseForeground
-                                    .withValues(alpha: 0.72),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                RupiahFormatter.format(summary.totalExpense),
-                                style: SakuvaTheme.tabularNumStyle(
-                                  theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  color: semantic.surfaceInverseForeground,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
             Row(
               children: <Widget>[
                 Expanded(
@@ -728,26 +640,21 @@ class _DashboardPageState extends State<DashboardPage> {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: semantic.surfaceInverseForeground.withValues(
-                        alpha: 0.72,
+                        alpha: 0.70,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      openingLabel,
-                      style: SakuvaTheme.tabularNumStyle(
-                        theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        color: semantic.surfaceInverseForeground.withValues(
-                          alpha: 0.9,
-                        ),
-                      ),
+                Text(
+                  openingLabel,
+                  textAlign: TextAlign.right,
+                  style: SakuvaTheme.tabularNumStyle(
+                    theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    color: semantic.surfaceInverseForeground.withValues(
+                      alpha: 0.92,
                     ),
                   ),
                 ),
@@ -759,85 +666,212 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildSafeToSpendCard(BuildContext context) {
+  Widget _buildToolsStrip(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SakuvaTheme.border),
+          bottom: BorderSide(color: SakuvaTheme.border),
+        ),
+      ),
+      child: Column(
+        children: <Widget>[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(
+                  child: _DashboardToolCell(
+                    key: const Key('dashboard_insights_cta'),
+                    icon: Icons.insights_outlined,
+                    label: 'Ritme Saku',
+                    onTap: _goToInsights,
+                  ),
+                ),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: SakuvaTheme.border,
+                ),
+                Expanded(
+                  child: _DashboardToolCell(
+                    key: const Key('dashboard_forecast_cta'),
+                    icon: Icons.trending_up_outlined,
+                    label: 'Prediksi Saku',
+                    onTap: _goToForecast,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: SakuvaTheme.border),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(
+                  child: _DashboardToolCell(
+                    key: const Key('dashboard_health_check_cta'),
+                    icon: Icons.health_and_safety_outlined,
+                    label: 'Cek Kesehatan',
+                    onTap: _goToHealthCheck,
+                  ),
+                ),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: SakuvaTheme.border,
+                ),
+                Expanded(
+                  child: _DashboardToolCell(
+                    key: const Key('dashboard_tracking_cta'),
+                    icon: Icons.fact_check_outlined,
+                    label: 'Check-in Harian',
+                    onTap: _goToTracking,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLearningCompanionSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      key: const Key('dashboard_safe_to_spend_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  Icons.shield_outlined,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Batas Aman Harian (Safe-to-Spend)',
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-              ],
+            Icon(
+              Icons.menu_book_outlined,
+              size: 18,
+              color: colorScheme.primary,
             ),
-            const SizedBox(height: 8),
-            Text(
-              kSafeToSpendUnavailableMessage,
-              style: theme.textTheme.bodyMedium,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Belajar dari Pola',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: SakuvaTheme.darkNeutral,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Langkah praktis sesuai pola pengeluaranmu, tanpa kuis.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: SakuvaTheme.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('dashboard_guidance_cta'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+            ),
+            onPressed: _goToGuidance,
+            icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+            label: const Text('Panduan Saku'),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildTrackingStatusCard(BuildContext context, TrackingStatus status) {
+  Widget _buildOperationalStatusSection(
+    BuildContext context,
+    TrackingStatus status,
+  ) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Icon(Icons.fact_check_outlined, color: colorScheme.primary),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     'Status Pencatatan Hari Ini',
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     _trackingStatusLabel(status),
-                    style: theme.textTheme.bodyMedium,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: SakuvaTheme.mutedForeground,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             OutlinedButton(
               key: const Key('dashboard_tracking_status_cta'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(44, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
               onPressed: _goToTracking,
               child: const Text('Check-in'),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 16),
+        Container(
+          key: const Key('dashboard_safe_to_spend_card'),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: const BoxDecoration(
+            color: SakuvaTheme.surface,
+            border: Border(
+              left: BorderSide(color: SakuvaTheme.deepForest, width: 3),
+              top: BorderSide(color: SakuvaTheme.border),
+              right: BorderSide(color: SakuvaTheme.border),
+              bottom: BorderSide(color: SakuvaTheme.border),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'Batas Aman Harian (Safe-to-Spend)',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                kSafeToSpendUnavailableMessage,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: SakuvaTheme.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -848,113 +882,150 @@ class _DashboardPageState extends State<DashboardPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              'Status Anggaran (Data aktual)',
-              style: theme.textTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'Status Anggaran (Data aktual)',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (budgetStatuses.isEmpty)
+          Text(
+            'Belum ada anggaran atau pengeluaran pada periode ini.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakuvaTheme.mutedForeground,
             ),
-            const SizedBox(height: 12),
-            if (budgetStatuses.isEmpty)
-              const Text(
-                'Belum ada anggaran atau pengeluaran pada periode ini.',
-              )
-            else
-              ...budgetStatuses.map((status) {
-                final label = _activeController.budgetLabelFor(status);
-                if (!status.configured) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                label,
-                                style: theme.textTheme.titleSmall,
-                              ),
-                            ),
-                            Text(
-                              RupiahFormatter.format(status.actualExpense),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ],
+          )
+        else
+          ...budgetStatuses.asMap().entries.map((entry) {
+            final int index = entry.key;
+            final BudgetStatus status = entry.value;
+            final label = _activeController.budgetLabelFor(status);
+            final bool isLast = index == budgetStatuses.length - 1;
+
+            if (!status.configured) {
+              return Container(
+                padding: EdgeInsets.only(
+                  top: index == 0 ? 0 : 12,
+                  bottom: isLast ? 0 : 12,
+                ),
+                decoration: isLast
+                    ? null
+                    : const BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: SakuvaTheme.border),
                         ),
-                        const SizedBox(height: 4),
+                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Text(
-                          'Anggaran belum diatur',
-                          style: theme.textTheme.bodySmall,
+                          RupiahFormatter.format(status.actualExpense),
+                          style: SakuvaTheme.tabularNumStyle(
+                            theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  );
-                }
+                    const SizedBox(height: 2),
+                    Text(
+                      'Anggaran belum diatur',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SakuvaTheme.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
 
-                final utilization = status.utilization ?? 0.0;
-                final percentage = (utilization * 100).round();
-                final budgetAmount = status.budgetAmount ?? 0;
-                final exceeded = budgetAmount > 0 && utilization >= 1.0;
-                final warning =
-                    !exceeded && budgetAmount > 0 && utilization >= 0.8;
-                final Color barColor = exceeded
-                    ? colorScheme.error
-                    : warning
-                    ? SakuvaTheme.warmAmber
-                    : SakuvaTheme.freshMint;
+            final utilization = status.utilization ?? 0.0;
+            final percentage = (utilization * 100).round();
+            final budgetAmount = status.budgetAmount ?? 0;
+            final exceeded = budgetAmount > 0 && utilization >= 1.0;
+            final warning = !exceeded && budgetAmount > 0 && utilization >= 0.8;
+            final Color barColor = exceeded
+                ? colorScheme.error
+                : warning
+                ? SakuvaTheme.warmAmber
+                : SakuvaTheme.deepForest;
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            return Container(
+              padding: EdgeInsets.only(
+                top: index == 0 ? 0 : 12,
+                bottom: isLast ? 0 : 12,
+              ),
+              decoration: isLast
+                  ? null
+                  : const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: SakuvaTheme.border),
+                      ),
+                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          SakuvaCategoryAvatar(categoryName: label, size: 36),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              label,
-                              style: theme.textTheme.titleSmall,
-                            ),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                          Text(
-                            '$percentage%',
-                            style: SakuvaTheme.tabularNumStyle(
-                              theme.textTheme.labelLarge,
-                              color: exceeded
-                                  ? colorScheme.error
-                                  : colorScheme.primary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      SakuvaRoundedProgressBar(
-                        value: utilization,
-                        color: barColor,
-                      ),
-                      const SizedBox(height: 4),
+                      const SizedBox(width: 8),
                       Text(
-                        '${RupiahFormatter.format(status.actualExpense)} '
-                        'dari ${RupiahFormatter.format(status.budgetAmount!)}',
+                        '$percentage%',
                         style: SakuvaTheme.tabularNumStyle(
-                          theme.textTheme.bodySmall,
+                          theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          color: exceeded
+                              ? colorScheme.error
+                              : colorScheme.primary,
                         ),
                       ),
                     ],
                   ),
-                );
-              }),
-          ],
-        ),
-      ),
+                  const SizedBox(height: 8),
+                  SakuvaRoundedProgressBar(
+                    value: utilization,
+                    color: barColor,
+                    height: 6,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${RupiahFormatter.format(status.actualExpense)} '
+                    'dari ${RupiahFormatter.format(status.budgetAmount!)}',
+                    style: SakuvaTheme.tabularNumStyle(
+                      theme.textTheme.bodySmall,
+                      color: SakuvaTheme.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+      ],
     );
   }
 
@@ -970,185 +1041,207 @@ class _DashboardPageState extends State<DashboardPage> {
       }
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              'Pengeluaran per Kategori (Data aktual)',
-              style: theme.textTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'Pengeluaran per Kategori (Data aktual)',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (totals.isEmpty)
+          Text(
+            'Belum ada pengeluaran berkategori pada periode ini.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakuvaTheme.mutedForeground,
             ),
-            const SizedBox(height: 12),
-            if (totals.isEmpty)
-              const Text('Belum ada pengeluaran berkategori pada periode ini.')
-            else
-              ...totals.map((item) {
-                final ratio = maxAmount > 0
-                    ? item.totalAmount / maxAmount
-                    : 0.0;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          )
+        else
+          ...totals.asMap().entries.map((entry) {
+            final int index = entry.key;
+            final CategoryExpenseTotal item = entry.value;
+            final ratio = maxAmount > 0 ? item.totalAmount / maxAmount : 0.0;
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index == totals.length - 1 ? 0 : 12,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          SakuvaCategoryAvatar(
-                            categoryName: item.categoryName,
-                            size: 36,
+                      Expanded(
+                        child: Text(
+                          item.categoryName,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(item.categoryName)),
-                          Text(
-                            RupiahFormatter.format(item.totalAmount),
-                            style: SakuvaTheme.tabularNumStyle(
-                              theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 6),
-                      SakuvaRoundedProgressBar(
-                        value: ratio,
-                        color: SakuvaTheme.freshMint,
+                      const SizedBox(width: 8),
+                      Text(
+                        RupiahFormatter.format(item.totalAmount),
+                        style: SakuvaTheme.tabularNumStyle(
+                          theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                );
-              }),
-          ],
-        ),
-      ),
+                  const SizedBox(height: 6),
+                  SakuvaRoundedProgressBar(
+                    value: ratio,
+                    color: SakuvaTheme.freshMint,
+                    height: 6,
+                  ),
+                ],
+              ),
+            );
+          }),
+      ],
     );
   }
 
   Widget _buildTrendsSection(BuildContext context, List<TrendPoint> trends) {
     final theme = Theme.of(context);
-    var maxAmount = 0;
-    for (final point in trends) {
-      if (point.totalExpense > maxAmount) {
-        maxAmount = point.totalExpense;
-      }
-    }
-    final List<TrendPoint> chartPoints = trends.length > 7
-        ? trends.sublist(trends.length - 7)
+    final List<TrendPoint> chartPoints = trends.length > 14
+        ? trends.sublist(trends.length - 14)
         : trends;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              'Tren Pengeluaran Harian Terkonfirmasi (Data aktual)',
-              style: theme.textTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'Tren Pengeluaran Harian Terkonfirmasi (Data aktual)',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          'Hanya menampilkan hari terkonfirmasi; hari yang belum dicatat '
+          'tidak dihitung sebagai Rp0.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: SakuvaTheme.mutedForeground,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (trends.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SakuvaTheme.surface,
+              borderRadius: BorderRadius.circular(SakuvaTheme.radiusControl),
+              border: Border.all(color: SakuvaTheme.border),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Hanya menampilkan hari terkonfirmasi; hari yang belum dicatat '
-              'tidak dihitung sebagai Rp0.',
-              style: theme.textTheme.bodySmall,
+            child: Text(
+              'Belum ada hari terkonfirmasi pada periode ini.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: SakuvaTheme.mutedForeground,
+              ),
             ),
-            const SizedBox(height: 14),
-            if (trends.isEmpty)
-              const Text('Belum ada hari terkonfirmasi pada periode ini.')
-            else ...<Widget>[
-              SizedBox(
-                height: 112,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: chartPoints.map((point) {
-                    final double ratio = maxAmount > 0
-                        ? (point.totalExpense / maxAmount).clamp(0.08, 1.0)
-                        : 0.08;
-                    final String shortDay = point.date.length >= 10
-                        ? point.date.substring(8, 10)
-                        : point.date;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: <Widget>[
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: FractionallySizedBox(
-                                  heightFactor: ratio,
-                                  widthFactor: 0.72,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: SakuvaTheme.freshMint,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              shortDay,
-                              style: SakuvaTheme.tabularNumStyle(
-                                theme.textTheme.labelSmall,
-                              ),
-                            ),
-                          ],
-                        ),
+          )
+        else ...<Widget>[
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+            decoration: BoxDecoration(
+              color: SakuvaTheme.surface,
+              borderRadius: BorderRadius.circular(SakuvaTheme.radiusControl),
+              border: Border.all(color: SakuvaTheme.border),
+            ),
+            child: SakuvaExpenseTrendChart(points: chartPoints, height: 152),
+          ),
+          const SizedBox(height: 10),
+          ...trends.asMap().entries.map((entry) {
+            final int index = entry.key;
+            final TrendPoint point = entry.value;
+            final bool isLast = index == trends.length - 1;
+            return Container(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: isLast
+                  ? null
+                  : const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: SakuvaTheme.border),
                       ),
-                    );
-                  }).toList(),
+                    ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      point.date,
+                      style: SakuvaTheme.tabularNumStyle(
+                        theme.textTheme.bodySmall,
+                        color: SakuvaTheme.mutedForeground,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    RupiahFormatter.format(point.totalExpense),
+                    style: SakuvaTheme.tabularNumStyle(
+                      theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ],
+    );
+  }
+}
+
+class _DashboardToolCell extends StatelessWidget {
+  const _DashboardToolCell({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 17, color: SakuvaTheme.deepForest),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      color: SakuvaTheme.darkNeutral,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
-              ...trends.map((point) {
-                final ratio = maxAmount > 0
-                    ? point.totalExpense / maxAmount
-                    : 0.0;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              point.date,
-                              style: SakuvaTheme.tabularNumStyle(
-                                theme.textTheme.bodyMedium,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            RupiahFormatter.format(point.totalExpense),
-                            style: SakuvaTheme.tabularNumStyle(
-                              theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      SakuvaRoundedProgressBar(
-                        value: ratio,
-                        color: SakuvaTheme.freshMint,
-                        height: 6,
-                      ),
-                    ],
-                  ),
-                );
-              }),
             ],
-          ],
+          ),
         ),
       ),
     );

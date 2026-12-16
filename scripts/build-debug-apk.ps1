@@ -80,6 +80,41 @@ function Test-LocalEndpointUri {
     }
 }
 
+function Test-ProductionSupabaseUri {
+    param(
+        [Parameter(Mandatory = $true)][object]$RawValue,
+        [Parameter(Mandatory = $true)][string]$KeyName,
+        [Parameter(Mandatory = $true)][string]$ExpectedHost
+    )
+
+    if (-not ($RawValue -is [string])) {
+        Fail-Validation "$KeyName must be a string."
+    }
+
+    $trimmed = ([string]$RawValue).Trim()
+    $uri = $null
+
+    if ([string]::IsNullOrWhiteSpace($trimmed) -or
+        -not [System.Uri]::TryCreate(
+            $trimmed,
+            [System.UriKind]::Absolute,
+            [ref]$uri
+        )) {
+        Fail-Validation "$KeyName must be a valid absolute URI."
+    }
+
+    if ($uri.Scheme -ne 'https' -or
+        $uri.Host.ToLowerInvariant() -ne $ExpectedHost.ToLowerInvariant() -or
+        $uri.Port -ne 443 -or
+        -not [string]::IsNullOrEmpty($uri.UserInfo) -or
+        -not [string]::IsNullOrEmpty($uri.Query) -or
+        -not [string]::IsNullOrEmpty($uri.Fragment) -or
+        ($uri.AbsolutePath -ne '/' -and $uri.AbsolutePath -ne '')) {
+        Fail-Validation "$KeyName must use the approved Supabase Production HTTPS endpoint."
+    }
+}
+
+
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $repoRootNormalized = $repoRoot.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
 
@@ -150,13 +185,13 @@ if (-not ($pubKey -is [string])) {
 }
 $pubKeyTrimmed = ([string]$pubKey).Trim()
 if ([string]::IsNullOrWhiteSpace($pubKeyTrimmed) -or $pubKeyTrimmed.Length -lt 16) {
-    Fail-Validation 'SUPABASE_PUBLISHABLE_KEY is empty or too short to be a valid local publishable key.'
+    Fail-Validation 'SUPABASE_PUBLISHABLE_KEY is empty or too short to be a valid publishable key.'
 }
 if ($pubKeyTrimmed -match '(?i)(synthetic|placeholder|changeme|your[_-]?key|dummy|example)') {
     Fail-Validation 'SUPABASE_PUBLISHABLE_KEY appears to be a synthetic placeholder rather than a legitimate local key.'
 }
 
-Test-LocalEndpointUri -RawValue $config.SUPABASE_URL -KeyName 'SUPABASE_URL' -ExpectedHost '127.0.0.1' -ExpectedPort 55421
+Test-ProductionSupabaseUri -RawValue $config.SUPABASE_URL -KeyName 'SUPABASE_URL' -ExpectedHost 'zustwhsvmpxkqkzwmhva.supabase.co'
 Test-LocalEndpointUri -RawValue $config.API_BASE_URL -KeyName 'API_BASE_URL' -ExpectedHost '127.0.0.1' -ExpectedPort 8000
 
 # Clear parsed configuration from memory before invoking Flutter.

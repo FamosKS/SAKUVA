@@ -2,53 +2,89 @@ import 'package:flutter/material.dart';
 
 import '../theme/sakuva_theme.dart';
 
-/// Compact SAKUVA brand monogram matching the approved mobile mockups (M-01..M-06).
+/// Official SAKUVA brand mark rendered from bundled logo assets.
+///
+/// Uses the official horizontal lockup (`sakuva_logo.png`) on light surfaces
+/// when [showWordmark] is true, and the official rounded app icon
+/// (`sakuva_icon.png`) for icon-only or dark-surface placements.
 class SakuvaBrandMark extends StatelessWidget {
   const SakuvaBrandMark({
     super.key,
     this.showWordmark = true,
-    this.size = 28,
+    this.size = 34,
+    this.onDark = false,
   });
+
+  static const String logoAssetPath = 'assets/images/logo/sakuva_logo.png';
+  static const String iconAssetPath = 'assets/images/logo/sakuva_icon.png';
 
   final bool showWordmark;
   final double size;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: SakuvaTheme.deepForest,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            'S',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: size * 0.56,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
+
+    if (showWordmark && !onDark) {
+      return Semantics(
+        label: 'SAKUVA — Uangmu, Lebih Terarah.',
+        image: true,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1.0,
+          child: Image.asset(
+            logoAssetPath,
+            key: const Key('sakuva_official_logo_asset'),
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
           ),
         ),
-        if (showWordmark) ...<Widget>[
-          const SizedBox(width: 8),
+      );
+    }
+
+    final Widget iconWidget = ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.24),
+      child: Image.asset(
+        iconAssetPath,
+        key: const Key('sakuva_official_icon_asset'),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+
+    if (!showWordmark) {
+      return Semantics(
+        label: 'SAKUVA',
+        image: true,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1.0,
+          child: iconWidget,
+        ),
+      );
+    }
+
+    return Semantics(
+      label: 'SAKUVA',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          iconWidget,
+          const SizedBox(width: 10),
           Text(
             'SAKUVA',
             style: theme.textTheme.titleMedium?.copyWith(
-              color: SakuvaTheme.deepForest,
+              color: Colors.white,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.2,
+              letterSpacing: 0.25,
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }

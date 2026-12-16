@@ -128,9 +128,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                 children: [
                                   const SakuvaBrandMark(
                                     showWordmark: true,
-                                    size: 32,
+                                    size: 46,
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 16),
                                   Text(
                                     'Mulai atur uang sakumu.',
                                     style: theme.textTheme.headlineSmall,

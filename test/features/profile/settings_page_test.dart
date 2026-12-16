@@ -1627,5 +1627,100 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'system categories render read-only Bawaan badge without edit/deactivate actions while custom categories remain editable',
+      (tester) async {
+        final api = _buildApi((request) async {
+          if (request.url.path == '/api/v1/profile') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': _profileJson(),
+            });
+          }
+          if (request.url.path == '/api/v1/consents') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': <dynamic>[_consentJson()],
+            });
+          }
+          if (request.url.path == '/api/v1/periods') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': <dynamic>[_periodJson(id: _kPeriodA, name: 'Nov 2026')],
+            });
+          }
+          if (request.url.path == '/api/v1/categories') {
+            return _jsonResponse(<String, dynamic>{
+              'success': true,
+              'message': 'OK',
+              'data': <dynamic>[
+                <String, dynamic>{
+                  ..._categoryJson(id: _kCatFood, name: 'Makanan & Minuman'),
+                  'is_system': true,
+                },
+                <String, dynamic>{
+                  ..._categoryJson(id: _kCatCustom, name: 'Jajan Kampus'),
+                  'is_system': false,
+                },
+              ],
+            });
+          }
+          return _errorResponse(
+            statusCode: 404,
+            errorCode: 'NOT_FOUND',
+            message: 'Unexpected path',
+          );
+        });
+
+        final consentController = ConsentGateController(api);
+        addTearDown(consentController.dispose);
+        await consentController.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: SakuvaTheme.light(),
+            home: Scaffold(
+              body: SettingsPage(
+                api: api,
+                consentController: consentController,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final systemBadge = find.byKey(
+          const Key('settings_system_category_badge_$_kCatFood'),
+        );
+        await tester.scrollUntilVisible(
+          systemBadge,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+
+        expect(systemBadge, findsOneWidget);
+        expect(
+          find.byKey(const Key('settings_edit_category_$_kCatFood')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('settings_deactivate_category_$_kCatFood')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const Key('settings_edit_category_$_kCatCustom')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('settings_deactivate_category_$_kCatCustom')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

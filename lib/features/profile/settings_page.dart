@@ -17,12 +17,14 @@ class SettingsPage extends StatefulWidget {
     required this.consentController,
     this.controller,
     this.onNavigateToOnboarding,
+    this.onNavigateToTeam,
   });
 
   final SakuvaFinancialApi api;
   final ConsentGateController consentController;
   final SettingsController? controller;
   final VoidCallback? onNavigateToOnboarding;
+  final VoidCallback? onNavigateToTeam;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -36,6 +38,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String _educationLevel = kOnboardingEducationOptions[1].value;
   String _ageGroup = kOnboardingAgeGroupOptions[1].value;
   String? _hydratedProfileFingerprint;
+  bool _isDialogOpen = false;
 
   @override
   void initState() {
@@ -130,6 +133,16 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  void _goToTeam() {
+    if (widget.onNavigateToTeam != null) {
+      widget.onNavigateToTeam!();
+      return;
+    }
+    if (mounted) {
+      context.push('/app/team');
+    }
+  }
+
   Future<void> _saveProfile() async {
     await _activeController.updateProfile(
       displayName: _displayNameController.text,
@@ -139,25 +152,34 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _showPeriodDialog({FinancialPeriod? existing}) async {
+    if (_isDialogOpen || _activeController.isSubmitting) {
+      return;
+    }
+    _isDialogOpen = true;
     final initialStatus =
         existing != null &&
             kSettingsPeriodStatuses.contains(existing.status.toUpperCase())
         ? existing.status.toUpperCase()
         : kSettingsPeriodStatuses.first;
 
-    final result = await showDialog<_PeriodDialogResult>(
-      context: context,
-      builder: (dialogContext) => _PeriodDialog(
-        isEditing: existing != null,
-        initialName: existing?.name ?? '',
-        initialStartDate: existing?.startDate ?? '',
-        initialEndDate: existing?.endDate ?? '',
-        initialOpeningBalance: existing != null
-            ? existing.openingBalance.toString()
-            : '0',
-        initialStatus: initialStatus,
-      ),
-    );
+    final _PeriodDialogResult? result;
+    try {
+      result = await showDialog<_PeriodDialogResult>(
+        context: context,
+        builder: (dialogContext) => _PeriodDialog(
+          isEditing: existing != null,
+          initialName: existing?.name ?? '',
+          initialStartDate: existing?.startDate ?? '',
+          initialEndDate: existing?.endDate ?? '',
+          initialOpeningBalance: existing != null
+              ? existing.openingBalance.toString()
+              : '0',
+          initialStatus: initialStatus,
+        ),
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
 
     if (result == null || !mounted) {
       return;
@@ -183,29 +205,27 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _confirmDeletePeriod(FinancialPeriod period) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Hapus Periode Keuangan'),
-        content: Text(
-          'Penghapusan periode "${period.name}" bersifat permanen untuk periode tanpa data terkait. Jika masih ada transaksi, anggaran, atau tracking terkait, server akan menolak penghapusan (ON DELETE NO ACTION) — ubah status menjadi CLOSED atau ARCHIVED sebagai gantinya.',
+    if (_isDialogOpen || _activeController.isSubmitting) {
+      return;
+    }
+    _isDialogOpen = true;
+
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => _SettingsConfirmDialog(
+          title: 'Hapus Periode Keuangan',
+          content:
+              'Penghapusan periode "${period.name}" bersifat permanen untuk periode tanpa data terkait. Jika masih ada transaksi, anggaran, atau tracking terkait, server akan menolak penghapusan (ON DELETE NO ACTION) — ubah status menjadi CLOSED atau ARCHIVED sebagai gantinya.',
+          cancelKey: const Key('period_delete_cancel_button'),
+          confirmKey: const Key('period_delete_confirm_button'),
+          confirmLabel: 'Hapus',
         ),
-        actions: <Widget>[
-          TextButton(
-            key: const Key('period_delete_cancel_button'),
-            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            key: const Key('period_delete_confirm_button'),
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
 
     if (confirmed == true && mounted) {
       await _activeController.deletePeriod(period.id);
@@ -213,16 +233,26 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _showCategoryDialog({FinancialCategory? existing}) async {
-    final result = await showDialog<_CategoryDialogResult>(
-      context: context,
-      builder: (dialogContext) => _CategoryDialog(
-        isEditing: existing != null,
-        initialName: existing?.name ?? '',
-        initialTransactionType:
-            existing?.transactionType ?? CategoryTransactionType.expense,
-        initialIsActive: existing?.isActive ?? true,
-      ),
-    );
+    if (_isDialogOpen || _activeController.isSubmitting) {
+      return;
+    }
+    _isDialogOpen = true;
+
+    final _CategoryDialogResult? result;
+    try {
+      result = await showDialog<_CategoryDialogResult>(
+        context: context,
+        builder: (dialogContext) => _CategoryDialog(
+          isEditing: existing != null,
+          initialName: existing?.name ?? '',
+          initialTransactionType:
+              existing?.transactionType ?? CategoryTransactionType.expense,
+          initialIsActive: existing?.isActive ?? true,
+        ),
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
 
     if (result == null || !mounted) {
       return;
@@ -244,29 +274,27 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _confirmDeactivateCategory(FinancialCategory category) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Nonaktifkan Kategori'),
-        content: Text(
-          'Kategori "${category.name}" akan dinonaktifkan sehingga tidak lagi muncul untuk pencatatan baru. Kategori bawaan sistem tidak dapat dinonaktifkan.',
+    if (_isDialogOpen || _activeController.isSubmitting) {
+      return;
+    }
+    _isDialogOpen = true;
+
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => _SettingsConfirmDialog(
+          title: 'Nonaktifkan Kategori',
+          content:
+              'Kategori "${category.name}" akan dinonaktifkan sehingga tidak lagi muncul untuk pencatatan baru. Kategori bawaan sistem tidak dapat dinonaktifkan.',
+          cancelKey: const Key('category_deactivate_cancel_button'),
+          confirmKey: const Key('category_deactivate_confirm_button'),
+          confirmLabel: 'Nonaktifkan',
         ),
-        actions: <Widget>[
-          TextButton(
-            key: const Key('category_deactivate_cancel_button'),
-            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            key: const Key('category_deactivate_confirm_button'),
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Nonaktifkan'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      _isDialogOpen = false;
+    }
 
     if (confirmed == true && mounted) {
       await _activeController.deactivateCategory(category.id);
@@ -290,6 +318,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
         return SingleChildScrollView(
           child: SakuvaPageFrame(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -302,12 +331,17 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: <Widget>[
                           Text(
                             'Pengaturan',
-                            style: theme.textTheme.headlineSmall,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Ruang pribadimu di SAKUVA.',
-                            style: theme.textTheme.bodySmall,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: SakuvaTheme.mutedForeground,
+                            ),
                           ),
                         ],
                       ),
@@ -315,91 +349,103 @@ class _SettingsPageState extends State<SettingsPage> {
                     IconButton(
                       key: const Key('settings_refresh_button'),
                       tooltip: 'Muat ulang pengaturan',
+                      color: SakuvaTheme.deepForest,
                       constraints: const BoxConstraints(
                         minWidth: 44,
                         minHeight: 44,
                       ),
                       onPressed: _activeController.refresh,
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(Icons.refresh_rounded, size: 22),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
                 if (currentProfile != null) ...<Widget>[
-                  Card(
+                  const SizedBox(height: 14),
+                  Container(
                     key: const Key('settings_profile_hero_card'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Container(
-                            width: 44,
-                            height: 44,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: SakuvaTheme.secondary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              sakuvaInitials(currentProfile.displayName),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: SakuvaTheme.deepForest,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  (currentProfile.displayName
-                                              ?.trim()
-                                              .isNotEmpty ??
-                                          false)
-                                      ? currentProfile.displayName!.trim()
-                                      : 'Pengguna SAKUVA',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${currentProfile.educationLevel} • ${currentProfile.ageGroup} tahun',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                const SizedBox(height: 4),
-                                SakuvaStatusPill(
-                                  label: profileNeedsGuardian
-                                      ? 'Perlu persetujuan wali'
-                                      : 'Profil terverifikasi',
-                                  backgroundColor: profileNeedsGuardian
-                                      ? semantic.warningSoft
-                                      : semantic.successSoft,
-                                  foregroundColor: profileNeedsGuardian
-                                      ? semantic.warningSoftForeground
-                                      : semantic.successSoftForeground,
-                                  icon: profileNeedsGuardian
-                                      ? Icons.shield_outlined
-                                      : Icons.check_circle_outline,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: SakuvaTheme.border),
+                        bottom: BorderSide(color: SakuvaTheme.border),
                       ),
                     ),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: SakuvaTheme.deepForest,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            sakuvaInitials(currentProfile.displayName),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: SakuvaTheme.freshMint,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                (currentProfile.displayName
+                                            ?.trim()
+                                            .isNotEmpty ??
+                                        false)
+                                    ? currentProfile.displayName!.trim()
+                                    : 'Pengguna SAKUVA',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                <String>[
+                                  if (currentProfile.educationLevel
+                                          ?.trim()
+                                          .isNotEmpty ??
+                                      false)
+                                    currentProfile.educationLevel!.trim(),
+                                  if (currentProfile.ageGroup
+                                          ?.trim()
+                                          .isNotEmpty ??
+                                      false)
+                                    '${currentProfile.ageGroup!.trim()} tahun',
+                                ].join(' • '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: SakuvaTheme.mutedForeground,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                profileNeedsGuardian
+                                    ? 'Perlu persetujuan wali'
+                                    : 'Profil terverifikasi',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: profileNeedsGuardian
+                                      ? semantic.warningSoftForeground
+                                      : semantic.success,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
                 ],
+                const SizedBox(height: 14),
                 if (_activeController.mutationErrorMessage != null) ...<Widget>[
                   _SettingsBanner(
                     key: const Key('settings_mutation_error_banner'),
@@ -447,10 +493,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: 12),
                 ],
                 _buildProfileSection(context),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
+                const Divider(height: 1, color: SakuvaTheme.border),
+                const SizedBox(height: 20),
                 _buildPeriodsSection(context),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
+                const Divider(height: 1, color: SakuvaTheme.border),
+                const SizedBox(height: 20),
                 _buildCategoriesSection(context),
+                const SizedBox(height: 24),
+                const Divider(height: 1, color: SakuvaTheme.border),
+                const SizedBox(height: 20),
+                _buildAboutSection(context),
               ],
             ),
           ),
@@ -467,125 +521,163 @@ class _SettingsPageState extends State<SettingsPage> {
         (isUnder18AgeGroup(_ageGroup) &&
             !_activeController.hasAcceptedGuardianAcknowledgement);
 
-    return Card(
+    return KeyedSubtree(
       key: const Key('settings_profile_section'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text('Profil & Persetujuan', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            if (_activeController.profileErrorMessage != null) ...<Widget>[
-              _SettingsActionBanner(
-                key: const Key('settings_profile_error_banner'),
-                message: _activeController.profileErrorMessage!,
-                actionLabel: 'Coba Lagi',
-                actionKey: const Key('settings_retry_profile_button'),
-                backgroundColor: colorScheme.errorContainer,
-                foregroundColor: colorScheme.onErrorContainer,
-                onAction: _activeController.loadProfile,
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_activeController.isLoadingProfile &&
-                _activeController.profile == null)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (_activeController.profile != null) ...<Widget>[
-              TextField(
-                key: const Key('settings_display_name_input'),
-                controller: _displayNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Tampilan',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: const Key('settings_education_dropdown'),
-                initialValue: _educationLevel,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Jenjang Pendidikan',
-                  border: OutlineInputBorder(),
-                ),
-                selectedItemBuilder: (context) => kOnboardingEducationOptions
-                    .map((option) => _collapsedDropdownText(option.label))
-                    .toList(),
-                items: kOnboardingEducationOptions
-                    .map(
-                      (option) => DropdownMenuItem<String>(
-                        value: option.value,
-                        child: Text(option.label),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _activeController.isSubmitting
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() => _educationLevel = value);
-                        }
-                      },
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: const Key('settings_age_group_dropdown'),
-                initialValue: _ageGroup,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Kelompok Usia',
-                  border: OutlineInputBorder(),
-                ),
-                selectedItemBuilder: (context) => kOnboardingAgeGroupOptions
-                    .map((option) => _collapsedDropdownText(option.label))
-                    .toList(),
-                items: kOnboardingAgeGroupOptions
-                    .map(
-                      (option) => DropdownMenuItem<String>(
-                        value: option.value,
-                        child: Text(option.label),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _activeController.isSubmitting
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() => _ageGroup = value);
-                        }
-                      },
-              ),
-              if (showUnder18Notice) ...<Widget>[
-                const SizedBox(height: 12),
-                _SettingsActionBanner(
-                  key: const Key('settings_under18_notice'),
-                  message:
-                      'Kelompok usia 17–18 tahun memerlukan persetujuan orang tua/wali melalui halaman Onboarding. $kUnder18PolicyValidationNote',
-                  actionLabel: 'Buka Onboarding',
-                  actionKey: const Key('settings_go_onboarding_button'),
-                  backgroundColor: colorScheme.tertiaryContainer,
-                  foregroundColor: colorScheme.onTertiaryContainer,
-                  onAction: _goToOnboarding,
-                ),
-              ],
-              const SizedBox(height: 12),
-              FilledButton(
-                key: const Key('settings_save_profile_button'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                ),
-                onPressed: _activeController.isSubmitting ? null : _saveProfile,
-                child: const Text('Simpan Profil'),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'Profil & Persetujuan',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_activeController.profileErrorMessage != null) ...<Widget>[
+            _SettingsActionBanner(
+              key: const Key('settings_profile_error_banner'),
+              message: _activeController.profileErrorMessage!,
+              actionLabel: 'Coba Lagi',
+              actionKey: const Key('settings_retry_profile_button'),
+              backgroundColor: colorScheme.errorContainer,
+              foregroundColor: colorScheme.onErrorContainer,
+              onAction: _activeController.loadProfile,
+            ),
+            const SizedBox(height: 12),
           ],
-        ),
+          if (_activeController.isLoadingProfile &&
+              _activeController.profile == null)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_activeController.profile != null) ...<Widget>[
+            TextField(
+              key: const Key('settings_display_name_input'),
+              controller: _displayNameController,
+              decoration: InputDecoration(
+                labelText: 'Nama Tampilan',
+                filled: true,
+                fillColor: SakuvaTheme.surface,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                  borderSide: const BorderSide(color: SakuvaTheme.border),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              key: const Key('settings_education_dropdown'),
+              initialValue: _educationLevel,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Jenjang Pendidikan',
+                filled: true,
+                fillColor: SakuvaTheme.surface,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                  borderSide: const BorderSide(color: SakuvaTheme.border),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                ),
+              ),
+              selectedItemBuilder: (context) => kOnboardingEducationOptions
+                  .map((option) => _collapsedDropdownText(option.label))
+                  .toList(),
+              items: kOnboardingEducationOptions
+                  .map(
+                    (option) => DropdownMenuItem<String>(
+                      value: option.value,
+                      child: Text(option.label),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _activeController.isSubmitting
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        setState(() => _educationLevel = value);
+                      }
+                    },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              key: const Key('settings_age_group_dropdown'),
+              initialValue: _ageGroup,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Kelompok Usia',
+                filled: true,
+                fillColor: SakuvaTheme.surface,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                  borderSide: const BorderSide(color: SakuvaTheme.border),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                    SakuvaTheme.radiusControl,
+                  ),
+                ),
+              ),
+              selectedItemBuilder: (context) => kOnboardingAgeGroupOptions
+                  .map((option) => _collapsedDropdownText(option.label))
+                  .toList(),
+              items: kOnboardingAgeGroupOptions
+                  .map(
+                    (option) => DropdownMenuItem<String>(
+                      value: option.value,
+                      child: Text(option.label),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _activeController.isSubmitting
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        setState(() => _ageGroup = value);
+                      }
+                    },
+            ),
+            if (showUnder18Notice) ...<Widget>[
+              const SizedBox(height: 12),
+              _SettingsActionBanner(
+                key: const Key('settings_under18_notice'),
+                message:
+                    'Kelompok usia 17–18 tahun memerlukan persetujuan orang tua/wali melalui halaman Onboarding. $kUnder18PolicyValidationNote',
+                actionLabel: 'Buka Onboarding',
+                actionKey: const Key('settings_go_onboarding_button'),
+                backgroundColor: colorScheme.tertiaryContainer,
+                foregroundColor: colorScheme.onTertiaryContainer,
+                onAction: _goToOnboarding,
+              ),
+            ],
+            const SizedBox(height: 14),
+            FilledButton(
+              key: const Key('settings_save_profile_button'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+              onPressed: _activeController.isSubmitting ? null : _saveProfile,
+              child: const Text('Simpan Profil'),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -595,118 +687,166 @@ class _SettingsPageState extends State<SettingsPage> {
     final colorScheme = theme.colorScheme;
     final periods = _activeController.periods;
 
-    return Card(
+    return KeyedSubtree(
       key: const Key('settings_periods_section'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text('Periode Keuangan', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              'Rentang periode keuangan tidak boleh saling tumpang tindih.',
-              style: theme.textTheme.bodySmall,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'Periode Keuangan',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Rentang periode keuangan tidak boleh saling tumpang tindih.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakuvaTheme.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('settings_add_period_button'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 46),
+            ),
+            onPressed: _activeController.isSubmitting
+                ? null
+                : () => _showPeriodDialog(),
+            icon: const Icon(Icons.add_rounded, size: 19),
+            label: const Text('Tambah Periode'),
+          ),
+          const SizedBox(height: 12),
+          if (_activeController.isPeriodsStale) ...<Widget>[
+            _SettingsActionBanner(
+              key: const Key('settings_periods_stale_banner'),
+              message:
+                  'Data periode yang ditampilkan mungkin sudah tidak terbaru karena pembaruan gagal: ${_activeController.periodsErrorMessage ?? ''}',
+              actionLabel: 'Coba Lagi',
+              actionKey: const Key('settings_retry_periods_button'),
+              backgroundColor: colorScheme.tertiaryContainer,
+              foregroundColor: colorScheme.onTertiaryContainer,
+              onAction: _activeController.loadPeriods,
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const Key('settings_add_period_button'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
-              ),
-              onPressed: _activeController.isSubmitting
-                  ? null
-                  : () => _showPeriodDialog(),
-              icon: const Icon(Icons.add),
-              label: const Text('Tambah Periode'),
+          ] else if (_activeController.periodsErrorMessage != null ||
+              _activeController.needsPeriodsRefresh) ...<Widget>[
+            _SettingsActionBanner(
+              key: const Key('settings_periods_error_banner'),
+              message: _activeController.periodsErrorMessage ?? 'Daftar periode gagal dimuat ulang setelah perubahan disimpan.',
+              actionLabel: 'Coba Lagi',
+              actionKey: const Key('settings_retry_periods_button'),
+              backgroundColor: colorScheme.errorContainer,
+              foregroundColor: colorScheme.onErrorContainer,
+              onAction: _activeController.loadPeriods,
             ),
             const SizedBox(height: 12),
-            if (_activeController.isPeriodsStale) ...<Widget>[
-              _SettingsActionBanner(
-                key: const Key('settings_periods_stale_banner'),
-                message:
-                    'Data periode yang ditampilkan mungkin sudah tidak terbaru karena pembaruan gagal: ${_activeController.periodsErrorMessage ?? ''}',
-                actionLabel: 'Coba Lagi',
-                actionKey: const Key('settings_retry_periods_button'),
-                backgroundColor: colorScheme.tertiaryContainer,
-                foregroundColor: colorScheme.onTertiaryContainer,
-                onAction: _activeController.loadPeriods,
-              ),
-              const SizedBox(height: 12),
-            ] else if (_activeController.periodsErrorMessage != null ||
-                _activeController.needsPeriodsRefresh) ...<Widget>[
-              _SettingsActionBanner(
-                key: const Key('settings_periods_error_banner'),
-                message: _activeController.periodsErrorMessage ?? 'Daftar periode gagal dimuat ulang setelah perubahan disimpan.',
-                actionLabel: 'Coba Lagi',
-                actionKey: const Key('settings_retry_periods_button'),
-                backgroundColor: colorScheme.errorContainer,
-                foregroundColor: colorScheme.onErrorContainer,
-                onAction: _activeController.loadPeriods,
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_activeController.isLoadingPeriods && periods.isEmpty)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (periods.isEmpty &&
-                _activeController.periodsErrorMessage == null)
-              const Text('Belum ada periode keuangan.')
-            else
-              ...periods.map((period) => _buildPeriodRow(context, period)),
           ],
-        ),
+          if (_activeController.isLoadingPeriods && periods.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (periods.isEmpty &&
+              _activeController.periodsErrorMessage == null)
+            Text(
+              'Belum ada periode keuangan.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: SakuvaTheme.mutedForeground,
+              ),
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: SakuvaTheme.surface,
+                borderRadius: BorderRadius.circular(SakuvaTheme.radiusControl),
+                border: Border.all(color: SakuvaTheme.border),
+              ),
+              child: Column(
+                children: periods.asMap().entries.map((entry) {
+                  final bool isLast = entry.key == periods.length - 1;
+                  return _buildPeriodRow(
+                    context,
+                    entry.value,
+                    showBottomDivider: !isLast,
+                  );
+                }).toList(),
+              ),
+            ),
+        ],
       ),
     );
   }
 
-  Widget _buildPeriodRow(BuildContext context, FinancialPeriod period) {
+  Widget _buildPeriodRow(
+    BuildContext context,
+    FinancialPeriod period, {
+    required bool showBottomDivider,
+  }) {
     final theme = Theme.of(context);
-    return Padding(
+    return Container(
       key: Key('settings_period_item_${period.id}'),
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      decoration: showBottomDivider
+          ? const BoxDecoration(
+              border: Border(bottom: BorderSide(color: SakuvaTheme.border)),
+            )
+          : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          const Divider(height: 1),
-          const SizedBox(height: 10),
-          Text(period.name, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 2),
-          Text(
-            '${period.startDate} – ${period.endDate} • ${period.status}',
-            style: theme.textTheme.bodySmall,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  period.name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${period.startDate} – ${period.endDate} • ${period.status}',
+                  style: SakuvaTheme.tabularNumStyle(
+                    theme.textTheme.bodySmall,
+                    color: SakuvaTheme.mutedForeground,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Saldo awal: ${RupiahFormatter.format(period.openingBalance)}',
+                  style: SakuvaTheme.tabularNumStyle(
+                    theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            'Saldo awal: ${RupiahFormatter.format(period.openingBalance)}',
-            style: theme.textTheme.bodyMedium,
+          IconButton(
+            key: Key('settings_edit_period_${period.id}'),
+            tooltip: 'Edit periode',
+            color: SakuvaTheme.mutedForeground,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            onPressed: _activeController.isSubmitting
+                ? null
+                : () => _showPeriodDialog(existing: period),
+            icon: const Icon(Icons.edit_outlined, size: 19),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              IconButton(
-                key: Key('settings_edit_period_${period.id}'),
-                tooltip: 'Edit periode',
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: _activeController.isSubmitting
-                    ? null
-                    : () => _showPeriodDialog(existing: period),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              IconButton(
-                key: Key('settings_delete_period_${period.id}'),
-                tooltip: 'Hapus periode',
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: _activeController.isSubmitting
-                    ? null
-                    : () => _confirmDeletePeriod(period),
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
+          IconButton(
+            key: Key('settings_delete_period_${period.id}'),
+            tooltip: 'Hapus periode',
+            color: SakuvaTheme.mutedForeground,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            onPressed: _activeController.isSubmitting
+                ? null
+                : () => _confirmDeletePeriod(period),
+            icon: const Icon(Icons.delete_outline, size: 19),
           ),
         ],
       ),
@@ -718,78 +858,105 @@ class _SettingsPageState extends State<SettingsPage> {
     final colorScheme = theme.colorScheme;
     final categories = _activeController.categories;
 
-    return Card(
+    return KeyedSubtree(
       key: const Key('settings_categories_section'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text('Kategori Transaksi', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              'Kategori bawaan sistem bersifat baca-saja dan dilindungi oleh server. Anda dapat menambah, mengubah, atau menonaktifkan kategori kustom.',
-              style: theme.textTheme.bodySmall,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'Kategori Transaksi',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Kategori bawaan sistem bersifat baca-saja dan dilindungi oleh server. Anda dapat menambah, mengubah, atau menonaktifkan kategori kustom.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakuvaTheme.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('settings_add_category_button'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 46),
+            ),
+            onPressed: _activeController.isSubmitting
+                ? null
+                : () => _showCategoryDialog(),
+            icon: const Icon(Icons.add_rounded, size: 19),
+            label: const Text('Tambah Kategori'),
+          ),
+          const SizedBox(height: 12),
+          if (_activeController.isCategoriesStale) ...<Widget>[
+            _SettingsActionBanner(
+              key: const Key('settings_categories_stale_banner'),
+              message:
+                  'Data kategori yang ditampilkan mungkin sudah tidak terbaru karena pembaruan gagal: ${_activeController.categoriesErrorMessage ?? ''}',
+              actionLabel: 'Coba Lagi',
+              actionKey: const Key('settings_retry_categories_button'),
+              backgroundColor: colorScheme.tertiaryContainer,
+              foregroundColor: colorScheme.onTertiaryContainer,
+              onAction: _activeController.loadCategories,
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const Key('settings_add_category_button'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
-              ),
-              onPressed: _activeController.isSubmitting
-                  ? null
-                  : () => _showCategoryDialog(),
-              icon: const Icon(Icons.add),
-              label: const Text('Tambah Kategori'),
+          ] else if (_activeController.categoriesErrorMessage != null ||
+              _activeController.needsCategoriesRefresh) ...<Widget>[
+            _SettingsActionBanner(
+              key: const Key('settings_categories_error_banner'),
+              message: _activeController.categoriesErrorMessage ?? 'Daftar kategori gagal dimuat ulang setelah perubahan disimpan.',
+              actionLabel: 'Coba Lagi',
+              actionKey: const Key('settings_retry_categories_button'),
+              backgroundColor: colorScheme.errorContainer,
+              foregroundColor: colorScheme.onErrorContainer,
+              onAction: _activeController.loadCategories,
             ),
             const SizedBox(height: 12),
-            if (_activeController.isCategoriesStale) ...<Widget>[
-              _SettingsActionBanner(
-                key: const Key('settings_categories_stale_banner'),
-                message:
-                    'Data kategori yang ditampilkan mungkin sudah tidak terbaru karena pembaruan gagal: ${_activeController.categoriesErrorMessage ?? ''}',
-                actionLabel: 'Coba Lagi',
-                actionKey: const Key('settings_retry_categories_button'),
-                backgroundColor: colorScheme.tertiaryContainer,
-                foregroundColor: colorScheme.onTertiaryContainer,
-                onAction: _activeController.loadCategories,
-              ),
-              const SizedBox(height: 12),
-            ] else if (_activeController.categoriesErrorMessage != null ||
-                _activeController.needsCategoriesRefresh) ...<Widget>[
-              _SettingsActionBanner(
-                key: const Key('settings_categories_error_banner'),
-                message: _activeController.categoriesErrorMessage ?? 'Daftar kategori gagal dimuat ulang setelah perubahan disimpan.',
-                actionLabel: 'Coba Lagi',
-                actionKey: const Key('settings_retry_categories_button'),
-                backgroundColor: colorScheme.errorContainer,
-                foregroundColor: colorScheme.onErrorContainer,
-                onAction: _activeController.loadCategories,
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_activeController.isLoadingCategories && categories.isEmpty)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (categories.isEmpty &&
-                _activeController.categoriesErrorMessage == null)
-              const Text('Belum ada kategori transaksi.')
-            else
-              ...categories.map(
-                (category) => _buildCategoryRow(context, category),
-              ),
           ],
-        ),
+          if (_activeController.isLoadingCategories && categories.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (categories.isEmpty &&
+              _activeController.categoriesErrorMessage == null)
+            Text(
+              'Belum ada kategori transaksi.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: SakuvaTheme.mutedForeground,
+              ),
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: SakuvaTheme.surface,
+                borderRadius: BorderRadius.circular(SakuvaTheme.radiusControl),
+                border: Border.all(color: SakuvaTheme.border),
+              ),
+              child: Column(
+                children: categories.asMap().entries.map((entry) {
+                  final bool isLast = entry.key == categories.length - 1;
+                  return _buildCategoryRow(
+                    context,
+                    entry.value,
+                    showBottomDivider: !isLast,
+                  );
+                }).toList(),
+              ),
+            ),
+        ],
       ),
     );
   }
 
-  Widget _buildCategoryRow(BuildContext context, FinancialCategory category) {
+  Widget _buildCategoryRow(
+    BuildContext context,
+    FinancialCategory category, {
+    required bool showBottomDivider,
+  }) {
     final theme = Theme.of(context);
     final typeLabel =
         category.transactionType == CategoryTransactionType.expense
@@ -797,39 +964,160 @@ class _SettingsPageState extends State<SettingsPage> {
         : 'Pemasukan';
     final activeLabel = category.isActive ? 'Aktif' : 'Nonaktif';
 
-    return Padding(
+    return Container(
       key: Key('settings_category_item_${category.id}'),
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      decoration: showBottomDivider
+          ? const BoxDecoration(
+              border: Border(bottom: BorderSide(color: SakuvaTheme.border)),
+            )
+          : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  category.name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$typeLabel • $activeLabel',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: SakuvaTheme.mutedForeground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (category.isSystem)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: SakuvaStatusPill(
+                key: Key('settings_system_category_badge_${category.id}'),
+                label: 'Bawaan',
+                backgroundColor: SakuvaTheme.surfaceMuted,
+                foregroundColor: SakuvaTheme.mutedForeground,
+              ),
+            )
+          else ...<Widget>[
+            IconButton(
+              key: Key('settings_edit_category_${category.id}'),
+              tooltip: 'Edit kategori',
+              color: SakuvaTheme.mutedForeground,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: _activeController.isSubmitting
+                  ? null
+                  : () => _showCategoryDialog(existing: category),
+              icon: const Icon(Icons.edit_outlined, size: 19),
+            ),
+            IconButton(
+              key: Key('settings_deactivate_category_${category.id}'),
+              tooltip: 'Nonaktifkan kategori',
+              color: SakuvaTheme.mutedForeground,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: _activeController.isSubmitting || !category.isActive
+                  ? null
+                  : () => _confirmDeactivateCategory(category),
+              icon: const Icon(Icons.block_outlined, size: 19),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAboutSection(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return KeyedSubtree(
+      key: const Key('settings_about_section'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Divider(height: 1),
-          const SizedBox(height: 10),
-          Text(category.name, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 2),
-          Text('$typeLabel • $activeLabel', style: theme.textTheme.bodySmall),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              IconButton(
-                key: Key('settings_edit_category_${category.id}'),
-                tooltip: 'Edit kategori',
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: _activeController.isSubmitting
-                    ? null
-                    : () => _showCategoryDialog(existing: category),
-                icon: const Icon(Icons.edit_outlined),
+          Text(
+            'Tentang SAKUVA',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Informasi tim pengembang di balik aplikasi web dan Android SAKUVA.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakuvaTheme.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: SakuvaTheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: SakuvaTheme.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: const Key('settings_team_entry_button'),
+              onTap: _goToTeam,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: SakuvaTheme.deepForest,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.groups_outlined,
+                          size: 20,
+                          color: SakuvaTheme.freshMint,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Tim Pengembang',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Lihat profil dan kontribusi tim Informatika SAKUVA',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: SakuvaTheme.mutedForeground,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: SakuvaTheme.mutedForeground,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              IconButton(
-                key: Key('settings_deactivate_category_${category.id}'),
-                tooltip: 'Nonaktifkan kategori',
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: _activeController.isSubmitting || !category.isActive
-                    ? null
-                    : () => _confirmDeactivateCategory(category),
-                icon: const Icon(Icons.block_outlined),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -877,12 +1165,68 @@ class _PeriodDialog extends StatefulWidget {
   State<_PeriodDialog> createState() => _PeriodDialogState();
 }
 
+class _SettingsConfirmDialog extends StatefulWidget {
+  const _SettingsConfirmDialog({
+    required this.title,
+    required this.content,
+    required this.cancelKey,
+    required this.confirmKey,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String content;
+  final Key cancelKey;
+  final Key confirmKey;
+  final String confirmLabel;
+
+  @override
+  State<_SettingsConfirmDialog> createState() => _SettingsConfirmDialogState();
+}
+
+class _SettingsConfirmDialogState extends State<_SettingsConfirmDialog> {
+  bool _isClosing = false;
+
+  void _close(bool confirmed) {
+    if (_isClosing) {
+      return;
+    }
+    setState(() {
+      _isClosing = true;
+    });
+    Navigator.of(context).pop(confirmed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Text(widget.content),
+      actions: <Widget>[
+        TextButton(
+          key: widget.cancelKey,
+          style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+          onPressed: _isClosing ? null : () => _close(false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: widget.confirmKey,
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
+          onPressed: _isClosing ? null : () => _close(true),
+          child: Text(widget.confirmLabel),
+        ),
+      ],
+    );
+  }
+}
+
 class _PeriodDialogState extends State<_PeriodDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _startDateController;
   late final TextEditingController _endDateController;
   late final TextEditingController _openingBalanceController;
   late String _status;
+  bool _isClosing = false;
 
   @override
   void initState() {
@@ -905,7 +1249,23 @@ class _PeriodDialogState extends State<_PeriodDialog> {
     super.dispose();
   }
 
+  void _cancel() {
+    if (_isClosing) {
+      return;
+    }
+    setState(() {
+      _isClosing = true;
+    });
+    Navigator.of(context).pop();
+  }
+
   void _submit() {
+    if (_isClosing) {
+      return;
+    }
+    setState(() {
+      _isClosing = true;
+    });
     final result = _PeriodDialogResult(
       name: _nameController.text,
       startDate: _startDateController.text,
@@ -927,6 +1287,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
             TextField(
               key: const Key('period_dialog_name'),
               controller: _nameController,
+              enabled: !_isClosing,
               decoration: const InputDecoration(
                 labelText: 'Nama Periode',
                 border: OutlineInputBorder(),
@@ -936,6 +1297,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
             TextField(
               key: const Key('period_dialog_start_date'),
               controller: _startDateController,
+              enabled: !_isClosing,
               decoration: const InputDecoration(
                 labelText: 'Tanggal Mulai (YYYY-MM-DD)',
                 border: OutlineInputBorder(),
@@ -945,6 +1307,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
             TextField(
               key: const Key('period_dialog_end_date'),
               controller: _endDateController,
+              enabled: !_isClosing,
               decoration: const InputDecoration(
                 labelText: 'Tanggal Selesai (YYYY-MM-DD)',
                 border: OutlineInputBorder(),
@@ -954,6 +1317,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
             TextField(
               key: const Key('period_dialog_opening_balance'),
               controller: _openingBalanceController,
+              enabled: !_isClosing,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: 'Saldo Awal (Rupiah)',
@@ -982,11 +1346,13 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                       ),
                     )
                     .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _status = value);
-                  }
-                },
+                onChanged: _isClosing
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() => _status = value);
+                        }
+                      },
               ),
             ],
           ],
@@ -996,13 +1362,13 @@ class _PeriodDialogState extends State<_PeriodDialog> {
         TextButton(
           key: const Key('period_dialog_cancel'),
           style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _isClosing ? null : _cancel,
           child: const Text('Batal'),
         ),
         FilledButton(
           key: const Key('period_dialog_save'),
           style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-          onPressed: _submit,
+          onPressed: _isClosing ? null : _submit,
           child: const Text('Simpan'),
         ),
       ],
@@ -1049,6 +1415,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   late final TextEditingController _nameController;
   late CategoryTransactionType _transactionType;
   late bool _isActive;
+  String? _nameError;
+  bool _isClosing = false;
 
   @override
   void initState() {
@@ -1064,9 +1432,39 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     super.dispose();
   }
 
+  void _cancel() {
+    if (_isClosing) {
+      return;
+    }
+    setState(() {
+      _isClosing = true;
+    });
+    Navigator.of(context).pop();
+  }
+
   void _submit() {
+    if (_isClosing) {
+      return;
+    }
+    final trimmedName = _nameController.text.trim();
+    if (trimmedName.isEmpty) {
+      setState(() {
+        _nameError = 'Nama kategori wajib diisi.';
+      });
+      return;
+    }
+    if (trimmedName.length > kMaxCategoryNameLength) {
+      setState(() {
+        _nameError = 'Nama kategori maksimal $kMaxCategoryNameLength karakter.';
+      });
+      return;
+    }
+    setState(() {
+      _nameError = null;
+      _isClosing = true;
+    });
     final result = _CategoryDialogResult(
-      name: _nameController.text,
+      name: trimmedName,
       transactionType: _transactionType,
       isActive: widget.isEditing ? _isActive : null,
     );
@@ -1084,10 +1482,18 @@ class _CategoryDialogState extends State<_CategoryDialog> {
             TextField(
               key: const Key('category_dialog_name'),
               controller: _nameController,
-              decoration: const InputDecoration(
+              enabled: !_isClosing,
+              onChanged: (_) {
+                if (_nameError != null) {
+                  setState(() => _nameError = null);
+                }
+              },
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
                 labelText: 'Nama Kategori',
-                helperText: 'Maksimal 100 karakter.',
-                border: OutlineInputBorder(),
+                helperText: 'Maksimal $kMaxCategoryNameLength karakter.',
+                errorText: _nameError,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -1110,11 +1516,13 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                     ),
                   )
                   .toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _transactionType = value);
-                }
-              },
+              onChanged: _isClosing
+                  ? null
+                  : (value) {
+                      if (value != null) {
+                        setState(() => _transactionType = value);
+                      }
+                    },
             ),
             if (widget.isEditing) ...<Widget>[
               const SizedBox(height: 8),
@@ -1123,7 +1531,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Kategori Aktif'),
                 value: _isActive,
-                onChanged: (value) => setState(() => _isActive = value),
+                onChanged: _isClosing
+                    ? null
+                    : (value) => setState(() => _isActive = value),
               ),
             ],
           ],
@@ -1133,13 +1543,13 @@ class _CategoryDialogState extends State<_CategoryDialog> {
         TextButton(
           key: const Key('category_dialog_cancel'),
           style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _isClosing ? null : _cancel,
           child: const Text('Batal'),
         ),
         FilledButton(
           key: const Key('category_dialog_save'),
           style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-          onPressed: _submit,
+          onPressed: _isClosing ? null : _submit,
           child: const Text('Simpan'),
         ),
       ],

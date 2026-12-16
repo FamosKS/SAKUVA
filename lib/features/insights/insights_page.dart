@@ -119,6 +119,7 @@ class _InsightsPageState extends State<InsightsPage> {
 
         return SingleChildScrollView(
           child: SakuvaPageFrame(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -130,326 +131,355 @@ class _InsightsPageState extends State<InsightsPage> {
                         children: <Widget>[
                           Text(
                             'Ritme Saku',
-                            style: theme.textTheme.headlineSmall,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             'Kenali pola pengeluaran, siapkan langkah berbasis aturan yang dapat dijelaskan.',
-                            style: theme.textTheme.bodySmall,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: SakuvaTheme.mutedForeground,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  IconButton(
-                    key: const Key('insights_refresh_button'),
-                    tooltip: 'Muat ulang wawasan',
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
+                    IconButton(
+                      key: const Key('insights_refresh_button'),
+                      tooltip: 'Muat ulang wawasan',
+                      color: SakuvaTheme.deepForest,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      onPressed:
+                          (_activeController.isLoadingPeriods ||
+                              _activeController.isLoadingInsights)
+                          ? null
+                          : _activeController.selectedPeriodId != null
+                          ? _activeController.refreshInsights
+                          : () => _activeController.loadInitial(
+                              initialPeriodId: widget.initialPeriodId,
+                            ),
+                      icon: const Icon(Icons.refresh_rounded, size: 22),
                     ),
-                    onPressed:
-                        (_activeController.isLoadingPeriods ||
-                            _activeController.isLoadingInsights)
-                        ? null
-                        : _activeController.selectedPeriodId != null
-                        ? _activeController.refreshInsights
-                        : () => _activeController.loadInitial(
-                            initialPeriodId: widget.initialPeriodId,
-                          ),
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (periods.isNotEmpty) ...<Widget>[
-                DropdownButtonFormField<String>(
-                  key: const Key('insights_period_selector'),
-                  initialValue:
-                      periods.any(
-                        (p) => p.id == _activeController.selectedPeriodId,
-                      )
-                      ? _activeController.selectedPeriodId
-                      : periods.first.id,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Periode Keuangan',
-                    border: OutlineInputBorder(),
-                  ),
-                  selectedItemBuilder: (context) => periods
-                      .map(
-                        (period) => Text(
-                          _periodSelectorLabel(period),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      )
-                      .toList(),
-                  items: periods
-                      .map(
-                        (period) => DropdownMenuItem<String>(
-                          value: period.id,
-                          child: Text(_periodSelectorLabel(period)),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _activeController.isLoadingPeriods
-                      ? null
-                      : (value) {
-                          if (value != null) {
-                            _activeController.selectPeriod(value);
-                          }
-                        },
+                  ],
                 ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('insights_analyze_button'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                  ),
-                  onPressed:
-                      (_activeController.isAnalyzing ||
-                          _activeController.selectedPeriodId == null)
-                      ? null
-                      : _activeController.analyzeSelectedPeriod,
-                  icon: _activeController.isAnalyzing
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colorScheme.onPrimary,
+                const SizedBox(height: 14),
+                if (periods.isNotEmpty) ...<Widget>[
+                  DropdownButtonFormField<String>(
+                    key: const Key('insights_period_selector'),
+                    initialValue:
+                        periods.any(
+                          (p) => p.id == _activeController.selectedPeriodId,
+                        )
+                        ? _activeController.selectedPeriodId
+                        : periods.first.id,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Periode Keuangan',
+                      filled: true,
+                      fillColor: SakuvaTheme.surface,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          SakuvaTheme.radiusControl,
+                        ),
+                        borderSide: const BorderSide(color: SakuvaTheme.border),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          SakuvaTheme.radiusControl,
+                        ),
+                      ),
+                    ),
+                    selectedItemBuilder: (context) => periods
+                        .map(
+                          (period) => Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _periodSelectorLabel(period),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SakuvaTheme.tabularNumStyle(
+                                theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           ),
                         )
-                      : const Icon(Icons.insights_outlined),
-                  label: Text(
-                    _activeController.isAnalyzing
-                        ? 'Menganalisis Ritme Saku...'
-                        : 'Analisis Ritme Saku',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colorScheme.secondary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: colorScheme.primary.withValues(alpha: 0.22),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(
-                          'Belajar dari Pola Ritme Saku',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.w700,
+                        .toList(),
+                    items: periods
+                        .map(
+                          (period) => DropdownMenuItem<String>(
+                            value: period.id,
+                            child: Text(_periodSelectorLabel(period)),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Buka panduan singkat yang disesuaikan dengan pola pengeluaran aktif pada periode ini.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          key: const Key('insights_guidance_cta'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 44),
-                          ),
-                          onPressed: _goToGuidance,
-                          icon: const Icon(Icons.menu_book_outlined),
-                          label: const Text('Buka Panduan Saku Kontekstual'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colorScheme.outlineVariant),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: OutlinedButton.icon(
-                      key: const Key('insights_health_check_cta'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 44),
-                      ),
-                      onPressed: () => widget._openHealthCheck(
-                        context,
-                        _activeController.selectedPeriodId,
-                      ),
-                      icon: const Icon(Icons.health_and_safety_outlined),
-                      label: const Text('Buka Cek Kesehatan Keuangan'),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (_activeController.feedbackMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('insights_feedback_banner'),
-                  backgroundColor: colorScheme.secondary.withValues(alpha: 0.2),
-                  foregroundColor: colorScheme.onSurface,
-                  icon: Icons.check_circle_outline,
-                  message: _activeController.feedbackMessage!,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.mutationErrorMessage != null) ...<Widget>[
-                _BannerCard(
-                  key: const Key('insights_mutation_error_banner'),
-                  backgroundColor:
-                      _activeController.isPostMutationRefreshWarning
-                      ? colorScheme.tertiary.withValues(alpha: 0.25)
-                      : colorScheme.errorContainer,
-                  foregroundColor:
-                      _activeController.isPostMutationRefreshWarning
-                      ? colorScheme.onSurface
-                      : colorScheme.onErrorContainer,
-                  icon: _activeController.isPostMutationRefreshWarning
-                      ? Icons.warning_amber_rounded
-                      : Icons.error_outline,
-                  message: _activeController.mutationErrorMessage!,
-                  actionLabel: 'Muat Ulang',
-                  onAction: _activeController.refreshInsights,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_activeController.periodsErrorMessage != null)
-                _BannerCard(
-                  key: const Key('insights_periods_error_banner'),
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                  icon: Icons.error_outline,
-                  message: _activeController.periodsErrorMessage!,
-                  actionLabel: 'Coba Lagi',
-                  onAction: () => _activeController.loadInitial(
-                    initialPeriodId: widget.initialPeriodId,
-                  ),
-                )
-              else if (_activeController.isLoadingPeriods ||
-                  (_activeController.isLoadingInsights &&
-                      _activeController.insights.isEmpty))
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else if (_activeController.hasNoPeriod)
-                _buildNoPeriodState(context)
-              else if (_activeController.insightsErrorMessage != null)
-                _BannerCard(
-                  key: const Key('insights_error_banner'),
-                  backgroundColor: colorScheme.errorContainer,
-                  foregroundColor: colorScheme.onErrorContainer,
-                  icon: Icons.error_outline,
-                  message: _activeController.insightsErrorMessage!,
-                  actionLabel: 'Coba Lagi',
-                  onAction: _activeController.refreshInsights,
-                )
-              else ...<Widget>[
-                if (_activeController.paginationState ==
-                        InsightsPaginationState.partialError &&
-                    _activeController.partialErrorMessage != null) ...<Widget>[
-                  _BannerCard(
-                    key: const Key('insights_partial_error_banner'),
-                    backgroundColor: colorScheme.tertiary.withValues(
-                      alpha: 0.25,
-                    ),
-                    foregroundColor: colorScheme.onSurface,
-                    icon: Icons.warning_amber_rounded,
-                    message: _activeController.partialErrorMessage!,
-                    actionLabel: 'Muat Ulang Riwayat',
-                    onAction: _activeController.retryPagination,
+                        )
+                        .toList(),
+                    onChanged: _activeController.isLoadingPeriods
+                        ? null
+                        : (value) {
+                            if (value != null) {
+                              _activeController.selectPeriod(value);
+                            }
+                          },
                   ),
                   const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const Key('insights_analyze_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                    ),
+                    onPressed:
+                        (_activeController.isAnalyzing ||
+                            _activeController.selectedPeriodId == null)
+                        ? null
+                        : _activeController.analyzeSelectedPeriod,
+                    icon: _activeController.isAnalyzing
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: colorScheme.onPrimary,
+                            ),
+                          )
+                        : const Icon(Icons.insights_outlined, size: 19),
+                    label: Text(
+                      _activeController.isAnalyzing
+                          ? 'Menganalisis Ritme Saku...'
+                          : 'Analisis Ritme Saku',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                 ],
-                if (_activeController.paginationState ==
-                    InsightsPaginationState.truncatedAtLimit) ...<Widget>[
+                if (_activeController.feedbackMessage != null) ...<Widget>[
                   _BannerCard(
-                    key: const Key('insights_truncated_banner'),
-                    backgroundColor: colorScheme.tertiary.withValues(
+                    key: const Key('insights_feedback_banner'),
+                    backgroundColor: colorScheme.secondary.withValues(
                       alpha: 0.2,
                     ),
                     foregroundColor: colorScheme.onSurface,
-                    icon: Icons.info_outline,
-                    message:
-                        'Menampilkan hingga ${_activeController.insights.length} '
-                        'wawasan terbaru ($kMaxInsightPages halaman). '
-                        'Riwayat yang lebih lama mungkin tersedia di server.',
+                    icon: Icons.check_circle_outline,
+                    message: _activeController.feedbackMessage!,
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (_activeController.insights.isEmpty)
-                  _buildEmptyInsightsState(context)
-                else ...<Widget>[
-                  Text(
-                    'Wawasan Aktif (${partitioned.active.length})',
-                    style: theme.textTheme.titleMedium,
+                if (_activeController.mutationErrorMessage != null) ...<Widget>[
+                  _BannerCard(
+                    key: const Key('insights_mutation_error_banner'),
+                    backgroundColor:
+                        _activeController.isPostMutationRefreshWarning
+                        ? colorScheme.tertiary.withValues(alpha: 0.25)
+                        : colorScheme.errorContainer,
+                    foregroundColor:
+                        _activeController.isPostMutationRefreshWarning
+                        ? colorScheme.onSurface
+                        : colorScheme.onErrorContainer,
+                    icon: _activeController.isPostMutationRefreshWarning
+                        ? Icons.warning_amber_rounded
+                        : Icons.error_outline,
+                    message: _activeController.mutationErrorMessage!,
+                    actionLabel: 'Muat Ulang',
+                    onAction: _activeController.refreshInsights,
                   ),
-                  const SizedBox(height: 8),
-                  if (partitioned.active.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        'Tidak ada wawasan aktif saat ini. Catatan keuanganmu tetap terkendali.',
-                      ),
-                    )
-                  else
-                    ...partitioned.active.map(
-                      (insight) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _InsightCard(
-                          insight: insight,
-                          fallbackPeriod: _activeController.selectedPeriod,
-                          isUpdating: _activeController.isUpdatingInsight(
-                            insight.id,
-                          ),
-                          onResolve: () =>
-                              _activeController.updateInsightStatus(
-                                insight.id,
-                                BehaviorInsightStatusUpdate.resolved,
-                              ),
-                          onDismiss: () =>
-                              _activeController.updateInsightStatus(
-                                insight.id,
-                                BehaviorInsightStatusUpdate.dismissed,
-                              ),
-                        ),
-                      ),
+                  const SizedBox(height: 12),
+                ],
+                if (_activeController.periodsErrorMessage != null)
+                  _BannerCard(
+                    key: const Key('insights_periods_error_banner'),
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                    icon: Icons.error_outline,
+                    message: _activeController.periodsErrorMessage!,
+                    actionLabel: 'Coba Lagi',
+                    onAction: () => _activeController.loadInitial(
+                      initialPeriodId: widget.initialPeriodId,
                     ),
-                  if (partitioned.history.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 8),
+                  )
+                else if (_activeController.isLoadingPeriods ||
+                    (_activeController.isLoadingInsights &&
+                        _activeController.insights.isEmpty))
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                else if (_activeController.hasNoPeriod)
+                  _buildNoPeriodState(context)
+                else if (_activeController.insightsErrorMessage != null)
+                  _BannerCard(
+                    key: const Key('insights_error_banner'),
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                    icon: Icons.error_outline,
+                    message: _activeController.insightsErrorMessage!,
+                    actionLabel: 'Coba Lagi',
+                    onAction: _activeController.refreshInsights,
+                  )
+                else ...<Widget>[
+                  if (_activeController.paginationState ==
+                          InsightsPaginationState.partialError &&
+                      _activeController.partialErrorMessage !=
+                          null) ...<Widget>[
+                    _BannerCard(
+                      key: const Key('insights_partial_error_banner'),
+                      backgroundColor: colorScheme.tertiary.withValues(
+                        alpha: 0.25,
+                      ),
+                      foregroundColor: colorScheme.onSurface,
+                      icon: Icons.warning_amber_rounded,
+                      message: _activeController.partialErrorMessage!,
+                      actionLabel: 'Muat Ulang Riwayat',
+                      onAction: _activeController.retryPagination,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_activeController.paginationState ==
+                      InsightsPaginationState.truncatedAtLimit) ...<Widget>[
+                    _BannerCard(
+                      key: const Key('insights_truncated_banner'),
+                      backgroundColor: colorScheme.tertiary.withValues(
+                        alpha: 0.2,
+                      ),
+                      foregroundColor: colorScheme.onSurface,
+                      icon: Icons.info_outline,
+                      message:
+                          'Menampilkan hingga ${_activeController.insights.length} '
+                          'wawasan terbaru ($kMaxInsightPages halaman). '
+                          'Riwayat yang lebih lama mungkin tersedia di server.',
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_activeController.insights.isEmpty)
+                    _buildEmptyInsightsState(context)
+                  else ...<Widget>[
                     Text(
-                      'Riwayat Wawasan (${partitioned.history.length})',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    ...partitioned.history.map(
-                      (insight) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _InsightCard(
-                          insight: insight,
-                          fallbackPeriod: _activeController.selectedPeriod,
-                          isUpdating: false,
-                        ),
+                      'Wawasan Aktif (${partitioned.active.length})',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    if (partitioned.active.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          'Tidak ada wawasan aktif saat ini. Catatan keuanganmu tetap terkendali.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: SakuvaTheme.mutedForeground,
+                          ),
+                        ),
+                      )
+                    else
+                      ...partitioned.active.map(
+                        (insight) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _InsightCard(
+                            insight: insight,
+                            fallbackPeriod: _activeController.selectedPeriod,
+                            isUpdating: _activeController.isUpdatingInsight(
+                              insight.id,
+                            ),
+                            onResolve: () =>
+                                _activeController.updateInsightStatus(
+                                  insight.id,
+                                  BehaviorInsightStatusUpdate.resolved,
+                                ),
+                            onDismiss: () =>
+                                _activeController.updateInsightStatus(
+                                  insight.id,
+                                  BehaviorInsightStatusUpdate.dismissed,
+                                ),
+                          ),
+                        ),
+                      ),
+                    if (partitioned.history.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Riwayat Wawasan (${partitioned.history.length})',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ...partitioned.history.map(
+                        (insight) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _InsightCard(
+                            insight: insight,
+                            fallbackPeriod: _activeController.selectedPeriod,
+                            isUpdating: false,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ],
+                if (periods.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 22),
+                  const Divider(height: 1, color: SakuvaTheme.border),
+                  const SizedBox(height: 18),
+                  Text(
+                    'LANGKAH LANJUTAN',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: SakuvaTheme.mutedForeground,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Belajar dari Pola Ritme Saku',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Buka panduan singkat yang disesuaikan dengan pola pengeluaran aktif pada periode ini.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: SakuvaTheme.mutedForeground,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('insights_guidance_cta'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 46),
+                    ),
+                    onPressed: _goToGuidance,
+                    icon: const Icon(Icons.menu_book_outlined, size: 18),
+                    label: const Text('Buka Panduan Saku Kontekstual'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('insights_health_check_cta'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 46),
+                    ),
+                    onPressed: () => widget._openHealthCheck(
+                      context,
+                      _activeController.selectedPeriodId,
+                    ),
+                    icon: const Icon(
+                      Icons.health_and_safety_outlined,
+                      size: 18,
+                    ),
+                    label: const Text('Buka Cek Kesehatan Keuangan'),
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
           ),
         );
       },
@@ -458,49 +488,70 @@ class _InsightsPageState extends State<InsightsPage> {
 
   Widget _buildNoPeriodState(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Card(
+    return Container(
       key: const Key('insights_no_period_state'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Belum Ada Periode Keuangan',
-              style: theme.textTheme.titleMedium,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: SakuvaTheme.surface,
+        borderRadius: BorderRadius.circular(SakuvaTheme.radiusControl),
+        border: Border.all(color: SakuvaTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Belum Ada Periode Keuangan',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Buat periode keuangan terlebih dahulu agar Ritme Saku dapat '
-              'membaca pola pengeluaran dan anggaranmu.',
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Buat periode keuangan terlebih dahulu agar Ritme Saku dapat '
+            'membaca pola pengeluaran dan anggaranmu.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: SakuvaTheme.mutedForeground,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildEmptyInsightsState(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Card(
+    return Container(
       key: const Key('insights_empty_state'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Belum Ada Wawasan pada Periode Ini',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Tekan "Analisis Ritme Saku" untuk memeriksa anggaran, laju '
-              'pengeluaran, dan pola kategori. Jika anggaran belum diatur atau '
-              'riwayat harian belum cukup, wawasan tidak akan dipaksakan.',
-            ),
-          ],
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: const BoxDecoration(
+        color: SakuvaTheme.surface,
+        border: Border(
+          left: BorderSide(color: SakuvaTheme.freshMint, width: 3),
+          top: BorderSide(color: SakuvaTheme.border),
+          right: BorderSide(color: SakuvaTheme.border),
+          bottom: BorderSide(color: SakuvaTheme.border),
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Belum Ada Wawasan pada Periode Ini',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tekan "Analisis Ritme Saku" untuk memeriksa anggaran, laju '
+            'pengeluaran, dan pola kategori. Jika anggaran belum diatur atau '
+            'riwayat harian belum cukup, wawasan tidak akan dipaksakan.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: SakuvaTheme.mutedForeground,
+              height: 1.45,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -686,8 +737,10 @@ class _InsightCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         row.value,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        style: SakuvaTheme.tabularNumStyle(
+                          theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],

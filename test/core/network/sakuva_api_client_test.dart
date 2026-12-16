@@ -622,352 +622,405 @@ void main() {
   });
 
   group('HTTP 401 guarded refresh-and-retry', () {
-    test(
-      'GET 401 refreshes token once and retries with query params and refreshed Bearer token',
-      () async {
-        var currentToken = 'stale-token';
-        var refreshCalls = 0;
-        var localCleanups = 0;
-        final requests = <http.Request>[];
+    test('GET 401 refreshes token once and retries with query params and refreshed Bearer token', () async {
+      var currentToken = 'stale-token';
+      var refreshCalls = 0;
+      var localCleanups = 0;
+      final requests = <http.Request>[];
 
-        final mockClient = MockClient((request) async {
-          requests.add(request);
-          if (request.headers['Authorization'] == 'Bearer stale-token') {
-            return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }
+      final mockClient = MockClient((request) async {
+        requests.add(request);
+        if (request.headers['Authorization'] == 'Bearer stale-token') {
           return _jsonResponse(<String, Object?>{
-            'success': true,
-            'message': 'ok',
-            'data': <String, Object?>{'recovered': true},
-          });
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }
+        return _jsonResponse(<String, Object?>{
+          'success': true,
+          'message': 'ok',
+          'data': <String, Object?>{'recovered': true},
         });
+      });
 
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => currentToken,
-          tokenRefresher: () async {
-            refreshCalls += 1;
-            currentToken = 'fresh-token';
-            return const SessionRefreshResult(
-              outcome: SessionRefreshOutcome.refreshed,
-              accessToken: 'fresh-token',
-            );
-          },
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
-          httpClient: mockClient,
-        );
-
-        final response = await client.getJson(
-          '/api/v1/dashboard/summary',
-          queryParameters: const <String, String>{'period_id': _periodId},
-        );
-
-        expect(response['data'], <String, Object?>{'recovered': true});
-        expect(refreshCalls, 1);
-        expect(localCleanups, 0);
-        expect(requests.length, 2);
-        expect(requests[0].headers['Authorization'], 'Bearer stale-token');
-        expect(requests[1].headers['Authorization'], 'Bearer fresh-token');
-        expect(
-          requests[1].url.toString(),
-          'https://api.sakuva.test/api/v1/dashboard/summary?period_id=$_periodId',
-        );
-      },
-    );
-
-    test(
-      'GET 401 with retryable network error during refresh throws NetworkApiException without local logout',
-      () async {
-        var httpCalls = 0;
-        var localCleanups = 0;
-
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => 'stale-token',
-          tokenRefresher: () async => const SessionRefreshResult(
-            outcome: SessionRefreshOutcome.retryableNetworkError,
-          ),
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
-          httpClient: MockClient((_) async {
-            httpCalls += 1;
-            return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }),
-        );
-
-        await expectLater(
-          () => client.getJson('/api/v1/profile'),
-          throwsA(isA<NetworkApiException>()),
-        );
-        expect(httpCalls, 1);
-        expect(localCleanups, 0);
-      },
-    );
-
-    test(
-      'GET 401 with revoked refresh token triggers local cleanup once and throws 401 without retry',
-      () async {
-        var httpCalls = 0;
-        var localCleanups = 0;
-
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => 'revoked-token',
-          tokenRefresher: () async => const SessionRefreshResult(
-            outcome: SessionRefreshOutcome.invalidSession,
-          ),
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
-          httpClient: MockClient((_) async {
-            httpCalls += 1;
-            return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }),
-        );
-
-        await expectLater(
-          () => client.getJson('/api/v1/profile'),
-          throwsA(
-            isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 401),
-          ),
-        );
-        expect(httpCalls, 1);
-        expect(localCleanups, 1);
-      },
-    );
-
-    test(
-      'persistent 401 after single retry stops without infinite loop or wiping valid local session',
-      () async {
-        var httpCalls = 0;
-        var refreshCalls = 0;
-        var localCleanups = 0;
-
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => 'token-v1',
-          tokenRefresher: () async {
-            refreshCalls += 1;
-            return const SessionRefreshResult(
-              outcome: SessionRefreshOutcome.refreshed,
-              accessToken: 'token-v2',
-            );
-          },
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
-          httpClient: MockClient((_) async {
-            httpCalls += 1;
-            return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }),
-        );
-
-        await expectLater(
-          () => client.getJson('/api/v1/profile'),
-          throwsA(
-            isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 401),
-          ),
-        );
-        expect(refreshCalls, 1);
-        expect(httpCalls, 2);
-        expect(localCleanups, 0);
-      },
-    );
-
-    test(
-      'concurrent 401 GET requests share one single-flight refresh and all succeed on retry',
-      () async {
-        var currentToken = 'stale-token';
-        var refreshCalls = 0;
-        final refreshCompleter = Completer<SessionRefreshResult>();
-
-        final mockClient = MockClient((request) async {
-          if (request.headers['Authorization'] == 'Bearer stale-token') {
-            return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }
-          return _jsonResponse(<String, Object?>{
-            'success': true,
-            'message': 'ok',
-            'data': <String, Object?>{'path': request.url.path},
-          });
-        });
-
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => currentToken,
-          tokenRefresher: () {
-            refreshCalls += 1;
-            return refreshCompleter.future;
-          },
-          httpClient: mockClient,
-        );
-
-        final futures = <Future<Map<String, dynamic>>>[
-          client.getJson('/api/v1/profile'),
-          client.getJson('/api/v1/periods'),
-          client.getJson('/api/v1/categories'),
-        ];
-
-        await Future<void>.delayed(Duration.zero);
-        expect(refreshCalls, 1);
-
-        currentToken = 'fresh-token';
-        refreshCompleter.complete(
-          const SessionRefreshResult(
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => currentToken,
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          currentToken = 'fresh-token';
+          return const SessionRefreshResult(
             outcome: SessionRefreshOutcome.refreshed,
             accessToken: 'fresh-token',
-          ),
-        );
+          );
+        },
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: mockClient,
+      );
 
-        final results = await Future.wait(futures);
-        expect(results.length, 3);
-        expect(refreshCalls, 1);
-      },
-    );
+      final response = await client.getJson(
+        '/api/v1/dashboard/summary',
+        queryParameters: const <String, String>{'period_id': _periodId},
+      );
 
-    test(
-      'non-idempotent write (POST/PATCH/PUT/DELETE) 401 refreshes token but NEVER replays the write',
-      () async {
-        var currentToken = 'stale-token';
-        var postCalls = 0;
-        var patchCalls = 0;
-        var putCalls = 0;
-        var deleteCalls = 0;
-        var localCleanups = 0;
+      expect(response['data'], <String, Object?>{'recovered': true});
+      expect(refreshCalls, 1);
+      expect(localCleanups, 0);
+      expect(requests.length, 2);
+      expect(requests[0].headers['Authorization'], 'Bearer stale-token');
+      expect(requests[1].headers['Authorization'], 'Bearer fresh-token');
+      expect(
+        requests[1].url.toString(),
+        'https://api.sakuva.test/api/v1/dashboard/summary?period_id=$_periodId',
+      );
+    });
 
-        final client = SakuvaApiClient(
-          config: _config,
-          tokenProvider: () => currentToken,
-          tokenRefresher: () async {
-            currentToken = 'fresh-token';
-            return const SessionRefreshResult(
-              outcome: SessionRefreshOutcome.refreshed,
-              accessToken: 'fresh-token',
-            );
-          },
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
-          httpClient: MockClient((request) async {
-            switch (request.method) {
-              case 'POST':
-                postCalls += 1;
-              case 'PATCH':
-                patchCalls += 1;
-              case 'PUT':
-                putCalls += 1;
-              case 'DELETE':
-                deleteCalls += 1;
-            }
+    test('GET 401 with retryable network error during refresh throws NetworkApiException without local logout', () async {
+      var httpCalls = 0;
+      var localCleanups = 0;
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => 'stale-token',
+        tokenRefresher: () async => const SessionRefreshResult(
+          outcome: SessionRefreshOutcome.retryableNetworkError,
+        ),
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: MockClient((_) async {
+          httpCalls += 1;
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }),
+      );
+
+      await expectLater(
+        () => client.getJson('/api/v1/profile'),
+        throwsA(isA<NetworkApiException>()),
+      );
+      expect(httpCalls, 1);
+      expect(localCleanups, 0);
+    });
+
+    test('GET 401 with revoked refresh token triggers local cleanup once and throws 401 without retry', () async {
+      var httpCalls = 0;
+      var localCleanups = 0;
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => 'revoked-token',
+        tokenRefresher: () async => const SessionRefreshResult(
+          outcome: SessionRefreshOutcome.invalidSession,
+        ),
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: MockClient((_) async {
+          httpCalls += 1;
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }),
+      );
+
+      await expectLater(
+        () => client.getJson('/api/v1/profile'),
+        throwsA(
+          isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 401),
+        ),
+      );
+      expect(httpCalls, 1);
+      expect(localCleanups, 1);
+    });
+
+    test('persistent 401 after single retry stops without infinite loop or wiping valid local session', () async {
+      var httpCalls = 0;
+      var refreshCalls = 0;
+      var localCleanups = 0;
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => 'token-v1',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return const SessionRefreshResult(
+            outcome: SessionRefreshOutcome.refreshed,
+            accessToken: 'token-v2',
+          );
+        },
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: MockClient((_) async {
+          httpCalls += 1;
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }),
+      );
+
+      await expectLater(
+        () => client.getJson('/api/v1/profile'),
+        throwsA(
+          isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 401),
+        ),
+      );
+      expect(refreshCalls, 1);
+      expect(httpCalls, 2);
+      expect(localCleanups, 0);
+    });
+
+    test('concurrent 401 GET requests share one single-flight refresh and all succeed on retry', () async {
+      var currentToken = 'stale-token';
+      var refreshCalls = 0;
+      final refreshCompleter = Completer<SessionRefreshResult>();
+
+      final mockClient = MockClient((request) async {
+        if (request.headers['Authorization'] == 'Bearer stale-token') {
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }
+        return _jsonResponse(<String, Object?>{
+          'success': true,
+          'message': 'ok',
+          'data': <String, Object?>{'path': request.url.path},
+        });
+      });
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => currentToken,
+        tokenRefresher: () {
+          refreshCalls += 1;
+          return refreshCompleter.future;
+        },
+        httpClient: mockClient,
+      );
+
+      final futures = <Future<Map<String, dynamic>>>[
+        client.getJson('/api/v1/profile'),
+        client.getJson('/api/v1/periods'),
+        client.getJson('/api/v1/categories'),
+      ];
+
+      await Future<void>.delayed(Duration.zero);
+      expect(refreshCalls, 1);
+
+      currentToken = 'fresh-token';
+      refreshCompleter.complete(
+        const SessionRefreshResult(
+          outcome: SessionRefreshOutcome.refreshed,
+          accessToken: 'fresh-token',
+        ),
+      );
+
+      final results = await Future.wait(futures);
+      expect(results.length, 3);
+      expect(refreshCalls, 1);
+    });
+
+    test('non-idempotent write (POST/PATCH/PUT/DELETE) 401 refreshes token but NEVER replays the write', () async {
+      var currentToken = 'stale-token';
+      var postCalls = 0;
+      var patchCalls = 0;
+      var putCalls = 0;
+      var deleteCalls = 0;
+      var localCleanups = 0;
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => currentToken,
+        tokenRefresher: () async {
+          currentToken = 'fresh-token';
+          return const SessionRefreshResult(
+            outcome: SessionRefreshOutcome.refreshed,
+            accessToken: 'fresh-token',
+          );
+        },
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: MockClient((request) async {
+          switch (request.method) {
+            case 'POST':
+              postCalls += 1;
+            case 'PATCH':
+              patchCalls += 1;
+            case 'PUT':
+              putCalls += 1;
+            case 'DELETE':
+              deleteCalls += 1;
+          }
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UNAUTHORIZED',
+            'message': 'Unauthorized',
+          }, statusCode: 401);
+        }),
+      );
+
+      await expectLater(
+        () => client.postJson(
+          '/api/v1/expenses',
+          body: const <String, Object?>{},
+        ),
+        throwsA(isA<SakuvaApiException>()),
+      );
+      currentToken = 'stale-token';
+      await expectLater(
+        () => client.patchJson(
+          '/api/v1/expenses/1',
+          body: const <String, Object?>{},
+        ),
+        throwsA(isA<SakuvaApiException>()),
+      );
+      currentToken = 'stale-token';
+      await expectLater(
+        () =>
+            client.putJson('/api/v1/profile', body: const <String, Object?>{}),
+        throwsA(isA<SakuvaApiException>()),
+      );
+      currentToken = 'stale-token';
+      await expectLater(
+        () => client.deleteNoContent('/api/v1/periods/1'),
+        throwsA(isA<SakuvaApiException>()),
+      );
+
+      expect(postCalls, 1);
+      expect(patchCalls, 1);
+      expect(putCalls, 1);
+      expect(deleteCalls, 1);
+      expect(localCleanups, 0);
+    });
+
+    test('403 and 500 responses never trigger token refresh or local session cleanup', () async {
+      var refreshCalls = 0;
+      var localCleanups = 0;
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => 'valid-token',
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          return const SessionRefreshResult(
+            outcome: SessionRefreshOutcome.refreshed,
+            accessToken: 'fresh-token',
+          );
+        },
+        onTerminalAuthFailure: () async {
+          localCleanups += 1;
+        },
+        httpClient: MockClient((request) async {
+          if (request.url.path == '/api/v1/forbidden') {
             return _jsonResponse(<String, Object?>{
               'success': false,
-              'error_code': 'UNAUTHORIZED',
-              'message': 'Unauthorized',
-            }, statusCode: 401);
-          }),
-        );
+              'error_code': 'FORBIDDEN',
+              'message': 'Forbidden',
+            }, statusCode: 403);
+          }
+          return _jsonResponse(<String, Object?>{
+            'success': false,
+            'error_code': 'UPSTREAM_UNAVAILABLE',
+            'message': 'Upstream unavailable',
+          }, statusCode: 500);
+        }),
+      );
 
-        await expectLater(
-          () => client.postJson('/api/v1/expenses', body: const <String, Object?>{}),
-          throwsA(isA<SakuvaApiException>()),
-        );
-        currentToken = 'stale-token';
-        await expectLater(
-          () => client.patchJson('/api/v1/expenses/1', body: const <String, Object?>{}),
-          throwsA(isA<SakuvaApiException>()),
-        );
-        currentToken = 'stale-token';
-        await expectLater(
-          () => client.putJson('/api/v1/profile', body: const <String, Object?>{}),
-          throwsA(isA<SakuvaApiException>()),
-        );
-        currentToken = 'stale-token';
-        await expectLater(
-          () => client.deleteNoContent('/api/v1/periods/1'),
-          throwsA(isA<SakuvaApiException>()),
-        );
+      await expectLater(
+        () => client.getJson('/api/v1/forbidden'),
+        throwsA(
+          isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 403),
+        ),
+      );
+      await expectLater(
+        () => client.getJson('/api/v1/server-error'),
+        throwsA(
+          isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 500),
+        ),
+      );
 
-        expect(postCalls, 1);
-        expect(patchCalls, 1);
-        expect(putCalls, 1);
-        expect(deleteCalls, 1);
-        expect(localCleanups, 0);
-      },
-    );
+      expect(refreshCalls, 0);
+      expect(localCleanups, 0);
+    });
+
+    test('locally expired token (null provider) triggers coordinated refresh before failing', () async {
+      var refreshCalls = 0;
+      var currentToken = '';
+      final seenAuthHeaders = <String?>[];
+
+      final client = SakuvaApiClient(
+        config: _config,
+        tokenProvider: () => currentToken.isEmpty ? null : currentToken,
+        tokenRefresher: () async {
+          refreshCalls += 1;
+          currentToken = 'fresh-refreshed-jwt';
+          return const SessionRefreshResult(
+            outcome: SessionRefreshOutcome.refreshed,
+            accessToken: 'fresh-refreshed-jwt',
+          );
+        },
+        httpClient: MockClient((request) async {
+          seenAuthHeaders.add(request.headers['Authorization']);
+          return _jsonResponse(<String, Object?>{
+            'success': true,
+            'message': 'ok',
+            'data': <String, Object?>{'id': 'user-1'},
+          });
+        }),
+      );
+
+      final res = await client.getJson('/api/v1/profile');
+      expect(res['success'], isTrue);
+      expect(refreshCalls, 1);
+      expect(seenAuthHeaders, <String>['Bearer fresh-refreshed-jwt']);
+    });
 
     test(
-      '403 and 500 responses never trigger token refresh or local session cleanup',
+      'locally expired token (null provider) triggers coordinated refresh before failing',
       () async {
         var refreshCalls = 0;
-        var localCleanups = 0;
+        var currentToken = '';
+        final seenAuthHeaders = <String?>[];
 
         final client = SakuvaApiClient(
           config: _config,
-          tokenProvider: () => 'valid-token',
+          tokenProvider: () => currentToken.isEmpty ? null : currentToken,
           tokenRefresher: () async {
             refreshCalls += 1;
+            currentToken = 'fresh-refreshed-jwt';
             return const SessionRefreshResult(
               outcome: SessionRefreshOutcome.refreshed,
-              accessToken: 'fresh-token',
+              accessToken: 'fresh-refreshed-jwt',
             );
           },
-          onTerminalAuthFailure: () async {
-            localCleanups += 1;
-          },
           httpClient: MockClient((request) async {
-            if (request.url.path == '/api/v1/forbidden') {
-              return _jsonResponse(<String, Object?>{
-                'success': false,
-                'error_code': 'FORBIDDEN',
-                'message': 'Forbidden',
-              }, statusCode: 403);
-            }
+            seenAuthHeaders.add(request.headers['Authorization']);
             return _jsonResponse(<String, Object?>{
-              'success': false,
-              'error_code': 'UPSTREAM_UNAVAILABLE',
-              'message': 'Upstream unavailable',
-            }, statusCode: 500);
+              'success': true,
+              'message': 'ok',
+              'data': <String, Object?>{'id': 'user-1'},
+            });
           }),
         );
 
-        await expectLater(
-          () => client.getJson('/api/v1/forbidden'),
-          throwsA(
-            isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 403),
-          ),
-        );
-        await expectLater(
-          () => client.getJson('/api/v1/server-error'),
-          throwsA(
-            isA<SakuvaApiException>().having((e) => e.statusCode, 'status', 500),
-          ),
-        );
-
-        expect(refreshCalls, 0);
-        expect(localCleanups, 0);
+        final res = await client.getJson('/api/v1/profile');
+        expect(res['success'], isTrue);
+        expect(refreshCalls, 1);
+        expect(seenAuthHeaders, <String>['Bearer fresh-refreshed-jwt']);
       },
     );
   });

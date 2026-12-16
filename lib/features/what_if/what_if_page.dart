@@ -32,6 +32,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
   late WhatIfController _activeController;
   final Map<String, TextEditingController> _textControllers =
       <String, TextEditingController>{};
+  int _categoryResetGeneration = 0;
 
   static const List<String> _fieldKeys = <String>[
     'manualStartingBalance',
@@ -188,6 +189,9 @@ class _WhatIfPageState extends State<WhatIfPage> {
           onPressed: () {
             ctrl.resetAssumptions();
             _syncTextControllersFromState();
+            setState(() {
+              _categoryResetGeneration += 1;
+            });
           },
           icon: const Icon(Icons.restart_alt, size: 18),
           label: const Text('Reset'),
@@ -804,54 +808,64 @@ class _WhatIfPageState extends State<WhatIfPage> {
               ),
             ),
             const SizedBox(height: 10),
-            for (final cat in ctrl.actual.categories) ...<Widget>[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      '${cat.categoryName} · Aktual ${RupiahFormatter.format(cat.actualAmount)}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      key: Key('what_if_cat_cut_${cat.categoryId}'),
-                      initialValue: ctrl.rawCategoryReduction(cat.categoryId),
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: 'Simulasi kurangi ${cat.categoryName}',
-                        prefixText: 'Rp ',
-                        errorText: ctrl.errorForField(
-                          'categoryReduction:${cat.categoryId}',
+            Column(
+              key: ValueKey<int>(_categoryResetGeneration),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final cat in ctrl.actual.categories) ...<Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          '${cat.categoryName} · Aktual ${RupiahFormatter.format(cat.actualAmount)}',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                        border: const OutlineInputBorder(),
-                      ),
-                      onChanged: (value) =>
-                          ctrl.updateCategoryReduction(cat.categoryId, value),
-                    ),
-                    if (breakdown != null) ...<Widget>[
-                      const SizedBox(height: 4),
-                      Builder(
-                        builder: (_) {
-                          final item = breakdown.items.firstWhere(
-                            (e) => e.categoryId == cat.categoryId,
-                          );
-                          return Text(
-                            'Setelah simulasi: ${RupiahFormatter.format(item.simulatedAmount)} (${item.simulatedSharePct}% dari ${item.actualSharePct}%)',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: cs.primary,
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          key: Key('what_if_cat_cut_${cat.categoryId}'),
+                          initialValue: ctrl.rawCategoryReduction(
+                            cat.categoryId,
+                          ),
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Simulasi kurangi ${cat.categoryName}',
+                            prefixText: 'Rp ',
+                            errorText: ctrl.errorForField(
+                              'categoryReduction:${cat.categoryId}',
                             ),
-                          );
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+                            border: const OutlineInputBorder(),
+                          ),
+                          onChanged: (value) => ctrl.updateCategoryReduction(
+                            cat.categoryId,
+                            value,
+                          ),
+                        ),
+                        if (breakdown != null) ...<Widget>[
+                          const SizedBox(height: 4),
+                          Builder(
+                            builder: (_) {
+                              final item = breakdown.items.firstWhere(
+                                (e) => e.categoryId == cat.categoryId,
+                              );
+                              return Text(
+                                'Setelah simulasi: ${RupiahFormatter.format(item.simulatedAmount)} (${item.simulatedSharePct}% dari ${item.actualSharePct}%)',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.primary,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
             if (breakdown != null) ...<Widget>[
               const Divider(height: 16),
               Text(

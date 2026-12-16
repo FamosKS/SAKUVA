@@ -26,7 +26,14 @@ export function NavTabLink({
   prefetch = false,
 }: NavTabLinkProps) {
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const [pendingFromPath, setPendingFromPath] = useState<string | null>(null);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (pendingFromPath !== null) {
+      setPendingFromPath(null);
+    }
+  }
   const active = isNavTabActive(pathname, href);
   const isPending =
     !active && pendingFromPath !== null && pendingFromPath === pathname;

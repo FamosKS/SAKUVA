@@ -202,19 +202,23 @@ class FinancialCategory {
     required this.name,
     required this.transactionType,
     required this.isActive,
+    this.isSystem = false,
   });
 
   final String id;
   final String name;
   final CategoryTransactionType transactionType;
   final bool isActive;
+  final bool isSystem;
 
   factory FinancialCategory.fromJson(Map<String, dynamic> json) {
+    final Object? rawIsSystem = json['is_system'];
     return FinancialCategory(
       id: _reqString(json, 'id'),
       name: _reqString(json, 'name'),
       transactionType: _parseCategoryType(_reqString(json, 'transaction_type')),
       isActive: _reqBool(json, 'is_active'),
+      isSystem: rawIsSystem is bool ? rawIsSystem : false,
     );
   }
 }

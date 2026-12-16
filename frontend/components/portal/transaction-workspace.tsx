@@ -71,6 +71,16 @@ export function TransactionWorkspace({
     createExpenseAction,
     null,
   );
+  const [prevExpenseState, setPrevExpenseState] = useState(expenseState);
+  if (expenseState !== prevExpenseState) {
+    setPrevExpenseState(expenseState);
+    if (expenseState?.ok) {
+      setExpenseAmount("");
+      setExpenseDescription("");
+      setSelectedTemplateId("");
+      setSelectedTemplateName(null);
+    }
+  }
   const [incomeState, incomeFormAction, incomePending] = useActionState(
     createIncomeAction,
     null,

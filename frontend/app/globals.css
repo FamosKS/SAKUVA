@@ -74,6 +74,7 @@
 
   /* Motion curve & elevation tokens */
   --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --shadow-sakuva-sm: 0 1px 2px 0 rgb(20 61 53 / 5%);
   --shadow-sakuva-md: 0 8px 24px -8px rgb(20 61 53 / 12%), 0 2px 6px -2px rgb(20 61 53 / 6%);
 }
@@ -202,6 +203,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -290,5 +292,202 @@
     padding: 14px 16px;
     font-size: 0.9375rem;
     line-height: 1.55;
+  }
+
+  /* Landing page hero financial chart choreography (runs once via keyframes) */
+  @keyframes sakuvaDrawActual {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sakuvaFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sakuvaClipRevealX {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes sakuvaMarkerPop {
+    from {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes sakuvaSummaryRise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sakuvaSectionReveal {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .sakuva-hero-actual-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-actual-line {
+    stroke-dashoffset: 1;
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-actual-line {
+    animation: sakuvaDrawActual 840ms var(--ease-ui) 120ms both;
+  }
+
+  .sakuva-hero-actual-area {
+    opacity: 1;
+  }
+
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-actual-area {
+    opacity: 0;
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-actual-area {
+    animation: sakuvaFadeIn 560ms var(--ease-ui) 360ms both;
+  }
+
+  .sakuva-hero-forecast-clip {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-forecast-clip {
+    transform: scaleX(0);
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-forecast-clip {
+    animation: sakuvaClipRevealX 580ms var(--ease-ui) 780ms both;
+  }
+
+  .sakuva-hero-marker-actual,
+  .sakuva-hero-marker-forecast {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-marker-actual,
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-marker-forecast {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-marker-actual {
+    animation: sakuvaMarkerPop 280ms var(--ease-ui) 680ms both;
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-marker-forecast {
+    animation: sakuvaMarkerPop 260ms var(--ease-ui) 1260ms both;
+  }
+
+  .sakuva-hero-summary-item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .sakuva-hero-chart[data-motion-state="armed"] .sakuva-hero-summary-item {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"] .sakuva-hero-summary-item {
+    animation: sakuvaSummaryRise 420ms var(--ease-ui) 940ms both;
+  }
+
+  .sakuva-hero-chart[data-motion-state="visible"]
+    .sakuva-hero-summary-item-delayed {
+    animation-delay: 1040ms;
+  }
+
+  /* Restrained one-shot scroll reveal for landing sections */
+  .sakuva-reveal {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .sakuva-reveal[data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .sakuva-reveal[data-reveal="visible"] {
+    animation: sakuvaSectionReveal 520ms var(--ease-ui) both;
+  }
+
+  /* Pointer-gated subtle card elevation on desktop hover */
+  .sakuva-hover-card {
+    transition:
+      transform 200ms var(--ease-ui),
+      box-shadow 200ms var(--ease-ui),
+      border-color 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sakuva-hover-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sakuva-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sakuva-hero-actual-line {
+      stroke-dashoffset: 0 !important;
+      animation: none !important;
+    }
+
+    .sakuva-hero-actual-area,
+    .sakuva-hero-marker-actual,
+    .sakuva-hero-marker-forecast,
+    .sakuva-hero-summary-item,
+    .sakuva-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .sakuva-hero-forecast-clip {
+      transform: scaleX(1) !important;
+      animation: none !important;
+    }
+
+    .sakuva-hover-card:hover {
+      transform: none !important;
+    }
   }
 }

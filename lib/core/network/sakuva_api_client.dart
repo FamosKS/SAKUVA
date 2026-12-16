@@ -108,12 +108,35 @@ class SakuvaApiClient {
     return base.replace(queryParameters: queryParameters);
   }
 
-  String _requireFreshToken() {
+  Future<String> _resolveAccessToken({required bool isRetry}) async {
     final token = _tokenProvider()?.trim();
-    if (token == null || token.isEmpty) {
-      throw const UnauthenticatedApiException();
+    if (token != null && token.isNotEmpty) {
+      return token;
     }
-    return token;
+
+    if (!isRetry && _tokenRefresher != null) {
+      final refreshResult = await _coordinateRefresh(failedToken: '');
+      switch (refreshResult.outcome) {
+        case SessionRefreshOutcome.refreshed:
+          final freshToken =
+              refreshResult.accessToken?.trim().isNotEmpty == true
+              ? refreshResult.accessToken!.trim()
+              : _tokenProvider()?.trim();
+          if (freshToken != null && freshToken.isNotEmpty) {
+            return freshToken;
+          }
+          throw const UnauthenticatedApiException();
+        case SessionRefreshOutcome.retryableNetworkError:
+          throw const NetworkApiException();
+        case SessionRefreshOutcome.invalidSession:
+          await _clearLocalSessionSafely();
+          throw const UnauthenticatedApiException();
+        case SessionRefreshOutcome.unavailable:
+          throw const UnauthenticatedApiException();
+      }
+    }
+
+    throw const UnauthenticatedApiException();
   }
 
   Future<SessionRefreshResult> _coordinateRefresh({
@@ -193,7 +216,8 @@ class SakuvaApiClient {
     String? overrideAccessToken,
   }) async {
     final uri = _buildUri(path, queryParameters);
-    final accessToken = overrideAccessToken ?? _requireFreshToken();
+    final accessToken =
+        overrideAccessToken ?? await _resolveAccessToken(isRetry: isRetry);
 
     final headers = <String, String>{
       'Authorization': 'Bearer $accessToken',
