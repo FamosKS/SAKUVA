@@ -79,15 +79,18 @@ test("DS-W1-03: UI primitives enforce semantic input border contrast, 48px input
   assert.equal(cardSrc.includes("shadow-xs"), false, "Standard Card must not apply permanent shadow by default");
 });
 
-test("DS-W1-04: AppShell groups user destinations into primary, analysis/simulation, and account groups without dropping routes", () => {
+test("DS-W1-04: AppShell groups user destinations into Menu Utama, Analisis & Simulasi, and Preferensi groups without dropping routes", () => {
   const userTree = AppShell({ role: "user", children: null });
   const groups = collectElements(
     userTree,
-    (el) => el.props?.role === "group" && typeof el.props?.["aria-labelledby"] === "string",
+    (el) =>
+      typeof el.props?.id === "string" &&
+      el.props.id.startsWith("nav-group-") &&
+      typeof el.props?.label === "string",
   );
   assert.deepEqual(
-    groups.map((el) => el.props["aria-labelledby"]),
-    ["nav-group-utama", "nav-group-analisis", "nav-group-akun"],
+    groups.map((el) => el.props.id),
+    ["nav-group-utama", "nav-group-analisis", "nav-group-preferensi"],
   );
   assert.equal(isNavTabActive("/admin", "/admin"), true);
   assert.equal(isNavTabActive("/admin/rules", "/admin"), false);
@@ -110,7 +113,7 @@ test("DS-W1-05: Web Dashboard surfaces Health Check, What If?, and Scenario Lab 
   }
 });
 
-test("DS-VA-01: AppShell provides keyboard skip-to-content link and focus-visible rings on logout controls", () => {
+test("DS-VA-01: AppShell provides keyboard skip-to-content link and focus-visible rings on logout confirmation controls", () => {
   const userTree = AppShell({ role: "user", children: null });
   const skipLinks = collectElements(
     userTree,
@@ -124,16 +127,25 @@ test("DS-VA-01: AppShell provides keyboard skip-to-content link and focus-visibl
   );
   assert.equal(mainContainers.length, 1);
 
-  const logoutButtons = collectElements(
+  const logoutTriggers = collectElements(
     userTree,
-    (el) => el.type === "button" && el.props?.type === "submit",
+    (el) => typeof el.props?.logoutAction === "function",
   );
-  assert.equal(logoutButtons.length, 2);
-  for (const btn of logoutButtons) {
-    assert.equal(
-      String(btn.props?.className ?? "").includes("focus-visible:ring-2"),
-      true,
-      "Logout buttons must expose a visible keyboard focus ring",
-    );
-  }
+  const mobileFooterLogout = collectElements(
+    userTree,
+    (el) =>
+      React.isValidElement(el.props?.mobileFooter) &&
+      typeof el.props.mobileFooter.props?.logoutAction === "function",
+  );
+  assert.equal(logoutTriggers.length + mobileFooterLogout.length, 2);
+
+  const logoutSrc = readFileSync(
+    resolve(frontendRoot, "components/logout-confirm-button.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    logoutSrc.includes("focus-visible:ring-2"),
+    true,
+    "Logout confirmation controls must expose a visible keyboard focus ring",
+  );
 });

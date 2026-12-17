@@ -8,6 +8,8 @@ import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
 import 'transactions_controller.dart';
 import 'widgets/sakuva_category_selector.dart';
+import 'widgets/sakuva_quick_amount_presets.dart';
+import 'widgets/sakuva_quick_date_selector.dart';
 import 'widgets/sakuva_transaction_date_filter.dart';
 
 enum _TransactionsTab { expenses, incomes, templates }
@@ -194,6 +196,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           initialAmountText: existing != null ? existing.amount.toString() : '',
           initialDateText:
               existing?.transactionDate ?? _activeController.todayJakartaDate(),
+          todayIso: _activeController.todayJakartaDate(),
           initialNoteText: existing?.note ?? '',
           initialPeriodId: initialPeriodId,
           initialCategoryId: initialCategoryId,
@@ -260,6 +263,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           onRetryReferences: _activeController.loadReferences,
           initialAmountText: existing.amount.toString(),
           initialDateText: existing.transactionDate,
+          todayIso: _activeController.todayJakartaDate(),
           initialNoteText: existing.note ?? '',
           initialPeriodId: existing.periodId,
           initialCategoryId: existingIsActiveExpense
@@ -1230,6 +1234,7 @@ class _IncomeDialog extends StatefulWidget {
     required this.onRetryReferences,
     required this.initialAmountText,
     required this.initialDateText,
+    required this.todayIso,
     required this.initialNoteText,
     required this.initialPeriodId,
     required this.initialCategoryId,
@@ -1243,6 +1248,7 @@ class _IncomeDialog extends StatefulWidget {
   final Future<void> Function() onRetryReferences;
   final String initialAmountText;
   final String initialDateText;
+  final String todayIso;
   final String initialNoteText;
   final String initialPeriodId;
   final String? initialCategoryId;
@@ -1370,6 +1376,13 @@ class _IncomeDialogState extends State<_IncomeDialog> {
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 10),
+            SakuvaQuickAmountPresets(
+              key: const Key('income_dialog_amount_presets'),
+              amountController: _amountCtrl,
+              keyPrefix: 'income_dialog_amount_preset',
+              enabled: !_isClosing,
+            ),
             const SizedBox(height: 14),
             SakuvaCategorySelector(
               key: const Key('income_dialog_category'),
@@ -1428,14 +1441,14 @@ class _IncomeDialogState extends State<_IncomeDialog> {
                     },
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('income_dialog_date'),
+            SakuvaQuickDateSelector(
+              key: const Key('income_dialog_date_selector'),
               controller: _dateCtrl,
+              todayIso: widget.todayIso,
+              textFieldKey: const Key('income_dialog_date'),
+              keyPrefix: 'income_dialog_date_preset',
+              labelText: 'Tanggal (YYYY-MM-DD)',
               enabled: !_isClosing,
-              decoration: const InputDecoration(
-                labelText: 'Tanggal (YYYY-MM-DD)',
-                border: OutlineInputBorder(),
-              ),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -1491,6 +1504,7 @@ class _EditExpenseDialog extends StatefulWidget {
     required this.onRetryReferences,
     required this.initialAmountText,
     required this.initialDateText,
+    required this.todayIso,
     required this.initialNoteText,
     required this.initialPeriodId,
     required this.initialCategoryId,
@@ -1503,6 +1517,7 @@ class _EditExpenseDialog extends StatefulWidget {
   final Future<void> Function() onRetryReferences;
   final String initialAmountText;
   final String initialDateText;
+  final String todayIso;
   final String initialNoteText;
   final String initialPeriodId;
   final String? initialCategoryId;
@@ -1625,6 +1640,13 @@ class _EditExpenseDialogState extends State<_EditExpenseDialog> {
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 10),
+            SakuvaQuickAmountPresets(
+              key: const Key('expense_dialog_amount_presets'),
+              amountController: _amountCtrl,
+              keyPrefix: 'expense_dialog_amount_preset',
+              enabled: !_isClosing,
+            ),
             const SizedBox(height: 14),
             SakuvaCategorySelector(
               key: const Key('expense_dialog_category'),
@@ -1683,14 +1705,14 @@ class _EditExpenseDialogState extends State<_EditExpenseDialog> {
                     },
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('expense_dialog_date'),
+            SakuvaQuickDateSelector(
+              key: const Key('expense_dialog_date_selector'),
               controller: _dateCtrl,
+              todayIso: widget.todayIso,
+              textFieldKey: const Key('expense_dialog_date'),
+              keyPrefix: 'expense_dialog_date_preset',
+              labelText: 'Tanggal (YYYY-MM-DD)',
               enabled: !_isClosing,
-              decoration: const InputDecoration(
-                labelText: 'Tanggal (YYYY-MM-DD)',
-                border: OutlineInputBorder(),
-              ),
             ),
             const SizedBox(height: 12),
             TextField(

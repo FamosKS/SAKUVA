@@ -7,6 +7,8 @@ import '../financial/data/sakuva_financial_api.dart';
 import '../financial/models/financial_models.dart';
 import 'transactions_controller.dart';
 import 'widgets/sakuva_category_selector.dart';
+import 'widgets/sakuva_quick_amount_presets.dart';
+import 'widgets/sakuva_quick_date_selector.dart';
 
 class QuickAddPage extends StatefulWidget {
   const QuickAddPage({
@@ -456,6 +458,13 @@ class _QuickAddPageState extends State<QuickAddPage> {
                             border: const OutlineInputBorder(),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        SakuvaQuickAmountPresets(
+                          key: const Key('quick_add_amount_presets'),
+                          amountController: _amountController,
+                          keyPrefix: 'quick_add_amount_preset',
+                          enabled: !_activeController.isSubmitting,
+                        ),
                         const SizedBox(height: 16),
                         SakuvaCategorySelector(
                           key: const Key('quick_add_category'),
@@ -520,13 +529,24 @@ class _QuickAddPageState extends State<QuickAddPage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TextField(
-                          key: const Key('quick_add_date'),
+                        SakuvaQuickDateSelector(
+                          key: const Key('quick_add_date_selector'),
                           controller: _dateController,
-                          decoration: const InputDecoration(
-                            labelText: 'Tanggal Transaksi (YYYY-MM-DD)',
-                            border: OutlineInputBorder(),
-                          ),
+                          todayIso: _activeController.todayJakartaDate(),
+                          textFieldKey: const Key('quick_add_date'),
+                          keyPrefix: 'quick_add_date_preset',
+                          labelText: 'Tanggal Transaksi (YYYY-MM-DD)',
+                          enabled: !_activeController.isSubmitting,
+                          onDateChanged: (nextDate) {
+                            final matchedPeriod = _activeController
+                                .resolveDefaultPeriod(forDate: nextDate);
+                            if (matchedPeriod != null &&
+                                matchedPeriod.id != _selectedPeriodId) {
+                              setState(() {
+                                _selectedPeriodId = matchedPeriod.id;
+                              });
+                            }
+                          },
                         ),
                         const SizedBox(height: 12),
                         TextField(

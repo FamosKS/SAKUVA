@@ -649,8 +649,17 @@ class TransactionsController extends ChangeNotifier {
       return false;
     }
 
-    if (_parseIsoDate(transactionDate) == null) {
+    final parsedDate = _parseIsoDate(transactionDate);
+    if (parsedDate == null) {
       _mutationErrorMessage = 'Tanggal transaksi harus berformat YYYY-MM-DD.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+    final todayDate = _parseIsoDate(todayJakartaDate());
+    if (todayDate != null && parsedDate.isAfter(todayDate)) {
+      _mutationErrorMessage =
+          'Tanggal transaksi tidak boleh melebihi hari ini.';
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -738,11 +747,18 @@ class TransactionsController extends ChangeNotifier {
     }
 
     final amount = RupiahFormatter.parse(amountInput);
-    if (amount == null ||
-        periodId.trim().isEmpty ||
-        _parseIsoDate(transactionDate) == null) {
+    final parsedDate = _parseIsoDate(transactionDate);
+    if (amount == null || periodId.trim().isEmpty || parsedDate == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+    final todayDate = _parseIsoDate(todayJakartaDate());
+    if (todayDate != null && parsedDate.isAfter(todayDate)) {
+      _mutationErrorMessage =
+          'Tanggal transaksi tidak boleh melebihi hari ini.';
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -857,11 +873,18 @@ class TransactionsController extends ChangeNotifier {
     }
 
     final amount = RupiahFormatter.parse(amountInput);
-    if (amount == null ||
-        periodId.trim().isEmpty ||
-        _parseIsoDate(transactionDate) == null) {
+    final parsedDate = _parseIsoDate(transactionDate);
+    if (amount == null || periodId.trim().isEmpty || parsedDate == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+    final todayDate = _parseIsoDate(todayJakartaDate());
+    if (todayDate != null && parsedDate.isAfter(todayDate)) {
+      _mutationErrorMessage =
+          'Tanggal transaksi tidak boleh melebihi hari ini.';
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;
@@ -939,11 +962,18 @@ class TransactionsController extends ChangeNotifier {
     }
 
     final amount = RupiahFormatter.parse(amountInput);
-    if (amount == null ||
-        periodId.trim().isEmpty ||
-        _parseIsoDate(transactionDate) == null) {
+    final parsedDate = _parseIsoDate(transactionDate);
+    if (amount == null || periodId.trim().isEmpty || parsedDate == null) {
       _mutationErrorMessage =
           'Periksa kembali nominal (> Rp0), periode, kategori, dan tanggal.';
+      _mutationSuccessMessage = null;
+      _safeNotify();
+      return false;
+    }
+    final todayDate = _parseIsoDate(todayJakartaDate());
+    if (todayDate != null && parsedDate.isAfter(todayDate)) {
+      _mutationErrorMessage =
+          'Tanggal transaksi tidak boleh melebihi hari ini.';
       _mutationSuccessMessage = null;
       _safeNotify();
       return false;

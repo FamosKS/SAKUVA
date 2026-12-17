@@ -6,6 +6,7 @@ import 'widgets/sakuva_ui.dart';
 
 import '../features/auth/auth_state.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/logout_confirmation_dialog.dart';
 import '../features/auth/register_page.dart';
 import '../features/auth/session_controller.dart';
 import '../features/budgets/budgets_page.dart';
@@ -137,7 +138,7 @@ int _selectedDestinationIndex(String location) {
   return 0;
 }
 
-class _AppShellScaffold extends StatelessWidget {
+class _AppShellScaffold extends StatefulWidget {
   const _AppShellScaffold({
     required this.location,
     required this.session,
@@ -151,8 +152,30 @@ class _AppShellScaffold extends StatelessWidget {
   final Widget child;
 
   @override
+  State<_AppShellScaffold> createState() => _AppShellScaffoldState();
+}
+
+class _AppShellScaffoldState extends State<_AppShellScaffold> {
+  bool _isLogoutDialogOpen = false;
+
+  Future<void> _handleLogoutPressed() async {
+    if (_isLogoutDialogOpen || !mounted) {
+      return;
+    }
+    _isLogoutDialogOpen = true;
+    try {
+      await showLogoutConfirmationDialog(
+        context,
+        onConfirmLogout: () => widget.session.signOut(),
+      );
+    } finally {
+      _isLogoutDialogOpen = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ConsentGateController? consent = consentController;
+    final ConsentGateController? consent = widget.consentController;
     if (consent == null) {
       return _buildScaffold(context);
     }
@@ -163,12 +186,12 @@ class _AppShellScaffold extends StatelessWidget {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final ConsentGateController? consent = consentController;
-    final bool isOnboarding = location == '/app/onboarding';
+    final ConsentGateController? consent = widget.consentController;
+    final bool isOnboarding = widget.location == '/app/onboarding';
     final bool showNavBar =
         !isOnboarding && (consent == null || consent.isSatisfied);
 
-    Widget body = child;
+    Widget body = widget.child;
     if (consent != null && !isOnboarding && !consent.isSatisfied) {
       if (consent.phase != ConsentLoadPhase.loaded) {
         body = const Center(
@@ -222,27 +245,14 @@ class _AppShellScaffold extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: OutlinedButton(
+              key: const Key('app_shell_logout_button'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(84, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 side: const BorderSide(color: SakuvaTheme.border),
                 foregroundColor: SakuvaTheme.darkNeutral,
               ),
-              onPressed: () async {
-                try {
-                  await session.signOut();
-                } catch (_) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Gagal keluar dari sesi. Silakan coba lagi.',
-                        ),
-                      ),
-                    );
-                  }
-                }
-              },
+              onPressed: _handleLogoutPressed,
               child: const Text('Keluar'),
             ),
           ),
@@ -289,7 +299,7 @@ class _AppShellScaffold extends StatelessWidget {
                           : baseNavTheme.labelTextStyle,
                     ),
                     child: NavigationBar(
-                      selectedIndex: _selectedDestinationIndex(location),
+                      selectedIndex: _selectedDestinationIndex(widget.location),
                       onDestinationSelected: (int index) {
                         context.go(_shellDestinations[index].path);
                       },

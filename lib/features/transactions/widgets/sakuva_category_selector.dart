@@ -157,9 +157,11 @@ class SakuvaCategorySelector extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'Memuat kategori ${_isIncome ? 'pemasukan' : 'pengeluaran'}...',
-                  style: theme.textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    'Memuat kategori ${_isIncome ? 'pemasukan' : 'pengeluaran'}...',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),

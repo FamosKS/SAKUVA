@@ -138,6 +138,13 @@ void main() {
       await tester.tap(find.text('Keluar'));
       await tester.pumpAndSettle();
 
+      // Confirmation dialog must appear and not sign out yet
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+      expect(service.signOutCalls, 0);
+
+      await tester.tap(find.text('Ya, Keluar'));
+      await tester.pumpAndSettle();
+
       expect(service.signOutCalls, 1);
       expect(find.byType(LoginPage), findsOneWidget);
     },
@@ -295,6 +302,10 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
 
       await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+
+      await tester.tap(find.text('Ya, Keluar'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginPage), findsOneWidget);

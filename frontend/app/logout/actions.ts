@@ -7,7 +7,11 @@ import { signOut } from "../../lib/auth/actions";
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { createServerSupabaseClient } from "../../lib/supabase/server";
 
-export async function logout(): Promise<void> {
+export type LogoutActionResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+async function performServerSignOut(): Promise<LogoutActionResult> {
   const cookieStore = await cookies();
   const client = createServerSupabaseClient(
     {
@@ -21,6 +25,18 @@ export async function logout(): Promise<void> {
     getSupabaseConfig(),
   );
 
-  await signOut(client);
+  return signOut(client);
+}
+
+export async function logout(): Promise<void> {
+  await performServerSignOut();
+  redirect("/login");
+}
+
+export async function logoutWithResult(): Promise<LogoutActionResult | void> {
+  const result = await performServerSignOut();
+  if (!result.ok) {
+    return result;
+  }
   redirect("/login");
 }

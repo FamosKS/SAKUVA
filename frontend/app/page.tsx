@@ -123,7 +123,7 @@ export default function LandingPage() {
         {/* Hero Section — Strong Editorial Hierarchy + Deep Forest Ledger Anchor */}
         <section
           id="beranda"
-          className="mx-auto w-full max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 lg:pb-24 lg:pt-20"
+          className="scroll-mt-24 sm:scroll-mt-28 mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16"
         >
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             <div className="flex flex-col gap-6">
@@ -176,7 +176,7 @@ export default function LandingPage() {
         {/* Product Introduction — Editorial Split + Hairline Principle Ledger */}
         <section
           id="tentang"
-          className="border-y border-border-strong/60 bg-card py-16 sm:py-20"
+          className="scroll-mt-24 sm:scroll-mt-28 border-y border-border-strong/60 bg-card py-16 sm:py-20"
         >
           <ScrollReveal className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
@@ -233,7 +233,7 @@ export default function LandingPage() {
         {/* Feature Showcase — Flagship Editorial Split + Swiss Ruled Index (Zero Icon Cards) */}
         <section
           id="fitur"
-          className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+          className="scroll-mt-24 sm:scroll-mt-28 mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         >
           <ScrollReveal className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-wider text-primary">
@@ -324,7 +324,7 @@ export default function LandingPage() {
         {/* How It Works — Clean Numbered Ledger Strip (Zero Boxed Cards) */}
         <section
           id="cara-kerja"
-          className="border-y border-border-strong/60 bg-card py-16 sm:py-20"
+          className="scroll-mt-24 sm:scroll-mt-28 border-y border-border-strong/60 bg-card py-16 sm:py-20"
         >
           <ScrollReveal className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
@@ -360,7 +360,7 @@ export default function LandingPage() {
         {/* Privacy and Trust — Two-Zone Editorial Split */}
         <section
           id="privasi"
-          className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="scroll-mt-24 sm:scroll-mt-28 mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <ScrollReveal className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div className="flex flex-col gap-3 border-l-4 border-primary pl-5">
@@ -458,14 +458,6 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <a
-                    href="#fitur"
-                    className="inline-flex min-h-11 items-center text-[15px] text-white/80 no-underline hover:text-sakuva-mint"
-                  >
-                    Fitur
-                  </a>
-                </li>
-                <li>
-                  <a
                     href="#tentang"
                     className="inline-flex min-h-11 items-center text-[15px] text-white/80 no-underline hover:text-sakuva-mint"
                   >
@@ -474,10 +466,18 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <a
+                    href="#fitur"
+                    className="inline-flex min-h-11 items-center text-[15px] text-white/80 no-underline hover:text-sakuva-mint"
+                  >
+                    Fitur
+                  </a>
+                </li>
+                <li>
+                  <a
                     href="#cara-kerja"
                     className="inline-flex min-h-11 items-center text-[15px] text-white/80 no-underline hover:text-sakuva-mint"
                   >
-                    Cara Kerja
+                    Panduan
                   </a>
                 </li>
                 <li>
