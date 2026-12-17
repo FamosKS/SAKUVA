@@ -308,3 +308,55 @@ test("UX-04: LogoutConfirmButton opens accessible confirmation modal, respects B
   });
   assert.equal(queryByRole("dialog"), null);
 });
+
+test("UX-05: Sidebar navigation scroll container uses scoped subtle Fresh Mint scrollbar styling, hides on touch devices, and leaves page-level scrollbars untouched", () => {
+  const { getByTestId } = render(
+    React.createElement(
+      ResponsiveSidebarFrame,
+      {
+        brand: React.createElement("span", null, "SAKUVA"),
+        drawerBrand: React.createElement("span", null, "SAKUVA"),
+      },
+      React.createElement("nav", { "aria-label": "Test nav" }, "Items"),
+    ),
+  );
+
+  const scrollContainer = getByTestId("sidebar-nav-scroll");
+  for (const cls of [
+    "sakuva-nav-scroll",
+    "min-h-0",
+    "flex-1",
+    "overflow-y-auto",
+    "overflow-x-hidden",
+    "overscroll-contain",
+  ]) {
+    assert.ok(
+      scrollContainer.className.includes(cls),
+      `sidebar-nav-scroll must include class "${cls}"`,
+    );
+  }
+
+  const css = readFileSync(resolve(frontendRoot, "app/globals.css"), "utf8");
+  assert.ok(css.includes(".sakuva-nav-scroll {"), "globals.css must define .sakuva-nav-scroll");
+  assert.ok(css.includes("scrollbar-gutter: stable;"), "desktop nav scroll must reserve stable scrollbar gutter to avoid layout shifts");
+  assert.ok(css.includes("background: transparent;"), "nav scrollbar track must be transparent");
+  assert.ok(
+    css.includes("color-mix(in srgb, var(--fresh-mint) 32%, transparent)"),
+    "nav scrollbar thumb must use subtle Fresh Mint (#64D8A3)",
+  );
+  assert.ok(
+    css.includes("@media (hover: none) and (pointer: coarse)") &&
+      css.includes("scrollbar-width: none;") &&
+      css.includes(".sakuva-nav-scroll::-webkit-scrollbar {\n      display: none;"),
+    "touch devices must hide the visual scrollbar while retaining touch scrolling",
+  );
+  assert.ok(
+    css.includes(".sakuva-nav-scroll {\n      scroll-behavior: auto !important;\n    }"),
+    "reduced-motion media query must keep nav scrolling instant",
+  );
+  assert.equal(
+    /(?:html|body|\*)::-webkit-scrollbar/.test(css),
+    false,
+    "page-level scrollbars must remain untouched",
+  );
+});

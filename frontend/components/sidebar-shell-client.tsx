@@ -113,7 +113,10 @@ export function ResponsiveSidebarFrame({
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain lg:overflow-y-auto">
+        <div
+          data-testid="sidebar-nav-scroll"
+          className="sakuva-nav-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain"
+        >
           {children}
         </div>
 
