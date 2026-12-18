@@ -204,7 +204,7 @@ test("UX-03: Grouped user sidebar defines MENU UTAMA, ANALISIS & SIMULASI, and P
   assert.equal(appShellSrc.includes('label="Menu Utama"'), true);
   assert.equal(appShellSrc.includes('label="Analisis & Simulasi"'), true);
   assert.equal(appShellSrc.includes('label="Preferensi"'), true);
-  assert.equal(appShellSrc.includes('label: "Learning Companion"'), true);
+  assert.equal(appShellSrc.includes('label: "Simulasi Keputusan"'), true);
   assert.equal(appShellSrc.includes("LogoutConfirmButton"), true);
   assert.equal(appShellSrc.includes("<form action={logout}"), false);
 
