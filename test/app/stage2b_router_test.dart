@@ -1125,8 +1125,25 @@ void main() {
         stream.add(const SdkAuthEvent.initialSession(hasSession: true));
         await tester.pumpAndSettle();
 
+        Future<void> pumpRouteTransition() async {
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
+        }
+
+        Future<void> tapTabWithoutWaitingForIndefiniteAnimations(
+          String label,
+        ) async {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.text(label),
+            ),
+          );
+          await pumpRouteTransition();
+        }
+
         // BudgetsPage empty-period CTA -> /app/settings.
-        await _tapNavTab(tester, 'Anggaran');
+        await tapTabWithoutWaitingForIndefiniteAnimations('Anggaran');
         expect(find.byType(BudgetsPage), findsOneWidget);
         final emptyPeriodCard = find.byKey(
           const Key('budgets_empty_period'),
@@ -1143,24 +1160,26 @@ void main() {
         expect(budgetsToSettings, findsOneWidget);
         await tester.ensureVisible(budgetsToSettings);
         await tester.tap(budgetsToSettings);
-        await tester.pumpAndSettle();
+        await pumpRouteTransition();
 
         expect(find.byType(SettingsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 4);
 
         // TrackingPage remains reachable from Beranda CTA and routes to /app/settings.
-        await _tapNavTab(tester, 'Beranda');
+        await tapTabWithoutWaitingForIndefiniteAnimations('Beranda');
         final trackingCta = find.byKey(const Key('dashboard_tracking_cta'));
+        expect(trackingCta, findsOneWidget);
         await tester.ensureVisible(trackingCta);
         await tester.tap(trackingCta);
-        await tester.pumpAndSettle();
+        await pumpRouteTransition();
         expect(find.byType(TrackingPage), findsOneWidget);
         final trackingToSettings = find.byKey(
           const Key('tracking_go_settings_button'),
         );
+        expect(trackingToSettings, findsOneWidget);
         await tester.ensureVisible(trackingToSettings);
         await tester.tap(trackingToSettings);
-        await tester.pumpAndSettle();
+        await pumpRouteTransition();
 
         expect(find.byType(SettingsPage), findsOneWidget);
         expect(_selectedNavIndex(tester), 4);
