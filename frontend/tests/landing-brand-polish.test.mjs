@@ -66,17 +66,17 @@ test("LP-01: public landing page / renders without authentication and includes r
   );
   assert.match(
     text,
-    /Kenali kondisi keuanganmu, buat keputusan yang lebih bijak, dan rencanakan masa depan finansial dengan lebih percaya diri bersama SAKUVA\./,
+    /Catat uang saku\. Kenali kapan pengeluaran mulai melaju terlalu cepat\./,
   );
   assert.match(text, /Dashboard Keuangan/);
-  assert.match(text, /Cek Kondisi Keuangan/);
+  assert.match(text, /Ritme Saku/);
+  assert.match(text, /Prediksi Saku/);
   assert.match(text, /Simulasi What If\?/);
-  assert.match(text, /Scenario Lab/);
-  assert.match(text, /Learning Companion/);
-  assert.match(text, /Insight & Rekomendasi/);
-  assert.match(text, /tanpa kuis/i);
-  assert.match(text, /Mulai Perjalanan Finansialmu Bersama SAKUVA\./);
-  assert.match(text, /17–20 tahun/);
+  assert.doesNotMatch(text, /Scenario Lab/);
+  assert.doesNotMatch(text, /Learning Companion/);
+  assert.doesNotMatch(text, /Cek Kondisi Keuangan/);
+  assert.match(text, /Tiga langkah\. Satu alur keputusan yang jelas\./);
+  assert.match(text, /pilot awal usia 18\+/);
 
   const registerLinks = getAllByRole("link").filter(
     (link) => link.getAttribute("href") === "/register",
