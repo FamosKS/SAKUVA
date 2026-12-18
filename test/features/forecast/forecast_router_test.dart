@@ -232,7 +232,7 @@ void main() {
       expect(find.byType(ForecastPage), findsOneWidget);
       expect(find.text('Prediksi Saku'), findsOneWidget);
 
-      // Confirm exact 5 bottom navigation destinations and Dashboard index 0 selected
+      // Confirm exact 5 bottom navigation destinations and Insight index 3 selected
       final NavigationBar navBar = tester.widget<NavigationBar>(
         find.byType(NavigationBar),
       );
