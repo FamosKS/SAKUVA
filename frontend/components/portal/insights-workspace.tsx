@@ -130,6 +130,13 @@ export function InsightsWorkspace({
                 {analyzePending ? "Menganalisis..." : "Analisis Ritme Saku"}
               </Button>
             </form>
+            <Link
+              href={`/forecast?period_id=${encodeURIComponent(selectedPeriod.id)}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-sakuva-forest no-underline transition-colors hover:bg-muted"
+            >
+              Prediksi Saku
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         ) : null}
       </div>

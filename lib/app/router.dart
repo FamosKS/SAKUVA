@@ -128,7 +128,10 @@ int _selectedDestinationIndex(String location) {
       location.startsWith('/app/scenario-lab')) {
     return 2;
   }
-  if (location.startsWith('/app/insights')) {
+  if (location.startsWith('/app/insights') ||
+      location.startsWith('/app/forecast') ||
+      location.startsWith('/app/guidance') ||
+      location.startsWith('/app/health-check')) {
     return 3;
   }
   if (location.startsWith('/app/settings') ||

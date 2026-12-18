@@ -80,7 +80,7 @@ test("PERF-01: all 11 user portal routes have accessible loading.tsx boundaries 
   }
 });
 
-test("PERF-02: AppShell disables automatic prefetch on all 11 user portal nav links and brand link", () => {
+test("PERF-02: AppShell exposes only the 7 core user navigation links and disables automatic prefetch", () => {
   const userTree = AppShell({ role: "user", children: null });
   const navElements = collectElements(
     userTree,
@@ -92,7 +92,11 @@ test("PERF-02: AppShell disables automatic prefetch on all 11 user portal nav li
     navElements[0],
     (el) => typeof el.props?.href === "string",
   );
-  assert.equal(navLinks.length, 11);
+  assert.equal(navLinks.length, 7);
+  assert.deepEqual(
+    navLinks.map((link) => link.props.href).sort(),
+    ["/budgets", "/dashboard", "/insights", "/settings", "/tracking", "/transactions", "/what-if"].sort(),
+  );
   for (const link of navLinks) {
     assert.equal(
       link.props.prefetch,

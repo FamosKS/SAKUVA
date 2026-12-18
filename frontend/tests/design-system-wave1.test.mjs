@@ -97,19 +97,24 @@ test("DS-W1-04: AppShell groups user destinations into Menu Utama, Analisis & Si
   assert.equal(isNavTabActive("/admin/rules", "/admin/rules"), true);
 });
 
-test("DS-W1-05: Web Dashboard surfaces Health Check, What If?, and Scenario Lab while preserving Safe-to-Spend placeholder", () => {
+test("DS-W1-05: Web Dashboard promotes only Ritme Saku and What If? while preserving Safe-to-Spend placeholder", () => {
   const dashboardSrc = readFileSync(resolve(frontendRoot, "app/(user)/dashboard/page.tsx"), "utf8");
   for (const target of [
-    "/health-check",
-    "/what-if",
-    "/scenario-lab",
+    "Ritme Saku",
     "/insights",
-    "/forecast",
-    "/guidance",
+    "Simulasi Keputusan (What If?)",
+    "/what-if",
     "Belum tersedia — anggaran fleksibel belum dikonfigurasi",
     "Data aktual",
   ]) {
     assert.equal(dashboardSrc.includes(target), true, `Dashboard must include ${target}`);
+  }
+  for (const deferredTarget of ["/health-check", "/scenario-lab", "/forecast", "/guidance"]) {
+    assert.equal(
+      dashboardSrc.includes(deferredTarget),
+      false,
+      `Dashboard must not promote deferred destination ${deferredTarget}`,
+    );
   }
 });
 

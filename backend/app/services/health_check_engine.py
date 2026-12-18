@@ -529,9 +529,9 @@ def _build_recommendations(
         recs.append(
             HealthCheckRecommendation(
                 key="EXPLORE_FORECAST_AND_SCENARIO",
-                title="Cek proyeksi arus kas & uji skenario",
+                title="Tinjau proyeksi dan uji keputusan",
                 description=(
-                    "Bandingkan daya tahan saldomu di Prediksi Saku atau coba penyesuaian anggaran di Scenario Lab."
+                    "Bandingkan daya tahan saldo di Prediksi Saku atau uji penyesuaian rencana pembelian dan anggaran di What If?."
                 ),
                 action_target="FORECAST",
                 priority="MEDIUM",

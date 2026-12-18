@@ -49,39 +49,15 @@ const USER_PORTAL_NAV_ITEMS: readonly NavItem[] = [
   },
   {
     href: "/insights",
-    label: "Insight",
+    label: "Ritme Saku",
     iconName: "insights",
     group: "analysis",
   },
   {
-    href: "/health-check",
-    label: "Kesehatan",
-    iconName: "health-check",
-    group: "analysis",
-  },
-  {
-    href: "/forecast",
-    label: "Prediksi",
-    iconName: "forecast",
-    group: "analysis",
-  },
-  {
     href: "/what-if",
-    label: "What If?",
+    label: "Simulasi Keputusan",
     iconName: "what-if",
     group: "analysis",
-  },
-  {
-    href: "/scenario-lab",
-    label: "Scenario Lab",
-    iconName: "scenario-lab",
-    group: "analysis",
-  },
-  {
-    href: "/guidance",
-    label: "Learning Companion",
-    iconName: "guidance",
-    group: "preferences",
   },
   {
     href: "/settings",

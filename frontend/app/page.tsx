@@ -10,82 +10,62 @@ import { ScrollReveal } from "@/components/landing/scroll-reveal";
 export const metadata: Metadata = {
   title: "SAKUVA — Uangmu, Lebih Terarah.",
   description:
-    "Platform manajemen uang saku dan kecerdasan keuangan pribadi untuk pelajar dan mahasiswa Indonesia. Catat, pahami kondisi keuangan, uji skenario, dan belajar tanpa kuis.",
+    "SAKUVA membantu mahasiswa memahami laju pengeluaran, mengenali pola yang berisiko, memperkirakan sisa periode, dan menguji keputusan uang saku sebelum bertindak.",
 };
 
 const CORE_PRINCIPLES = [
   {
-    label: "Pencatatan Ringan",
+    label: "Catat sekali, pahami polanya",
     detail:
-      "Manual dan terkendali penuh olehmu, lengkap dengan konfirmasi hari tanpa pengeluaran.",
+      "Transaksi, anggaran, dan check-in harian menjadi dasar analisis—tanpa menganggap hari yang belum dicatat sebagai Rp0.",
   },
   {
-    label: "Aktual vs Estimasi",
+    label: "Peringatan yang bisa dijelaskan",
     detail:
-      "Angka transaksi nyata selalu dipisahkan tegas dari proyeksi 7 hari dan simulasi hipotetis.",
+      "Ritme Saku memakai aturan perilaku yang terbuka, bukan label misterius atau skor yang tidak jelas asalnya.",
   },
   {
-    label: "Belajar Tanpa Kuis",
+    label: "Prediksi bukan janji",
     detail:
-      "Panduan finansial ringkas yang menyesuaikan pola uang sakumu tanpa bahasa yang menghakimi.",
+      "Estimasi 7 hari hanya ditampilkan ketika kualitas data memadai dan selalu dipisahkan dari angka aktual.",
   },
 ] as const;
 
 const EDITORIAL_FEATURES = [
   {
     index: "03",
-    title: "Simulasi What If?",
-    tag: "Simulasi Hipotetis",
+    title: "Prediksi Saku",
+    tag: "Estimasi Arus Kas 7 Hari",
     description:
-      "Uji rencana pembelian atau target penghematan secara aman untuk melihat estimasi dampaknya terhadap saldo dan anggaran sebelum mengambil keputusan.",
+      "Gunakan rata-rata pengeluaran harian terkonfirmasi untuk melihat indikasi laju pengeluaran dan kemungkinan kondisi akhir periode. Prediksi disertai kualitas data dan tidak diperlakukan sebagai kepastian.",
   },
   {
     index: "04",
-    title: "Scenario Lab",
-    tag: "6 Langkah Terpandu",
+    title: "Simulasi What If?",
+    tag: "Uji sebelum memutuskan",
     description:
-      "Latih keputusan alokasi uang saku menghadapi situasi nyata seperti pengeluaran mendadak dan pilihan prioritas tanpa mengubah transaksi aktual.",
-  },
-  {
-    index: "05",
-    title: "Learning Companion (Panduan Saku)",
-    tag: "Kontekstual · Tanpa Kuis",
-    description:
-      "Materi pembelajaran finansial kontekstual yang menyesuaikan pola pengeluaranmu, disajikan ringkas dan langsung bisa dipraktikkan.",
-  },
-  {
-    index: "06",
-    title: "Insight & Rekomendasi",
-    tag: "Ritme Saku & Prediksi 7 Hari",
-    description:
-      "Observasi pola pengeluaran berbasis aturan yang terbuka serta estimasi arus kas 7 hari yang menampilkan metrik, ambang batas, dan kualitas data secara transparan.",
+      "Uji rencana pembelian, penghematan, atau target tabungan menggunakan data aktual sebagai titik awal. Asumsi dan hasil estimasi dipisahkan, tanpa mengubah saldo maupun transaksi.",
   },
 ] as const;
 
 const HOW_IT_WORKS_STEPS = [
   {
     step: "01",
-    title: "Buat akun SAKUVA",
+    title: "Catat uang masuk dan keluar",
     description:
-      "Daftar dengan email, lengkapi profil singkat, lalu tinjau persetujuan privasimu sebelum mulai mencatat.",
+      "Masukkan transaksi dan susun anggaran periode. Check-in harian membantu membedakan tidak belanja dari belum mencatat.",
   },
   {
     step: "02",
-    title: "Pahami kondisi keuanganmu",
+    title: "Kenali ritme pengeluaran",
     description:
-      "Catat pemasukan, pengeluaran, dan konfirmasi tracking harian agar hari tanpa belanja tidak tercampur dengan hari yang belum dicatat.",
+      "Ritme Saku menandai anggaran terlampaui, laju belanja yang terlalu cepat, dan lonjakan kategori berdasarkan aturan yang dapat dijelaskan.",
   },
   {
     step: "03",
-    title: "Jelajahi skenario keuangan",
+    title: "Perkirakan dan uji keputusan",
     description:
-      "Coba Simulasi What If? dan Scenario Lab untuk membandingkan dampak keputusan finansial secara aman.",
-  },
-  {
-    step: "04",
-    title: "Belajar dan perbaiki keputusan",
-    description:
-      "Gunakan Cek Kondisi Keuangan, Ritme Saku, dan Panduan Saku untuk membangun kebiasaan uang saku yang tenang dan terarah.",
+      "Lihat estimasi Prediksi Saku jika data cukup, lalu gunakan What If? untuk menguji rencana sebelum mengubah keputusan nyata.",
   },
 ] as const;
 
@@ -128,7 +108,7 @@ export default function LandingPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             <div className="flex flex-col gap-6">
               <div className="inline-flex w-fit items-center gap-2 border-l-2 border-primary pl-3 text-sm font-semibold text-primary">
-                <span>Untuk Pelajar SMA/SMK &amp; Mahasiswa 17–20 Tahun</span>
+                <span>Dirancang untuk pelajar dan mahasiswa awal · Pilot awal usia 18+</span>
               </div>
 
               <h1 className="text-[2.375rem] font-bold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-[3rem] lg:text-[3.5rem]">
@@ -136,9 +116,9 @@ export default function LandingPage() {
               </h1>
 
               <p className="max-w-xl text-base leading-[1.68] text-foreground/80 sm:text-lg">
-                Kenali kondisi keuanganmu, buat keputusan yang lebih bijak, dan
-                rencanakan masa depan finansial dengan lebih percaya diri
-                bersama SAKUVA.
+                Catat uang saku. Kenali kapan pengeluaran mulai melaju terlalu cepat.
+                Perkirakan sisa periode dan uji keputusan sebelum uang benar-benar
+                keluar.
               </p>
 
               <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
@@ -191,17 +171,10 @@ export default function LandingPage() {
 
               <div className="flex flex-col gap-4 text-base leading-[1.72] text-foreground/80">
                 <p>
-                  Banyak pelajar SMA/SMK dan mahasiswa awal berusia 17–20 tahun
-                  baru pertama kali mengatur uang saku bulanan atau mingguan
-                  secara mandiri. Tanpa gambaran yang rapi, pengeluaran kecil
-                  sehari-hari mudah terasa habis sebelum akhir periode.
+                  Mahasiswa yang mengelola uang saku berkala sering menghadapi masalah sederhana: pengeluaran kecil terus berjalan, tetapi baru terasa ketika saldo mulai menipis.
                 </p>
                 <p>
-                  SAKUVA membantu kamu mencatat pemasukan dan pengeluaran secara
-                  manual dengan ringan, membedakan hari tanpa belanja dari hari
-                  yang belum sempat dicatat, lalu menerjemahkan pola tersebut
-                  menjadi insight, simulasi keputusan, dan panduan belajar yang
-                  langsung relevan dengan situasimu.
+                  SAKUVA menghubungkan catatan transaksi, anggaran, dan konfirmasi harian dengan dua alat inti: Ritme Saku untuk mengenali pola berisiko, serta Prediksi Saku untuk memperkirakan laju pengeluaran. Saat hendak membeli sesuatu atau mengubah target tabungan, What If? membantu menguji dampaknya terlebih dahulu.
                 </p>
                 <div className="pt-1">
                   <Link
@@ -277,17 +250,14 @@ export default function LandingPage() {
                   02 · EVALUASI KEBIASAAN
                 </span>
                 <h3 className="text-[1.5rem] font-bold leading-snug tracking-tight text-foreground">
-                  Cek Kondisi Keuangan
+                  Ritme Saku
                 </h3>
                 <p className="text-base leading-relaxed text-foreground/80">
-                  Evaluasi kondisi kebiasaan uang sakumu secara menyeluruh dan
-                  hanya-baca berdasarkan data terkonfirmasi, lengkap dengan
-                  penjelasan tiap indikator dan langkah praktis berikutnya.
+                  Kenali tiga sinyal yang langsung berkaitan dengan tindakan: anggaran terlampaui, laju pengeluaran terlalu cepat, dan lonjakan pengeluaran kategori.
                 </p>
               </div>
               <div className="border-t border-border pt-4 text-sm font-semibold text-primary">
-                Transparan pada keterbatasan data dan tidak pernah menggunakan
-                skor kredit.
+                Aturan, angka pemicu, dan periode pengamatan ditampilkan agar pengguna dapat memeriksa alasan setiap sinyal.
               </div>
             </article>
           </ScrollReveal>
@@ -332,11 +302,11 @@ export default function LandingPage() {
                 Cara Kerja
               </p>
               <h2 className="mt-2 text-[1.75rem] font-bold leading-[1.22] tracking-tight text-foreground sm:text-[2.125rem]">
-                Empat langkah sederhana untuk mulai mengelola uang saku.
+                Tiga langkah. Satu alur keputusan yang jelas.
               </h2>
             </div>
 
-            <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {HOW_IT_WORKS_STEPS.map((item) => (
                 <li
                   key={item.step}
@@ -437,9 +407,7 @@ export default function LandingPage() {
                 subtitle="Uangmu, Lebih Terarah."
               />
               <p className="max-w-sm text-[15px] leading-relaxed text-white/75">
-                Aplikasi pencatatan uang saku, evaluasi kebiasaan keuangan,
-                simulasi skenario, dan panduan finansial kontekstual untuk
-                pelajar dan mahasiswa.
+                Pencatatan uang saku, analisis ritme pengeluaran, estimasi arus kas, dan simulasi keputusan untuk mahasiswa.
               </p>
             </div>
 

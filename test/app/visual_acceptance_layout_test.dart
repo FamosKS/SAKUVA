@@ -177,11 +177,12 @@ void main() {
         findsOneWidget,
       );
 
-      // Verify Belajar dari Pola text is not horizontally crushed at 360dp / 1.3x scale.
-      final guidanceSubtitleSize = tester.getSize(
-        find.text('Langkah praktis sesuai pola pengeluaranmu, tanpa kuis.'),
+      // The lean dashboard promotes one primary entry into Ritme Saku & Prediksi.
+      final ritmeSakuEntry = find.byKey(
+        const Key('dashboard_insights_cta'),
       );
-      expect(guidanceSubtitleSize.width, greaterThanOrEqualTo(200));
+      expect(ritmeSakuEntry, findsOneWidget);
+      expect(tester.getSize(ritmeSakuEntry).height, greaterThanOrEqualTo(44));
 
       // Navigate to Transaksi and verify UX-F02 uncrushed header, M-03 summary card, SegmentedButton & short date labels.
       await tester.tap(
@@ -190,7 +191,8 @@ void main() {
           matching: find.text('Transaksi'),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       final Size transaksiSubtitleSize = tester.getSize(
         find.text('Catatan kecil, gambaran besar.'),
@@ -215,7 +217,8 @@ void main() {
           matching: find.text('Profil'),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(
         find.byKey(const Key('settings_profile_hero_card')),
         findsOneWidget,

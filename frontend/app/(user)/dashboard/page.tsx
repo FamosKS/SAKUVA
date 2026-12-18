@@ -117,62 +117,22 @@ export default async function UserDashboardPage({
   const analysisTools = [
     {
       index: "01",
-      title: "Cek Kondisi Keuangan",
-      tag: "Evaluasi Hanya-Baca",
+      title: "Ritme Saku",
+      tag: "Tiga Sinyal Perilaku",
       description:
-        "Evaluasi kebiasaan uang saku secara transparan berdasarkan data terkonfirmasi.",
-      href: `/health-check${periodQuery}`,
-      cta: "Buka Cek Kondisi",
+        "Kenali anggaran terlampaui, laju pengeluaran yang terlalu cepat, dan lonjakan kategori dengan aturan yang dapat diperiksa.",
+      href: `/insights${periodQuery}`,
+      cta: "Lihat Ritme Saku",
       primary: true,
     },
     {
       index: "02",
-      title: "Simulasi What If?",
-      tag: "Simulasi Hipotetis",
+      title: "Simulasi Keputusan (What If?)",
+      tag: "Uji Sebelum Bertindak",
       description:
-        "Uji dampak rencana pembelian atau penghematan terhadap saldo sebelum memutuskan.",
+        "Bandingkan rencana pembelian atau target penghematan dengan titik awal data aktual tanpa mengubah transaksi.",
       href: `/what-if${periodQuery}`,
-      cta: "Buka What If?",
-      primary: false,
-    },
-    {
-      index: "03",
-      title: "Scenario Lab",
-      tag: "6 Langkah Terpandu",
-      description:
-        "Latih keputusan alokasi uang saku dan bandingkan variasi skenario secara aman.",
-      href: "/scenario-lab",
-      cta: "Buka Scenario Lab",
-      primary: false,
-    },
-    {
-      index: "04",
-      title: "Ritme Saku",
-      tag: "Aturan Terbuka",
-      description:
-        "Tinjau pola pengeluaran berbasis aturan lengkap dengan metrik pemicu dan ambang batas.",
-      href: `/insights${periodQuery}`,
-      cta: "Buka Ritme Saku",
-      primary: false,
-    },
-    {
-      index: "05",
-      title: "Prediksi Saku (Estimasi)",
-      tag: "Estimasi 7 Hari",
-      description:
-        "Pantau estimasi pengeluaran akhir periode dan proyeksi saldo dari jendela 7 hari terkonfirmasi.",
-      href: `/forecast${periodQuery}`,
-      cta: "Buka Prediksi Saku",
-      primary: false,
-    },
-    {
-      index: "06",
-      title: "Belajar dari Pola (Panduan Saku)",
-      tag: "Kontekstual · Tanpa Kuis",
-      description:
-        "Pelajari langkah praktis yang disesuaikan dengan hasil Ritme Saku dan Prediksi Saku milikmu.",
-      href: `/guidance${periodQuery}`,
-      cta: "Buka Panduan Saku",
+      cta: "Uji Keputusan",
       primary: false,
     },
   ] as const;
@@ -495,18 +455,18 @@ export default async function UserDashboardPage({
             )}
           </section>
 
-          {/* Analysis, Simulation & Guidance — Ruled 2-Column Action Directory (Zero Card Grid Clutter) */}
+          {/* Core decision tools — one insight flow and one simulation action */}
           <section
-            aria-label="Langkah analisis, simulasi, dan panduan belajar"
+            aria-label="Akses Ritme Saku dan simulasi keputusan"
             className="rounded-2xl border border-border-strong/70 bg-card"
           >
             <div className="border-b border-border px-5 py-5 sm:px-6">
               <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                Analisis, Simulasi &amp; Panduan
+                Pahami Pola. Uji Keputusan.
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-                Eksplorasi kondisi uang saku, uji simulasi keputusan, dan
-                pelajari langkah praktis tanpa mengubah transaksi aktual Anda.
+                Ritme Saku membantu membaca laju pengeluaran. What If? membantu
+                menguji konsekuensi pilihan sebelum keputusan menjadi transaksi.
               </p>
             </div>
 

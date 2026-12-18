@@ -1,19 +1,13 @@
-<!-- SAKUVA — Project README -->
-
 <div align="center">
-  <img src="frontend/public/brand/sakuva_logo.png" alt="SAKUVA — Uangmu, Lebih Terarah." width="360" />
+  <img src="frontend/public/brand/sakuva_logo.png" alt="SAKUVA — Uangmu, Lebih Terarah." width="320" />
 
   <h1>SAKUVA</h1>
   <h3>Uangmu, Lebih Terarah.</h3>
-  <p><strong>Smart Allowance & Personal Finance Intelligence</strong></p>
+  <p><strong>Allowance Management & Spending Decision Support</strong></p>
+  <p>Catat uang saku. Kenali ritme pengeluaran. Uji keputusan sebelum bertindak.</p>
 
   <p>
-    Membantu generasi muda memahami arus keuangan, membangun kebiasaan finansial yang lebih sehat,
-    dan mengambil keputusan uang dengan lebih terarah.
-  </p>
-
-  <p>
-    <a href="https://sakuva-web-prod.vercel.app/"><strong>🌐 Buka Website</strong></a>
+    <a href="https://sakuva-web-prod.vercel.app/"><strong>Buka SAKUVA Web</strong></a>
     ·
     <a href="https://sakuva-web-prod.vercel.app/tim-pengembang">Tim Pengembang</a>
   </p>
@@ -22,123 +16,117 @@
     <img alt="Flutter" src="https://img.shields.io/badge/Flutter-Android-02569B?logo=flutter&logoColor=white" />
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-Web-000000?logo=nextdotjs&logoColor=white" />
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white" />
-    <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3FCF8E?logo=supabase&logoColor=white" />
+    <img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL%20%26%20Auth-3FCF8E?logo=supabase&logoColor=white" />
   </p>
 </div>
 
 ---
 
-## Tentang SAKUVA
+## Masalah yang ingin diselesaikan
 
-Mengelola uang bukan sekadar mencatat pemasukan dan pengeluaran. Tantangan sebenarnya adalah memahami ke mana uang digunakan, menjaga anggaran tetap realistis, dan mempertimbangkan konsekuensi sebelum mengambil keputusan finansial.
+Uang saku sering tidak habis dalam satu transaksi besar. Pengeluaran kecil yang berulang bisa bergerak lebih cepat daripada perkiraan, sementara pengguna baru menyadarinya ketika saldo mulai menipis.
 
-**SAKUVA** adalah aplikasi pengelolaan keuangan pribadi dan pendamping pengambilan keputusan finansial yang dirancang dengan mempertimbangkan kebutuhan generasi muda—terutama pelajar SMA/SMK dan mahasiswa awal.
+Aplikasi pencatat keuangan membantu menjawab *uang digunakan untuk apa*. SAKUVA ingin membantu pengguna melangkah lebih jauh: **apakah ritme pengeluaran saat ini masih masuk akal untuk sisa periode, dan apa dampak keputusan berikutnya?**
 
-Melalui pencatatan transaksi, pengelolaan anggaran, insight keuangan, pemeriksaan kesehatan finansial, serta simulasi skenario, SAKUVA membantu pengguna melihat kondisi keuangannya dengan lebih jelas dan merencanakan langkah berikutnya secara lebih sadar.
+## Cara kerja produk
 
-> **Bukan hanya tahu uang ke mana pergi. Mulai pahami apa yang bisa dilakukan selanjutnya.**
+SAKUVA dibangun di sekitar satu alur:
 
-## Mengapa SAKUVA?
+`Catat → Konfirmasi → Pahami → Perkirakan → Uji keputusan`
 
-- **Lebih sadar:** pahami pola pemasukan dan pengeluaran melalui pencatatan yang terstruktur.
-- **Lebih terencana:** susun anggaran dan pantau realisasinya.
-- **Lebih reflektif:** kenali kondisi finansial melalui Financial Health Check dan insight.
-- **Lebih siap mengambil keputusan:** gunakan What If? dan Scenario Lab untuk mengeksplorasi kemungkinan sebelum menentukan pilihan.
-- **Lebih berkembang:** akses panduan kontekstual melalui Learning Companion.
+1. **Catat** pemasukan, pengeluaran, dan anggaran dalam Rupiah.
+2. **Konfirmasi** status pencatatan harian agar hari tanpa belanja tidak disamakan dengan hari yang belum dicatat.
+3. **Pahami** sinyal perilaku dari Ritme Saku.
+4. **Perkirakan** arah arus kas jangka pendek melalui Prediksi Saku ketika data mencukupi.
+5. **Uji** keputusan pembelian atau target tabungan melalui What If? tanpa mengubah transaksi aktual.
 
-SAKUVA merupakan alat bantu pencatatan, pembelajaran, dan eksplorasi keputusan. Hasil analisis maupun simulasi bukan jaminan hasil finansial dan tidak menggantikan nasihat profesional.
+Di Android, Prediksi Saku berada sebagai langkah lanjutan dari Ritme Saku. Beranda tidak lagi dipenuhi pintasan menuju modul yang jarang digunakan.
 
-## Fitur Utama
+## Fitur inti
 
-| Fitur | Manfaat |
+| Fitur | Fungsi produk |
 |---|---|
-| **Dashboard Keuangan** | Ringkasan kondisi keuangan dan aktivitas utama dalam satu tampilan. |
-| **Pencatatan Transaksi** | Catat pemasukan dan pengeluaran agar arus uang lebih mudah dipahami. |
-| **Pengelolaan Anggaran** | Rencanakan alokasi dana dan pantau penggunaannya. |
-| **Financial Health Check** | Refleksikan beberapa aspek kondisi dan kebiasaan finansial. |
-| **Financial Insights** | Bantu memahami pola keuangan berdasarkan data yang tersedia. |
-| **What If?** | Eksplorasi dampak dari pilihan atau perubahan asumsi keuangan. |
-| **Scenario Lab** | Bandingkan skenario untuk mendukung pertimbangan sebelum mengambil keputusan. |
-| **Learning Companion** | Temukan panduan finansial kontekstual untuk memperluas pemahaman. |
+| **Transaksi & Anggaran** | Fondasi data untuk mencatat pemasukan, pengeluaran, dan batas rencana pengeluaran. |
+| **Tracking Harian** | Membedakan pencatatan lengkap, tidak ada pengeluaran yang dikonfirmasi, ringkasan harian, belum lengkap, dan belum diketahui. |
+| **Ritme Saku** | Tiga sinyal berbasis aturan yang dapat dijelaskan: anggaran terlampaui, laju pengeluaran tinggi, dan lonjakan pengeluaran kategori. |
+| **Prediksi Saku** | Estimasi tren 7 hari berdasarkan rata-rata bergerak pengeluaran terkonfirmasi; membutuhkan minimal 5 hari terkonfirmasi dan menampilkan kualitas data. |
+| **What If?** | Simulasi pembelian, penghematan, dan target tabungan dengan pemisahan data aktual, asumsi, dan estimasi. Simulasi tidak mengubah saldo atau transaksi. |
 
-## Akses Produk
+### Antarmuka produk
 
-- **Website:** [sakuva-web-prod.vercel.app](https://sakuva-web-prod.vercel.app/)
-- **Halaman Tim Pengembang:** [Lihat tim di website](https://sakuva-web-prod.vercel.app/tim-pengembang)
+Contoh tangkapan layar Android dari perangkat uji. Angka pada gambar menggunakan data demonstrasi, bukan data pengguna nyata.
 
-Aplikasi Android tersedia dalam bentuk APK Release untuk distribusi dan demonstrasi. APK tidak disertakan langsung di README ini; distribusikan melalui kanal resmi tim agar pengguna memperoleh berkas dan versi yang tepat.
+<p align="center">
+  <img src="docs/exhibition/assets/01-beranda.png" alt="SAKUVA Android — Beranda" width="260" />
+  <img src="docs/exhibition/assets/03-anggaran.png" alt="SAKUVA Android — Anggaran" width="260" />
+  <img src="docs/exhibition/assets/04-insight.png" alt="SAKUVA Android — Insight" width="260" />
+</p>
 
-## Platform & Teknologi
+<p align="center">
+  <sub>Web portal: <a href="https://sakuva-web-prod.vercel.app/">sakuva-web-prod.vercel.app</a></sub>
+</p>
 
-SAKUVA dikembangkan sebagai solusi lintas platform dengan komponen berikut:
+## Apa yang membuat SAKUVA berbeda — dan apa yang belum terbukti
 
-| Lapisan | Teknologi | Peran |
-|---|---|---|
-| Android | Flutter / Dart | Aplikasi mobile untuk perangkat Android. |
-| Web | Next.js / React / TypeScript | Portal web responsif. |
-| Backend API | Python / FastAPI | Layanan API dan logika backend. |
-| Database | Supabase / PostgreSQL | Penyimpanan data aplikasi. |
-| Authentication | Supabase Auth | Autentikasi dan pengelolaan sesi pengguna. |
+Arah diferensiasi yang sedang diuji bukan jumlah fitur. Fokusnya adalah hubungan antara:
+- sinyal pengeluaran yang menjelaskan aturan dan ambangnya;
+- prediksi yang dibatasi kualitas data;
+- simulasi keputusan yang tidak mengubah data aktual.
 
-### Gambaran Arsitektur
+Ini adalah **hipotesis diferensiasi**, bukan klaim keunggulan yang telah dibuktikan lewat studi kompetitif atau pilot pengguna.
 
-```text
-┌─────────────────────┐       ┌─────────────────────┐
-│   Android App       │       │     Web Portal      │
-│   Flutter / Dart    │       │ Next.js / React     │
-└──────────┬──────────┘       └──────────┬──────────┘
-           │                             │
-           └──────────────┬──────────────┘
-                          │ HTTPS
-                 ┌────────▼────────┐
-                 │   FastAPI API   │
-                 │ Business Logic  │
-                 └────────┬────────┘
-                          │
-                 ┌────────▼────────┐
-                 │ Supabase        │
-                 │ PostgreSQL      │
-                 │ Authentication │
-                 └─────────────────┘
-```
+## Status produk
 
-*Diagram di atas merupakan gambaran konseptual alur komponen; detail integrasi dapat berbeda menurut fitur dan jalur permintaan.*
+**Functional product / pre-pilot.**
 
-## Menjalankan Project Secara Lokal
+SAKUVA memiliki aplikasi Android, portal web, backend API, autentikasi, dan database yang telah dikembangkan untuk demonstrasi dan pengujian teknis. Namun, validasi pengguna eksternal, retensi 30 hari, akurasi prediksi di kondisi nyata, kesediaan membayar, dan product-market fit belum terbukti.
 
-Repository ini berisi aplikasi Flutter pada root project serta aplikasi web di direktori `frontend/` dan backend pada `backend/`.
+Rencana terdekat adalah pilot terbatas dengan mahasiswa berusia 18 tahun ke atas. Partisipasi pengguna di bawah 18 tahun memerlukan peninjauan persetujuan dan perlindungan data yang sesuai.
+
+Fitur Financial Health Check, Scenario Lab, dan Learning Companion dipertahankan dalam kode tetapi tidak dipromosikan sebagai alur utama sampai ada bukti penggunaan. What If? menjadi satu-satunya simulasi keputusan yang dipromosikan; Scenario Lab tidak lagi ditautkan dari Beranda, Anggaran, atau What If?. Integrasi rekening bank, dompet digital, pembayaran, dan Safe-to-Spend otomatis bukan kapabilitas yang sedang ditawarkan.
+
+## Prinsip data dan kepercayaan
+
+- Nominal disimpan dan dihitung sebagai integer Rupiah.
+- Hari berstatus `INCOMPLETE` atau `UNKNOWN` tidak dianggap sebagai pengeluaran Rp0.
+- Data aktual, asumsi pengguna, dan estimasi selalu dibedakan.
+- Prediksi tidak ditampilkan sebagai kepastian.
+- Portal admin tidak menyediakan akses ke transaksi atau saldo individual.
+- SAKUVA bukan bank, dompet digital, layanan kredit, atau penasihat investasi.
+
+## Teknologi
+
+| Lapisan | Teknologi |
+|---|---|
+| Android | Flutter / Dart |
+| Web | Next.js / React / TypeScript |
+| Backend | Python / FastAPI |
+| Database & Auth | Supabase / PostgreSQL / Supabase Auth |
+
+## Menjalankan project secara lokal
 
 ### Prasyarat
+- Flutter SDK dan Dart yang sesuai dengan `pubspec.yaml`
+- Node.js dan npm
+- Python sesuai dependency di `backend/`
+- Project Supabase dan konfigurasi environment lokal
 
-- Flutter SDK dan Dart yang sesuai dengan konfigurasi project.
-- Node.js dan npm.
-- Python versi yang kompatibel dengan dependency backend.
-- Project Supabase dan konfigurasi environment lokal.
-- Android Studio atau perangkat/emulator Android untuk menjalankan aplikasi mobile.
-
-### 1. Clone repository
+### Clone repository
 
 ```bash
 git clone https://github.com/FamosKS/SAKUVA.git
 cd SAKUVA
-```
-
-Pilih branch pengembangan yang digunakan tim:
-
-```bash
 git checkout feature/f1-03-database-foundation
 ```
 
-### 2. Menjalankan aplikasi Flutter
+### Android
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Sesuaikan konfigurasi endpoint dan environment melalui mekanisme konfigurasi lokal project. Jangan memasukkan kredensial produksi ke source code atau Git.
-
-### 3. Menjalankan web
+### Web
 
 ```bash
 cd frontend
@@ -146,57 +134,32 @@ npm install
 npm run dev
 ```
 
-Web development server biasanya tersedia di `http://localhost:3000`.
+### Backend
 
-### 4. Menjalankan backend
-
-Ikuti dependency dan konfigurasi yang disediakan di direktori `backend/`. Contoh alur menjalankan FastAPI setelah environment lokal dan dependency disiapkan:
+Dari direktori `backend/`, siapkan virtual environment dan dependency sesuai file project, lalu jalankan:
 
 ```bash
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Pastikan konfigurasi lokal menunjuk ke layanan yang benar. Jangan menyalin file rahasia, signing key, token, atau konfigurasi produksi ke repository.
+Gunakan konfigurasi environment lokal. Jangan commit token, password, signing key, atau kredensial produksi.
 
-## Struktur Repository
+## Tim
 
-```text
-SAKUVA/
-├── android/             # Konfigurasi native Android
-├── backend/             # FastAPI backend
-├── docs/                # Dokumentasi produk dan teknis
-├── frontend/            # Next.js web application
-├── lib/                 # Flutter application source
-├── scripts/              # Build dan utilitas project
-├── supabase/             # Konfigurasi dan migrasi Supabase
-├── test/                 # Flutter tests
-├── web/                  # Flutter web resources
-└── README.md
-```
-
-## Tim Pengembang
-
-SAKUVA dikembangkan oleh:
-
-| Nama | NIM | Program Studi | Peran |
+| Nama | NIM | Program Studi | Kontribusi |
 |---|---:|---|---|
-| **Famos Kinlyvent Sarumaha** | 24343034 | Informatika | Pengembang Utama |
-| **Muhammad Zahran** | 24343077 | Informatika | Anggota Tim Pengembang |
+| **Famos Kinlyvent Sarumaha** | 24343034 | Informatika | Perencanaan, UI/UX, aplikasi Android dan web, backend, database, integrasi, pengujian, dan debugging. |
+| **Muhammad Zahran** | 24343077 | Informatika | Diskusi kebutuhan, masukan fitur dan pengalaman pengguna, serta dukungan evaluasi dan pengujian. |
 
-Lihat profil dan deskripsi kontribusi tim melalui halaman [Tim Pengembang SAKUVA](https://sakuva-web-prod.vercel.app/tim-pengembang).
+Lihat [Tim Pengembang SAKUVA](https://sakuva-web-prod.vercel.app/tim-pengembang).
 
-## Prinsip Produk
+## Dokumen strategi
 
-SAKUVA dibangun dengan perhatian pada kejelasan informasi, pengalaman pengguna, dan penggunaan data yang bertanggung jawab. Angka aktual perlu dibedakan dari estimasi; informasi yang belum tersedia tidak boleh dianggap sebagai nol; dan fitur analitik harus tetap mengikuti batas akses serta persetujuan yang berlaku.
-
-## Status Proyek
-
-SAKUVA telah memiliki website production dan APK Android Release untuk kebutuhan demonstrasi. Pengembangan dan penyempurnaan dapat berlanjut sesuai hasil evaluasi, pengujian, dan kebutuhan pengguna.
+Arah produk, prioritas fitur, dan rencana validasi dicatat di [Lean Product Pivot — December 2026](docs/product/LEAN_PRODUCT_PIVOT_DEC2026.md).
 
 ---
 
 <div align="center">
   <strong>SAKUVA — Uangmu, Lebih Terarah.</strong>
-  <br />
-  <sub>Dibangun untuk membantu generasi muda lebih memahami dan mengarahkan keputusan finansialnya.</sub>
+  <p>Less feature sprawl. More useful financial decisions.</p>
 </div>

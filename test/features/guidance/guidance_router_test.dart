@@ -105,7 +105,7 @@ void main() {
   });
 
   testWidgets(
-    'Dashboard CTA navigates to /app/guidance, keeps all 5 bottom tabs intact, and highlights Dashboard tab index 0',
+    'Learning Companion remains contextual under Insight, without a dashboard shortcut',
     (tester) async {
       final StreamController<SdkAuthEvent> stream =
           StreamController<SdkAuthEvent>.broadcast();
@@ -185,8 +185,12 @@ void main() {
       stream.add(const SdkAuthEvent.initialSession(hasSession: true));
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('dashboard_guidance_cta')), findsNothing);
+      await tester.tap(find.byKey(const Key('dashboard_insights_cta')));
+      await tester.pumpAndSettle();
+
       final Finder guidanceCta = find.byKey(
-        const Key('dashboard_guidance_cta'),
+        const Key('insights_guidance_cta'),
       );
       expect(guidanceCta, findsOneWidget);
       expect(tester.getSize(guidanceCta).height, greaterThanOrEqualTo(44));
@@ -202,7 +206,7 @@ void main() {
         find.byType(NavigationBar),
       );
       expect(navBar.destinations.length, 5);
-      expect(navBar.selectedIndex, 0);
+      expect(navBar.selectedIndex, 3);
       expect(
         navBar.destinations
             .map((Widget w) => (w as NavigationDestination).label)

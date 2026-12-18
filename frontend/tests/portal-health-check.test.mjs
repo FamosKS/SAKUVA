@@ -208,8 +208,8 @@ test("health-check-view helpers map readiness, indicators, and allowlisted targe
     label: "Buka What If?",
   });
   assert.deepEqual(resolveHealthCheckActionTarget("SCENARIO_LAB", "p-1"), {
-    href: "/scenario-lab",
-    label: "Buka Scenario Lab",
+    href: "/what-if?period_id=p-1",
+    label: "Buka What If?",
   });
   assert.equal(resolveHealthCheckActionTarget("NONE", "p-1"), null);
 });
@@ -231,7 +231,11 @@ test("Health Check page, loader, and AppShell navigation preserve server-only an
   assert.equal(loaderSource.includes('import "server-only"'), true);
   assert.equal(pageSource.includes('dynamic = "force-dynamic"'), true);
   assert.equal(pageSource.includes("requireOnboardingComplete"), true);
-  assert.equal(appShellSource.includes('"/health-check"'), true);
+  assert.equal(
+    appShellSource.includes('href: "/health-check"'),
+    false,
+    "Health Check remains a route but is no longer a primary sidebar destination",
+  );
 
   function walkTs(dir) {
     const out = [];

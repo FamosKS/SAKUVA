@@ -224,9 +224,11 @@ HealthCheckActionRoute? resolveHealthCheckActionRoute(
       route: '/app/what-if$encodedPeriod',
       label: 'Buka What If?',
     ),
+    // Keep parsing the legacy server target, but route it to the single
+    // promoted simulation so older recommendations remain actionable.
     HealthCheckActionTarget.scenarioLab => (
-      route: '/app/scenario-lab',
-      label: 'Buka Scenario Lab',
+      route: '/app/what-if$encodedPeriod',
+      label: 'Buka What If?',
     ),
     HealthCheckActionTarget.none => null,
   };

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -103,6 +105,17 @@ class _InsightsPageState extends State<InsightsPage> {
         ? '/app/guidance?period_id=${Uri.encodeQueryComponent(periodId)}'
         : '/app/guidance';
     context.go(route);
+  }
+
+  void _goToForecast() {
+    if (!mounted) {
+      return;
+    }
+    final String? periodId = _activeController.selectedPeriodId;
+    final String route = periodId != null
+        ? '/app/forecast?period_id=${Uri.encodeQueryComponent(periodId)}'
+        : '/app/forecast';
+    unawaited(context.push<void>(route));
   }
 
   @override
@@ -439,19 +452,29 @@ class _InsightsPageState extends State<InsightsPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Belajar dari Pola Ritme Saku',
+                    'Prediksi sebelum akhir periode',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Buka panduan singkat yang disesuaikan dengan pola pengeluaran aktif pada periode ini.',
+                    'Lihat estimasi arus kas 7 hari jika data terkonfirmasi memadai. Hasil selalu diberi label kualitas data dan dipisahkan dari angka aktual.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: SakuvaTheme.mutedForeground,
                     ),
                   ),
                   const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const Key('insights_forecast_cta'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 46),
+                    ),
+                    onPressed: _goToForecast,
+                    icon: const Icon(Icons.trending_up_outlined, size: 18),
+                    label: const Text('Lihat Prediksi Saku'),
+                  ),
+                  const SizedBox(height: 8),
                   OutlinedButton.icon(
                     key: const Key('insights_guidance_cta'),
                     style: OutlinedButton.styleFrom(
@@ -459,7 +482,7 @@ class _InsightsPageState extends State<InsightsPage> {
                     ),
                     onPressed: _goToGuidance,
                     icon: const Icon(Icons.menu_book_outlined, size: 18),
-                    label: const Text('Buka Panduan Saku Kontekstual'),
+                    label: const Text('Panduan Saku (opsional)'),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
@@ -475,7 +498,7 @@ class _InsightsPageState extends State<InsightsPage> {
                       Icons.health_and_safety_outlined,
                       size: 18,
                     ),
-                    label: const Text('Buka Cek Kesehatan Keuangan'),
+                    label: const Text('Cek Kondisi Keuangan (opsional)'),
                   ),
                 ],
               ],

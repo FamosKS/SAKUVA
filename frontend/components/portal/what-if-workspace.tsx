@@ -1,10 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   Calculator,
   Info,
   RotateCcw,
@@ -364,14 +362,6 @@ export function WhatIfWorkspace({
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset Asumsi
           </Button>
-          <Link
-            href="/scenario-lab"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-sakuva-forest/30 bg-card px-3.5 py-2 text-sm font-medium text-sakuva-forest no-underline transition-colors hover:bg-sakuva-mint/15"
-          >
-            Buka Scenario Lab
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
       </header>
 

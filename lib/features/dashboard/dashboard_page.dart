@@ -17,9 +17,6 @@ class DashboardPage extends StatefulWidget {
     this.onNavigateToQuickAdd,
     this.onNavigateToOnboarding,
     this.onNavigateToInsights,
-    this.onNavigateToForecast,
-    this.onNavigateToGuidance,
-    this.onNavigateToHealthCheck,
     this.onNavigateToTracking,
   });
 
@@ -28,9 +25,6 @@ class DashboardPage extends StatefulWidget {
   final VoidCallback? onNavigateToQuickAdd;
   final VoidCallback? onNavigateToOnboarding;
   final VoidCallback? onNavigateToInsights;
-  final VoidCallback? onNavigateToForecast;
-  final VoidCallback? onNavigateToGuidance;
-  final VoidCallback? onNavigateToHealthCheck;
   final VoidCallback? onNavigateToTracking;
 
   @override
@@ -113,44 +107,6 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     if (mounted) {
       context.go('/app/insights');
-    }
-  }
-
-  void _goToForecast() {
-    if (widget.onNavigateToForecast != null) {
-      widget.onNavigateToForecast!();
-      return;
-    }
-    if (mounted) {
-      context.go('/app/forecast');
-    }
-  }
-
-  void _goToGuidance() {
-    if (widget.onNavigateToGuidance != null) {
-      widget.onNavigateToGuidance!();
-      return;
-    }
-    if (mounted) {
-      final periodId = _activeController.selectedPeriodId;
-      final route = periodId != null && periodId.trim().isNotEmpty
-          ? '/app/guidance?period_id=${Uri.encodeQueryComponent(periodId.trim())}'
-          : '/app/guidance';
-      context.go(route);
-    }
-  }
-
-  void _goToHealthCheck() {
-    if (widget.onNavigateToHealthCheck != null) {
-      widget.onNavigateToHealthCheck!();
-      return;
-    }
-    if (mounted) {
-      final periodId = _activeController.selectedPeriodId;
-      final route = periodId != null && periodId.trim().isNotEmpty
-          ? '/app/health-check?period_id=${Uri.encodeQueryComponent(periodId.trim())}'
-          : '/app/health-check';
-      context.go(route);
     }
   }
 
@@ -396,10 +352,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       _activeController.categoryTotals,
                     ),
                   ],
-                  const SizedBox(height: 22),
-                  const Divider(height: 1, color: SakuvaTheme.border),
-                  const SizedBox(height: 18),
-                  _buildLearningCompanionSection(context),
+
                 ],
               ),
             ),
@@ -674,124 +627,12 @@ class _DashboardPageState extends State<DashboardPage> {
           bottom: BorderSide(color: SakuvaTheme.border),
         ),
       ),
-      child: Column(
-        children: <Widget>[
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Expanded(
-                  child: _DashboardToolCell(
-                    key: const Key('dashboard_insights_cta'),
-                    icon: Icons.insights_outlined,
-                    label: 'Ritme Saku',
-                    onTap: _goToInsights,
-                  ),
-                ),
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: SakuvaTheme.border,
-                ),
-                Expanded(
-                  child: _DashboardToolCell(
-                    key: const Key('dashboard_forecast_cta'),
-                    icon: Icons.trending_up_outlined,
-                    label: 'Prediksi Saku',
-                    onTap: _goToForecast,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: SakuvaTheme.border),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Expanded(
-                  child: _DashboardToolCell(
-                    key: const Key('dashboard_health_check_cta'),
-                    icon: Icons.health_and_safety_outlined,
-                    label: 'Cek Kesehatan',
-                    onTap: _goToHealthCheck,
-                  ),
-                ),
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: SakuvaTheme.border,
-                ),
-                Expanded(
-                  child: _DashboardToolCell(
-                    key: const Key('dashboard_tracking_cta'),
-                    icon: Icons.fact_check_outlined,
-                    label: 'Check-in Harian',
-                    onTap: _goToTracking,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: _DashboardToolCell(
+        key: const Key('dashboard_insights_cta'),
+        icon: Icons.insights_outlined,
+        label: 'Lihat Ritme Saku & Prediksi',
+        onTap: _goToInsights,
       ),
-    );
-  }
-
-  Widget _buildLearningCompanionSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              Icons.menu_book_outlined,
-              size: 18,
-              color: colorScheme.primary,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'Belajar dari Pola',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: SakuvaTheme.darkNeutral,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Langkah praktis sesuai pola pengeluaranmu, tanpa kuis.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: SakuvaTheme.mutedForeground,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            key: const Key('dashboard_guidance_cta'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-            ),
-            onPressed: _goToGuidance,
-            icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-            label: const Text('Panduan Saku'),
-          ),
-        ),
-      ],
     );
   }
 

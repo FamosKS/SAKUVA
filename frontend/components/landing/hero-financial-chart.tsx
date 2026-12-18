@@ -205,16 +205,16 @@ export function HeroFinancialChart() {
       <div className="mt-5 grid grid-cols-2 divide-x divide-white/15 border-t border-white/15 pt-4 text-sm">
         <div className="sakuva-hero-summary-item pr-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/65">
-            Cek Kondisi
+            Ritme Saku
           </p>
-          <p className="mt-1 font-semibold text-white">5 Indikator Terbuka</p>
+          <p className="mt-1 font-semibold text-white">3 Sinyal Perilaku</p>
         </div>
         <div className="sakuva-hero-summary-item sakuva-hero-summary-item-delayed pl-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/65">
             Simulasi Aman
           </p>
           <p className="mt-1 font-semibold text-white">
-            What If? &amp; Scenario Lab
+            What If? — Uji Keputusan
           </p>
         </div>
       </div>
