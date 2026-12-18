@@ -1127,9 +1127,16 @@ void main() {
 
         // BudgetsPage empty-period CTA -> /app/settings.
         await _tapNavTab(tester, 'Anggaran');
-        await tester.pumpAndSettle();
         expect(find.byType(BudgetsPage), findsOneWidget);
-        expect(find.byKey(const Key('budgets_empty_period')), findsOneWidget);
+        final emptyPeriodCard = find.byKey(
+          const Key('budgets_empty_period'),
+        );
+        for (var attempt = 0;
+            attempt < 20 && emptyPeriodCard.evaluate().isEmpty;
+            attempt++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(emptyPeriodCard, findsOneWidget);
         final budgetsToSettings = find.byKey(
           const Key('budgets_go_settings_button'),
         );
