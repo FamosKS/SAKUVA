@@ -208,8 +208,8 @@ test("health-check-view helpers map readiness, indicators, and allowlisted targe
     label: "Buka What If?",
   });
   assert.deepEqual(resolveHealthCheckActionTarget("SCENARIO_LAB", "p-1"), {
-    href: "/scenario-lab",
-    label: "Buka Scenario Lab",
+    href: "/what-if?period_id=p-1",
+    label: "Buka What If?",
   });
   assert.equal(resolveHealthCheckActionTarget("NONE", "p-1"), null);
 });

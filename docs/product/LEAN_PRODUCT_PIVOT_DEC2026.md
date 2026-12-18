@@ -43,7 +43,7 @@ The central product is the connected loop, not the number of screens.
 | Prediksi Saku | **KEEP — FLAGSHIP** | A qualified 7-day trend estimate with a minimum confirmed-data gate and explicit quality disclosure. |
 | What If? | **KEEP — DECISION TOOL** | Tests purchase, savings, and reduction assumptions using a read-only actual-data snapshot. |
 | Financial Health Check | **DEFER / REMOVE FROM PRIMARY NAV** | A composite score adds explanation burden and is not yet proven to change user behavior. Keep its code and route for controlled evaluation. |
-| Scenario Lab | **DEFER / REMOVE FROM PRIMARY NAV** | Overlaps with What If? as a decision simulation; do not maintain two competing entry points before proving demand. Preserve the route and implementation. |
+| Scenario Lab | **DEFER / REMOVE FROM PRIMARY NAV** | Overlaps with What If? as a decision simulation; do not maintain two competing entry points before proving demand. Preserve the route and implementation; legacy Health Check recommendations are redirected to What If?. |
 | Learning Companion | **SUPPORTING / CONTEXTUAL ONLY** | Keep short relevant guidance where it helps interpret an insight; do not market it as a standalone learning platform. |
 | Connected accounts / bank aggregation | **OUT OF MVP** | Not currently available; no implied integration or automatic access. |
 | Safe-to-Spend | **NOT A PROMISED CAPABILITY** | Continue showing the honest not-configured state; do not market it as active automation. |

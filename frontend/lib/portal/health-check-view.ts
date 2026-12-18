@@ -90,7 +90,9 @@ export function resolveHealthCheckActionTarget(
     case "WHAT_IF":
       return { href: `/what-if${query}`, label: "Buka What If?" };
     case "SCENARIO_LAB":
-      return { href: "/scenario-lab", label: "Buka Scenario Lab" };
+      // Compatibility for older server recommendations: the primary
+      // decision-simulation destination is now What If?.
+      return { href: `/what-if${query}`, label: "Buka What If?" };
     case "NONE":
       return null;
   }
