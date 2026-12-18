@@ -17,14 +17,12 @@ class BudgetsPage extends StatefulWidget {
     this.controller,
     this.onNavigateToSettings,
     this.onNavigateToWhatIf,
-    this.onNavigateToScenarioLab,
   });
 
   final SakuvaFinancialApi api;
   final BudgetsController? controller;
   final VoidCallback? onNavigateToSettings;
   final VoidCallback? onNavigateToWhatIf;
-  final VoidCallback? onNavigateToScenarioLab;
 
   @override
   State<BudgetsPage> createState() => _BudgetsPageState();
@@ -104,16 +102,6 @@ class _BudgetsPageState extends State<BudgetsPage> {
             ).toString()
           : '/app/what-if';
       context.push(target);
-    }
-  }
-
-  void _goToScenarioLab() {
-    if (widget.onNavigateToScenarioLab != null) {
-      widget.onNavigateToScenarioLab!();
-      return;
-    }
-    if (mounted) {
-      context.push('/app/scenario-lab');
     }
   }
 
@@ -292,46 +280,18 @@ class _BudgetsPageState extends State<BudgetsPage> {
                   label: const Text('Tambah Anggaran'),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('budgets_what_if_cta'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 10,
-                          ),
-                        ),
-                        onPressed: _goToWhatIf,
-                        icon: const Icon(Icons.calculate_outlined, size: 16),
-                        label: const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Simulasi What If?', maxLines: 1),
-                        ),
-                      ),
+                OutlinedButton.icon(
+                  key: const Key('budgets_what_if_cta'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('budgets_scenario_lab_cta'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 10,
-                          ),
-                        ),
-                        onPressed: _goToScenarioLab,
-                        icon: const Icon(Icons.explore_outlined, size: 16),
-                        label: const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Scenario Lab', maxLines: 1),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                  onPressed: _goToWhatIf,
+                  icon: const Icon(Icons.calculate_outlined, size: 18),
+                  label: const Text('Simulasi Keputusan (What If?)'),
                 ),
                 const SizedBox(height: 14),
                 Container(

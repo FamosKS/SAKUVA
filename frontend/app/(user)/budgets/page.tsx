@@ -344,7 +344,7 @@ export default async function BudgetsPage({
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
-            Simulasi Rencana &amp; Latihan Keputusan (Estimasi)
+            Simulasi Keputusan (Estimasi)
           </CardTitle>
           <CardDescription>
             Uji dampak pembelian, pengurangan pengeluaran, atau kejadian tak
@@ -362,13 +362,6 @@ export default async function BudgetsPage({
             className="inline-flex min-h-11 items-center rounded-lg border border-sakuva-forest/30 bg-card px-4 py-2 text-sm font-semibold text-sakuva-forest no-underline transition-colors hover:bg-sakuva-mint/15"
           >
             Buka Simulasi What If?
-          </Link>
-          <Link
-            href="/scenario-lab"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-sakuva-dark no-underline transition-colors hover:bg-muted"
-          >
-            Buka Scenario Lab
           </Link>
         </CardContent>
       </Card>

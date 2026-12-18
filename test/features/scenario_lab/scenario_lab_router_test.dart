@@ -14,7 +14,6 @@ import 'package:sakuva/features/auth/auth_state.dart';
 import 'package:sakuva/features/auth/session_controller.dart';
 import 'package:sakuva/features/financial/data/sakuva_financial_api.dart';
 import 'package:sakuva/features/profile/consent_gate.dart';
-import 'package:sakuva/features/scenario_lab/scenario_lab_page.dart';
 import 'package:sakuva/features/what_if/what_if_page.dart';
 
 class _TestAuthService implements AuthService {
@@ -155,7 +154,7 @@ void main() {
   );
 
   testWidgets(
-    'BudgetsPage CTA navigates to /app/scenario-lab preserving 5 bottom tabs, index 2, and intact /app/what-if',
+    'BudgetsPage promotes What If? as the single simulation route and keeps 5 bottom tabs',
     (tester) async {
       final authStream = StreamController<SdkAuthEvent>.broadcast();
       addTearDown(authStream.close);
@@ -182,29 +181,23 @@ void main() {
       await tester.tap(find.text('Anggaran'));
       await tester.pumpAndSettle();
 
-      // Verify both CTAs coexist cleanly with >= 44dp height
+      // What If? is the single promoted simulation action from Anggaran.
       final whatIfCta = find.byKey(const Key('budgets_what_if_cta'));
-      final scenarioCta = find.byKey(const Key('budgets_scenario_lab_cta'));
       expect(whatIfCta, findsOneWidget);
-      expect(scenarioCta, findsOneWidget);
-      expect(tester.getSize(scenarioCta).height, greaterThanOrEqualTo(44));
+      expect(find.byKey(const Key('budgets_scenario_lab_cta')), findsNothing);
+      expect(
+        tester.getSize(whatIfCta).height,
+        greaterThanOrEqualTo(44),
+      );
 
-      await tester.ensureVisible(scenarioCta);
-      await tester.tap(scenarioCta);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ScenarioLabPage), findsOneWidget);
-      final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(navBar.destinations.length, 5);
-      expect(navBar.selectedIndex, 2);
-
-      // Return to Anggaran and confirm /app/what-if still launches cleanly
-      await tester.tap(find.text('Anggaran'));
-      await tester.pumpAndSettle();
       await tester.ensureVisible(whatIfCta);
       await tester.tap(whatIfCta);
       await tester.pumpAndSettle();
+
       expect(find.byType(WhatIfPage), findsOneWidget);
+      final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(navBar.destinations.length, 5);
+      expect(navBar.selectedIndex, 2);
     },
   );
 }

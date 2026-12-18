@@ -83,7 +83,7 @@ SAKUVA memiliki aplikasi Android, portal web, backend API, autentikasi, dan data
 
 Rencana terdekat adalah pilot terbatas dengan mahasiswa berusia 18 tahun ke atas. Partisipasi pengguna di bawah 18 tahun memerlukan peninjauan persetujuan dan perlindungan data yang sesuai.
 
-Fitur Financial Health Check, Scenario Lab, dan Learning Companion dipertahankan dalam kode tetapi tidak dipromosikan sebagai alur utama sampai ada bukti penggunaan. Integrasi rekening bank, dompet digital, pembayaran, dan Safe-to-Spend otomatis bukan kapabilitas yang sedang ditawarkan.
+Fitur Financial Health Check, Scenario Lab, dan Learning Companion dipertahankan dalam kode tetapi tidak dipromosikan sebagai alur utama sampai ada bukti penggunaan. What If? menjadi satu-satunya simulasi keputusan yang dipromosikan; Scenario Lab tidak lagi ditautkan dari Beranda, Anggaran, atau What If?. Integrasi rekening bank, dompet digital, pembayaran, dan Safe-to-Spend otomatis bukan kapabilitas yang sedang ditawarkan.
 
 ## Prinsip data dan kepercayaan
 
