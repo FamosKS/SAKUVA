@@ -40,6 +40,8 @@ SAKUVA dibangun di sekitar satu alur:
 4. **Perkirakan** arah arus kas jangka pendek melalui Prediksi Saku ketika data mencukupi.
 5. **Uji** keputusan pembelian atau target tabungan melalui What If? tanpa mengubah transaksi aktual.
 
+Di Android, Prediksi Saku berada sebagai langkah lanjutan dari Ritme Saku. Beranda tidak lagi dipenuhi pintasan menuju modul yang jarang digunakan.
+
 ## Fitur inti
 
 | Fitur | Fungsi produk |

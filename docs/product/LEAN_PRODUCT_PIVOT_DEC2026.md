@@ -75,9 +75,7 @@ Primary web navigation:
 - Simulasi Keputusan (What If?)
 - Profil
 
-Prediksi Saku is reached from Ritme Saku so analysis appears as one journey. Health Check, Scenario Lab, and the full Learning Companion are not promoted in the main navigation. Existing routes remain available for compatibility and evaluation.
-
-The mobile five-tab structure remains unchanged.
+Prediksi Saku is reached from Ritme Saku so analysis appears as one journey. On Android, the five bottom tabs remain unchanged; the Beranda tool strip now points only to Ritme Saku, and Prediksi Saku is a contextual next step inside Insight. Dashboard shortcuts for Health Check and Learning Companion are removed. Those routes remain available for compatibility and evaluation, with Health Check and short guidance kept as secondary actions inside Insight. Scenario Lab is not promoted in the main navigation.
 
 ## 7. Validation plan — 30 to 45 days
 

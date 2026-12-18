@@ -213,7 +213,7 @@ void main() {
       final NavigationBar navBar = tester.widget<NavigationBar>(
         find.byType(NavigationBar),
       );
-      expect(navBar.selectedIndex, 0);
+      expect(navBar.selectedIndex, 3);
       expect(
         navBar.destinations
             .map((d) => (d as NavigationDestination).label)

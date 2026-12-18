@@ -117,7 +117,7 @@ void main() {
   });
 
   testWidgets(
-    'Dashboard CTA navigates to /app/forecast, keeps 5 bottom tabs intact, and highlights Dashboard tab index 0',
+    'Ritme Saku opens Prediksi Saku as the next step and keeps the Insight tab selected',
     (tester) async {
       final StreamController<SdkAuthEvent> stream =
           StreamController<SdkAuthEvent>.broadcast();
@@ -205,22 +205,27 @@ void main() {
       stream.add(const SdkAuthEvent.initialSession(hasSession: true));
       await tester.pumpAndSettle();
 
-      // Verify existing Dashboard CTAs & Safe-to-Spend placeholder remain preserved
+      // Dashboard exposes only the entry point to the analysis workflow.
       expect(find.byKey(const Key('dashboard_insights_cta')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_forecast_cta')), findsNothing);
+      expect(find.byKey(const Key('dashboard_health_check_cta')), findsNothing);
+      expect(find.byKey(const Key('dashboard_guidance_cta')), findsNothing);
       expect(
         find.byKey(const Key('dashboard_safe_to_spend_card')),
         findsOneWidget,
       );
 
-      // Verify Prediksi Saku CTA exists and meets >= 44dp touch target
+      await tester.tap(find.byKey(const Key('dashboard_insights_cta')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ritme Saku'), findsOneWidget);
+
+      // Prediksi Saku is now reached from Ritme Saku, with an accessible touch target.
       final Finder forecastCta = find.byKey(
-        const Key('dashboard_forecast_cta'),
+        const Key('insights_forecast_cta'),
       );
       expect(forecastCta, findsOneWidget);
-      expect(find.text('Prediksi Saku'), findsOneWidget);
       expect(tester.getSize(forecastCta).height, greaterThanOrEqualTo(44));
 
-      // Navigate via Dashboard CTA to /app/forecast
       await tester.tap(forecastCta);
       await tester.pumpAndSettle();
 
@@ -232,7 +237,7 @@ void main() {
         find.byType(NavigationBar),
       );
       expect(navBar.destinations.length, 5);
-      expect(navBar.selectedIndex, 0);
+      expect(navBar.selectedIndex, 3);
       expect(
         navBar.destinations
             .map((Widget w) => (w as NavigationDestination).label)
