@@ -449,11 +449,7 @@ test("AppShell disables prefetch on admin analytics navigation link while preser
       "/budgets",
       "/tracking",
       "/insights",
-      "/health-check",
-      "/forecast",
       "/what-if",
-      "/scenario-lab",
-      "/guidance",
       "/settings",
     ],
   );
