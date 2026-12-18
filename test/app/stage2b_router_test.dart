@@ -1167,7 +1167,9 @@ void main() {
 
         // TrackingPage remains reachable from Beranda CTA and routes to /app/settings.
         await tapTabWithoutWaitingForIndefiniteAnimations('Beranda');
-        final trackingCta = find.byKey(const Key('dashboard_tracking_cta'));
+        final trackingCta = find.byKey(
+          const Key('dashboard_tracking_status_cta'),
+        );
         expect(trackingCta, findsOneWidget);
         await tester.ensureVisible(trackingCta);
         await tester.tap(trackingCta);
