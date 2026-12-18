@@ -309,8 +309,8 @@ test("PH-04 Stage 2 Prediksi Saku routes, user navigation, admin isolation, and 
   );
   assert.equal(
     appShell.includes('href: "/forecast"'),
-    true,
-    "AppShell must expose /forecast inside USER_PORTAL_NAV_ITEMS",
+    false,
+    "Prediksi Saku must be reached contextually from Ritme Saku, not global navigation",
   );
 
   // Admin portal must remain strictly isolated from user-owned /forecast views
@@ -374,8 +374,8 @@ test("PH-05 Stage 1B F5-01 Panduan Saku routes, user navigation, admin isolation
   );
   assert.equal(
     appShell.includes('href: "/guidance"'),
-    true,
-    "AppShell must expose /guidance inside USER_PORTAL_NAV_ITEMS",
+    false,
+    "Learning Companion must remain contextual and not occupy global navigation",
   );
 
   const adminSourceFiles = walkSourceFiles(resolve(frontendRoot, "app/admin"));
