@@ -6,7 +6,6 @@ on:
       - feature/f1-03-database-foundation
   push:
     branches:
-      - pivot/lean-core-product
       - feature/f1-03-database-foundation
 
 permissions:
