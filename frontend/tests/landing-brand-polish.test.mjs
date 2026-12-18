@@ -76,7 +76,7 @@ test("LP-01: public landing page / renders without authentication and includes r
   assert.doesNotMatch(text, /Learning Companion/);
   assert.doesNotMatch(text, /Cek Kondisi Keuangan/);
   assert.match(text, /Tiga langkah\. Satu alur keputusan yang jelas\./);
-  assert.match(text, /pilot awal usia 18\+/);
+  assert.match(text, /Pilot awal usia 18\+/);
 
   const registerLinks = getAllByRole("link").filter(
     (link) => link.getAttribute("href") === "/register",
