@@ -231,7 +231,11 @@ test("Health Check page, loader, and AppShell navigation preserve server-only an
   assert.equal(loaderSource.includes('import "server-only"'), true);
   assert.equal(pageSource.includes('dynamic = "force-dynamic"'), true);
   assert.equal(pageSource.includes("requireOnboardingComplete"), true);
-  assert.equal(appShellSource.includes('"/health-check"'), true);
+  assert.equal(
+    appShellSource.includes('href: "/health-check"'),
+    false,
+    "Health Check remains a route but is no longer a primary sidebar destination",
+  );
 
   function walkTs(dir) {
     const out = [];
