@@ -225,6 +225,7 @@ void main() {
       );
       expect(forecastCta, findsOneWidget);
       expect(tester.getSize(forecastCta).height, greaterThanOrEqualTo(44));
+      await tester.ensureVisible(forecastCta);
 
       await tester.tap(forecastCta);
       await tester.pumpAndSettle();
