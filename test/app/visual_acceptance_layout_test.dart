@@ -191,7 +191,8 @@ void main() {
           matching: find.text('Transaksi'),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       final Size transaksiSubtitleSize = tester.getSize(
         find.text('Catatan kecil, gambaran besar.'),
@@ -216,7 +217,8 @@ void main() {
           matching: find.text('Profil'),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(
         find.byKey(const Key('settings_profile_hero_card')),
         findsOneWidget,
