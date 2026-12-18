@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -113,7 +115,7 @@ class _InsightsPageState extends State<InsightsPage> {
     final String route = periodId != null
         ? '/app/forecast?period_id=${Uri.encodeQueryComponent(periodId)}'
         : '/app/forecast';
-    context.push(route);
+    unawaited(context.push<void>(route));
   }
 
   @override
